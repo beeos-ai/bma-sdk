@@ -61,7 +61,7 @@ export interface EventExt {
   sequence: number | null;
   /** The BMA input of a user.message. */
   inputID: string | null;
-  /** BMA's reason on a session.error. */
+  /** BMA's reason: `error.code` of a session.error, or `error_code` of a session.status_idle whose reply was cut at its output limit. */
   errorCode: string | null;
 }
 
@@ -93,7 +93,7 @@ export function eventExtensions(event: object): EventExt {
   return {
     sequence: field(event, 'sequence'),
     inputID: field(event, 'input_id'),
-    errorCode: field(event, 'bma_error_code'),
+    errorCode: field(event, 'error_code') ?? field((event as { error?: object }).error ?? {}, 'code'),
   };
 }
 

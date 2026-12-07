@@ -95,7 +95,8 @@ class EventExt:
     input_id: Optional[str]
     """The BMA input of a user.message."""
     error_code: Optional[str]
-    """BMA's reason on a session.error."""
+    """BMA's reason: `error.code` of a session.error, or `error_code` of a
+    session.status_idle whose reply was cut at its output limit."""
 
 
 def _raw(obj: Any, name: str) -> Any:
@@ -139,7 +140,11 @@ def environment_extensions(environment: Any) -> EnvironmentExt:
 
 def event_extensions(event: Any) -> EventExt:
     """The BMA fields of a session event: an item of client.beta.sessions.events.list or a frame of stream."""
-    return EventExt(_raw(event, "sequence"), _raw(event, "input_id"), _raw(event, "bma_error_code"))
+    code = _raw(event, "error_code")
+    if code is None:
+        error = event.get("error") if isinstance(event, dict) else getattr(event, "error", None)
+        code = error.get("code") if isinstance(error, dict) else _raw(error, "code") if error is not None else None
+    return EventExt(_raw(event, "sequence"), _raw(event, "input_id"), code)
 
 
 class ExtraBody(TypedDict):

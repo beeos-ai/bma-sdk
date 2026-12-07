@@ -115,6 +115,9 @@ __all__ = [
     "ListTerminalSessionParam",
     "MCPOAuthAuthorizationParam",
     "MCPServerAuthParam",
+    "MCPServersRefreshMcpServersItemErrorParam",
+    "MCPServersRefreshMcpServersItemParam",
+    "MCPServersRefreshParam",
     "MachineBackupParam",
     "MachineCapabilitiesParam",
     "MachineDaemonTokenParam",
@@ -148,6 +151,7 @@ __all__ = [
     "PlacementMachineSelectorParam",
     "PlacementPreferenceParam",
     "ProjectMachineGrantParam",
+    "RefreshMCPServersRequestParam",
     "RestoreMachineRequestParam",
     "SessionExecutorConfigParam",
     "SessionExecutorRevocationParam",
@@ -268,7 +272,7 @@ class AgentHarnessParam(TypedDict, total=False):
     """The brain of an agent (`harness`), written on create and update and read back. `default` (or null) is the platform's default brain and reads back as an omitted field."""
 
     kind: Required[Literal["default", "embedded", "acp", "executor"]]
-    """`default` is the BMA kernel; `embedded` a brain the platform hosts itself (agent `dsh` or `go`); `acp` an agent the session's machine runs (agent `claude-code` or `dsh`); `executor` an external full agent declared by one explicit machine. Only a brain the platform has brought online and can host is accepted: otherwise 400 `invalid_request_error` with `bma_error_code` `harness_unavailable`, on agent create/update (embedded) and session create (acp, when the environment's executor does not declare the agent)."""
+    """`default` is the BMA kernel; `embedded` a brain the platform hosts itself (agent `dsh` or `go`); `acp` an agent the session's machine runs (agent `claude-code` or `dsh`); `executor` an external full agent declared by one explicit machine. Only a brain the platform has brought online and can host is accepted: otherwise 400 `invalid_request_error` with `error.code` `harness_unavailable`, on agent create/update (embedded) and session create (acp, when the environment's executor does not declare the agent)."""
 
     agent: str
     """The embedded or ACP agent, or an external executor id declared in the machine agent capability; not allowed for kind `default`."""
@@ -276,7 +280,7 @@ class AgentHarnessParam(TypedDict, total=False):
 
 class AgentModelOverrideInputParam(TypedDict, total=False):
     model: Required[str]
-    """Provider model slug (for example deepseek-flash)."""
+    """Provider model slug (for example gpt-4.1-mini)."""
 
     provider: AgentModelOverrideProviderParam
 
@@ -563,7 +567,7 @@ class CreateMachinePoolRequestBaseParam(TypedDict, total=False):
     """Whether BMA should delete a pool machine when its provider remains running after its daemon becomes inactive. Defaults to false when omitted."""
 
     max_total_machines: Required[int]
-    """Required. The most live machines the pool may hold: starting a new machine (not handing out a warm one) is refused with 400 `machine_pool_capacity_exceeded` once the pool has this many."""
+    """Required. The most machines of the pool that may hold compute at once (provisioning, running, pausing or resuming; paused, archived and failed machines take no slot): starting a new machine (not handing out a warm one) is refused with 400 `machine_pool_capacity_exceeded` once that many do."""
 
     max_total_cpu: int
     """Recorded on the pool and returned; BMA does not enforce it. Required for `e2b`."""
@@ -648,7 +652,7 @@ class CreateMachinePoolRequestParam(TypedDict, total=False):
     """Whether BMA should delete a pool machine when its provider remains running after its daemon becomes inactive. Defaults to false when omitted."""
 
     max_total_machines: Required[int]
-    """Required. The most live machines the pool may hold: starting a new machine (not handing out a warm one) is refused with 400 `machine_pool_capacity_exceeded` once the pool has this many."""
+    """Required. The most machines of the pool that may hold compute at once (provisioning, running, pausing or resuming; paused, archived and failed machines take no slot): starting a new machine (not handing out a warm one) is refused with 400 `machine_pool_capacity_exceeded` once that many do."""
 
     max_total_cpu: int
     """Recorded on the pool and returned; BMA does not enforce it. Required for `e2b`."""
@@ -765,7 +769,7 @@ class CreatePersonalAccessTokenResponseParam(TypedDict, total=False):
     """When the token stops authenticating (RFC 3339, UTC); null when it never expires."""
 
     partial_key_hint: Required[str]
-    """A redacted form of the token to recognize it by: the `bma_pat_v1_` prefix, three characters, `...` and the last four characters (for example `bma_pat_v1_Qm2...7rTz`)."""
+    """A redacted form of the token to recognize it by: the `bma_pat_v1_` prefix, three characters, `...` and the last four characters (for example `bma_pat_v1_XXX...XXXX`)."""
 
     status: Required[Literal["active", "expired", "archived"]]
     """`active`, `expired` (past `expires_at`) or `archived` (revoked for good)."""
@@ -834,7 +838,7 @@ class CreateWebSearchRequestParam(TypedDict, total=False):
     """No results from these domains and their subdomains; not with allowed_domains."""
 
     locale: str
-    """Language and country to favor (zh-CN, en-US)."""
+    """Language and country to favor (en-US, de-DE)."""
 
 
 class CreatedExecutorTokenParam(TypedDict, total=False):
@@ -904,10 +908,10 @@ class DesktopActionResultParam(TypedDict, total=False):
 
 class DesktopCapabilitiesParam(TypedDict, total=False):
     width: Required[int]
-    """Desktop width in pixels; follows the size the desktop agent reports."""
+    """Desktop width in pixels; follows the size the desktop agent reports (0 until it reports one when the create named no size)."""
 
     height: Required[int]
-    """Desktop height in pixels; follows the size the desktop agent reports."""
+    """Desktop height in pixels; follows the size the desktop agent reports (0 until it reports one when the create named no size)."""
 
     screenshot: Required[bool]
     """Whether the screenshot endpoint captures this session; false on live-media sessions."""
@@ -951,10 +955,10 @@ class DesktopCapabilitiesParam(TypedDict, total=False):
 
 class DesktopCapabilitiesRequestParam(TypedDict, total=False):
     width: int
-    """Framebuffer width in pixels. Set together with height; 1280x800 when both are omitted. Values outside 640..1920 are rejected at create time."""
+    """Framebuffer width in pixels. Set together with height; when both are omitted the desktop keeps the machine's own resolution. Values outside 640..1920 are rejected at create time."""
 
     height: int
-    """Framebuffer height in pixels. Set together with width; 800 when both are omitted. Values outside 480..1080 are rejected at create time."""
+    """Framebuffer height in pixels. Set together with width; when both are omitted the desktop keeps the machine's own resolution. Values outside 480..1080 are rejected at create time."""
 
     screenshot: bool
     """Offer screenshots; true when omitted."""
@@ -1280,7 +1284,7 @@ class EnvironmentBrainPlacementParam(TypedDict, total=False):
     """Where the environment runs the brain."""
 
     location: Literal["server", "colocated", "machine"]
-    """`server` runs the brain on the platform and fits only a `default` or `embedded` brain; `colocated` runs it on the machine that is the hands and `machine` on a machine chosen with `machines`; both fit only an `acp` brain. Omitted: derived from the environment and the agent's brain. A brain that does not fit the location is 400 `invalid_request_error` with `bma_error_code` `harness_unavailable` when a session is created."""
+    """`server` runs the brain on the platform and fits only a `default` or `embedded` brain; `colocated` runs it on the machine that is the hands and `machine` on a machine chosen with `machines`; both fit only an `acp` brain. Omitted: derived from the environment and the agent's brain. A brain that does not fit the location is 400 `invalid_request_error` with `error.code` `harness_unavailable` when a session is created."""
 
     machines: PlacementMachineSelectorParam
 
@@ -1352,10 +1356,10 @@ class EnvironmentSchedulingParam(TypedDict, total=False):
     """How the scheduler waits when a choice is blocked by something that can change (a machine offline, draining, full or leased by another session). A choice that no declared machine can ever satisfy is rejected when the session is created, never queued."""
 
     queue_timeout_seconds: Optional[int]
-    """How long a turn may wait to be bound before it ends with `session.error` `bma_error_code` `scheduling_timeout` and the session goes idle (the session stays open and the next input is scheduled again). Null or omitted: the platform default (a pool machine 5 minutes, a BYO machine no deadline)."""
+    """How long a turn may wait to be bound before it ends with `session.error` `error.code` `scheduling_timeout` and the session goes idle (the session stays open and the next input is scheduled again). Null or omitted: the platform default (a pool machine 5 minutes, a BYO machine no deadline)."""
 
     brain_offline_timeout_seconds: int
-    """How long a turn waits for a brain that runs on a machine and lost its connection before the turn ends with `session.error` `bma_error_code` `brain_unavailable`. A machine brain is not moved to another host (its state lives on that machine); processes already running on the hands machine are not killed by the disconnect. Applies to `machine` and `colocated` brains; a platform-hosted brain is moved to another host instead. Default 600."""
+    """How long a turn waits for a brain that runs on a machine and lost its connection before the turn ends with `session.error` `error.code` `brain_unavailable`. A machine brain is not moved to another host (its state lives on that machine); processes already running on the hands machine are not killed by the disconnect. Applies to `machine` and `colocated` brains; a platform-hosted brain is moved to another host instead. Default 600."""
 
 
 class EnvironmentWallpaperParam(TypedDict, total=False):
@@ -1387,10 +1391,7 @@ class ErrorErrorParam(TypedDict, total=False):
     """Human-readable explanation; its wording may change, so branch on `code`."""
 
     code: str
-    """Stable snake_case reason ([error codes](https://docs.beeos.ai/api-reference/errors)); absent when the error has none. BMA repeats it as `bma_error_code`."""
-
-    bma_error_code: str
-    """The same value as `code`, present whenever `code` is (BMA extension)."""
+    """Stable snake_case reason from the BMA error code catalog; absent when the error has none."""
 
 
 class ErrorParam(TypedDict, total=False):
@@ -1617,6 +1618,40 @@ class MCPServerAuthParam(TypedDict, total=False):
     """Required with `sigv4`, rejected otherwise."""
 
 
+class MCPServersRefreshMcpServersItemErrorParam(TypedDict, total=False):
+    """Why the server could not be listed; present instead of `tool_count`."""
+
+    type: Required[Literal["mcp_connection_failed_error", "mcp_authentication_failed_error"]]
+    """The `session.error` type a turn would record for the server."""
+
+    message: Required[str]
+    """What failed, without the server's own text."""
+
+
+class MCPServersRefreshMcpServersItemParam(TypedDict, total=False):
+    name: Required[Optional[str]]
+    """The server's name in the agent's `mcp_servers`; null for a refresh by `server_url`."""
+
+    url: Required[str]
+    """The server's URL."""
+
+    tool_count: int
+    """How many tools the server lists now; present when it was listed."""
+
+    error: MCPServersRefreshMcpServersItemErrorParam
+    """Why the server could not be listed; present instead of `tool_count`."""
+
+
+class MCPServersRefreshParam(TypedDict, total=False):
+    """The MCP servers listed again by a refresh, in the order the agent declares them."""
+
+    type: Required[Literal["mcp_servers_refresh"]]
+    """Always `mcp_servers_refresh`."""
+
+    mcp_servers: Required[List[MCPServersRefreshMcpServersItemParam]]
+    """One entry per server refreshed, with its tool count or the failure that kept it from being listed."""
+
+
 class MachineBackupParam(TypedDict, total=False):
     """A workspace backup of a pool machine: an archive of its backed up paths in BMA's storage."""
 
@@ -1657,6 +1692,9 @@ class MachineBackupParam(TypedDict, total=False):
 class MachineCapabilitiesParam(TypedDict, total=False):
     type: Required[Literal["machine_capabilities"]]
     """Always `machine_capabilities`."""
+
+    input_skills: bool
+    """Whether the executor supports per-input skills and applied receipts. Omitted when unavailable."""
 
     machine_id: Required[MachineID]
 
@@ -2018,7 +2056,7 @@ class MachinePoolParam(TypedDict, total=False):
     """When true, BMA removes a machine of this pool whose provider instance is still up once its daemon has gone inactive."""
 
     max_total_machines: Required[int]
-    """The most live machines the pool may hold: starting a new machine (not handing out a warm one) is refused with 400 `machine_pool_capacity_exceeded` once the pool has this many."""
+    """The most machines of the pool that may hold compute at once (provisioning, running, pausing or resuming; paused, archived and failed machines take no slot): starting a new machine (not handing out a warm one) is refused with 400 `machine_pool_capacity_exceeded` once that many do."""
 
     max_total_cpu: Required[Optional[int]]
     """Recorded on the pool and returned; BMA does not enforce it."""
@@ -2096,7 +2134,7 @@ class MachineProtocolVersionsParam(TypedDict, total=False):
 
 
 class MachineSessionFilesCapabilityParam(TypedDict, total=False):
-    """Whether the machine's executor declared capabilities.session_files at its latest executor.register: each session's files then live in its own directory below the declared root instead of below /mnt/session. A Claude Managed Agents compatible self_hosted environment accepts file resources only when this is true (BMA extension; CMA always refuses them). The root path itself is not returned."""
+    """Whether the machine's executor declared capabilities.session_files at its latest executor.register: each session's files then live in its own directory below the declared root instead of below /mnt/session. The root path itself is not returned."""
 
     declared: Required[bool]
     """True when the executor declared a session files root at its latest registration."""
@@ -2376,7 +2414,7 @@ class PersonalAccessTokenParam(TypedDict, total=False):
     """When the token stops authenticating (RFC 3339, UTC); null when it never expires."""
 
     partial_key_hint: Required[str]
-    """A redacted form of the token to recognize it by: the `bma_pat_v1_` prefix, three characters, `...` and the last four characters (for example `bma_pat_v1_Qm2...7rTz`)."""
+    """A redacted form of the token to recognize it by: the `bma_pat_v1_` prefix, three characters, `...` and the last four characters (for example `bma_pat_v1_XXX...XXXX`)."""
 
     status: Required[Literal["active", "expired", "archived"]]
     """`active`, `expired` (past `expires_at`) or `archived` (revoked for good)."""
@@ -2429,19 +2467,30 @@ class ProjectMachineGrantParam(TypedDict, total=False):
     """An RFC 3339 date-time, such as `2026-11-20T09:41:27.318204Z`."""
 
 
+class RefreshMCPServersRequestParam(TypedDict, total=False):
+    agent_id: str
+    """ID of an agent of the workspace; every MCP server its current version declares is refreshed. Exactly one of `agent_id` and `server_url`."""
+
+    server_url: str
+    """URL of one MCP server to refresh (https). Exactly one of `agent_id` and `server_url`."""
+
+    vault_ids: List[str]
+    """Vaults (`vlt_…`) whose credentials connect the servers, in order, as a session's `vault_ids`. A server with `auth` uses its own credential."""
+
+
 class RestoreMachineRequestParam(TypedDict, total=False):
     backup_id: str
     """The machine backup to restore (`mbk_…`), a ready backup of this machine. Omitted, the newest ready backup. A value that is not an `mbk_` ID is a 400 `invalid_request_error` without a code; a backup of another machine is 404."""
 
 
 class SessionExecutorConfigParam(TypedDict, total=False):
-    """Turn settings of a session whose brain runs in an executor (`executor_config`). Every turn's `turn.start` config carries them as they are; the platform checks only type and length, and the executor decides whether a directory is allowed or a level exists (a value it refuses fails the turn). No Managed Agents equivalent; the closest is the per-query options of the Claude Agent SDK (`cwd`, `effort`)."""
+    """Turn settings of a session whose brain runs in an executor (`executor_config`). Every turn's `turn.start` config carries them as they are; the platform checks only type and length, and the executor decides whether a directory is allowed or a level exists (a value it refuses fails the turn)."""
 
     permission: Literal["ask", "read_only", "workspace", "full_access"]
     """Explicit session permission for tools on a BYO executor; ignored for pools or remote hands. Executor ceilings and platform tool denials still apply."""
 
     model: str
-    """Model name for a BYO executor using its own model credentials. The executor validates it against its declared model catalog. Ignored on managed pool machines and executors declaring harness_model, whose platform-issued credentials remain bound to the session model. For a brain on its machine owner's own credentials (harness `model_credentials` `owner`, for example Claude Code) it is the only model the brain runs (the agent's model is never sent; omitted runs the owner's default) and, with `thinking_level`, must be one the machine's brain offers, else the create or update is 400 `bma_error_code` `model_not_available` naming the offered models."""
+    """Model name for a BYO executor using its own model credentials. The executor validates it against its declared model catalog. Ignored on managed pool machines and executors declaring harness_model, whose platform-issued credentials remain bound to the session model. For a brain on its machine owner's own credentials (harness `model_credentials` `owner`, for example Claude Code) it is the only model the brain runs (the agent's model is never sent; omitted runs the owner's default) and, with `thinking_level`, must be one the machine's brain offers, else the create or update is 400 `error.code` `model_not_available` naming the offered models."""
 
     cwd: str
     """Working directory of the brain on its machine (ACP `session/new.cwd`), at most 4096 bytes."""
@@ -2504,7 +2553,7 @@ class SessionPlacementParam(TypedDict, total=False):
 
 
 class SessionPlacementRequestParam(TypedDict, total=False):
-    """Per-session choice of machines (`placement` on session create). Each machine must be among the environment's candidates, else 400 `invalid_request_error` with `bma_error_code` `placement_unsatisfiable`; an unknown or ungranted machine is 404 `not_found_error`. Omitted: the scheduler chooses. A BYO hands machine whose owner has not allowed a remote brain, with the brain on another machine, is 403 `permission_error` with `bma_error_code` `remote_brain_not_allowed` (a platform-hosted brain is not restricted by that switch)."""
+    """Per-session choice of machines (`placement` on session create). Each machine must be among the environment's candidates, else 400 `invalid_request_error` with `error.code` `placement_unsatisfiable`; an unknown or ungranted machine is 404 `not_found_error`. Omitted: the scheduler chooses. A BYO hands machine whose owner has not allowed a remote brain, with the brain on another machine, is 403 `permission_error` with `error.code` `remote_brain_not_allowed` (a platform-hosted brain is not restricted by that switch)."""
 
     brain: SessionPlacementMachineParam
 
@@ -2801,7 +2850,7 @@ class UpdateMachinePoolRequestParam(TypedDict, total=False):
     """Set true to have BMA remove a machine of this pool whose provider instance is still up after its daemon went inactive."""
 
     max_total_machines: int
-    """The most live machines the pool may hold; enforced when a new machine is started. Cannot be null."""
+    """The most machines of the pool that may hold compute at once (paused, archived and failed machines take no slot); enforced when a new machine is started. Cannot be null."""
 
     max_total_cpu: Optional[int]
     """Recorded on the pool and returned; BMA does not enforce it. Null clears it."""

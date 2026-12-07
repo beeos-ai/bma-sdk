@@ -88,7 +88,7 @@ func (st *stream) waitFor(t *testing.T, typ string, timeout time.Duration, seen 
 			}
 			if ev.Type == "session.error" {
 				ext, _ := bmasdk.EventExtensions(ev)
-				t.Fatalf("session.error: %s (bma_error_code %q)", ev.RawJSON(), ext.ErrorCode)
+				t.Fatalf("session.error: %s (error code %q)", ev.RawJSON(), ext.ErrorCode)
 			}
 			if ev.Type == typ {
 				return ev

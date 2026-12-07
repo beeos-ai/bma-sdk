@@ -301,6 +301,10 @@ class BmaBeta(Beta):
         return self._extensions.mcp_oauth_authorizations
 
     @property
+    def mcp_servers(self):
+        return self._extensions.mcp_servers
+
+    @property
     def web_searches(self):
         return self._extensions.web_searches
 
@@ -363,6 +367,10 @@ class AsyncBmaBeta(AsyncBeta):
     @property
     def mcp_oauth_authorizations(self):
         return self._extensions.mcp_oauth_authorizations
+
+    @property
+    def mcp_servers(self):
+        return self._extensions.mcp_servers
 
     @property
     def web_searches(self):

@@ -90,7 +90,7 @@ def wait_for(events: Iterator[Any], type: str, timeout: float, seen: Optional[An
         if seen:
             seen(event)
         if event.type == "session.error":
-            raise AssertionError(f"session.error: {event.to_json()} (bma_error_code {bma_sdk.event_extensions(event).error_code})")
+            raise AssertionError(f"session.error: {event.to_json()} (error code {bma_sdk.event_extensions(event).error_code})")
         if event.type == type:
             return event
         if time.time() > deadline:

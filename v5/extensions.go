@@ -53,8 +53,17 @@ type EventExt struct {
 	Sequence int64 `json:"sequence"`
 	// InputID is the BMA input of a user.message.
 	InputID string `json:"input_id"`
-	// ErrorCode is BMA's reason on a session.error.
-	ErrorCode string `json:"bma_error_code"`
+	// ErrorCode is BMA's reason: error.code of a session.error, or error_code
+	// of a session.status_idle whose reply was cut at its output limit.
+	ErrorCode string `json:"error_code"`
+}
+
+// eventWire adds the error object of a session.error to EventExt.
+type eventWire struct {
+	EventExt
+	Error *struct {
+		Code string `json:"code"`
+	} `json:"error"`
 }
 
 type rawJSON interface{ RawJSON() string }
@@ -92,13 +101,18 @@ func EnvironmentExtensions(e *anthropic.BetaEnvironment) (EnvironmentExt, error)
 // EventExtensions returns the BMA fields of a session event: an item of
 // client.Beta.Sessions.Events.List or a frame of StreamEvents.
 func EventExtensions[E anthropic.BetaManagedAgentsSessionEventUnion | anthropic.BetaManagedAgentsStreamSessionEventsUnion](event E) (EventExt, error) {
+	var w eventWire
+	var err error
 	switch e := any(event).(type) {
 	case anthropic.BetaManagedAgentsSessionEventUnion:
-		return decodeExt[EventExt](e)
+		w, err = decodeExt[eventWire](e)
 	case anthropic.BetaManagedAgentsStreamSessionEventsUnion:
-		return decodeExt[EventExt](e)
+		w, err = decodeExt[eventWire](e)
 	}
-	panic("unreachable")
+	if w.ErrorCode == "" && w.Error != nil {
+		w.ErrorCode = w.Error.Code
+	}
+	return w.EventExt, err
 }
 
 // WithSessionModelOverride sets model_override on Sessions.New (the

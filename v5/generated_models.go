@@ -985,6 +985,39 @@ func (e MCPServerAuthType) Valid() bool {
 	}
 }
 
+// Defines values for MCPServersRefreshMcpServersErrorType.
+const (
+	McpAuthenticationFailedError MCPServersRefreshMcpServersErrorType = "mcp_authentication_failed_error"
+	McpConnectionFailedError     MCPServersRefreshMcpServersErrorType = "mcp_connection_failed_error"
+)
+
+// Valid indicates whether the value is a known member of the MCPServersRefreshMcpServersErrorType enum.
+func (e MCPServersRefreshMcpServersErrorType) Valid() bool {
+	switch e {
+	case McpAuthenticationFailedError:
+		return true
+	case McpConnectionFailedError:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MCPServersRefreshType.
+const (
+	McpServersRefresh MCPServersRefreshType = "mcp_servers_refresh"
+)
+
+// Valid indicates whether the value is a known member of the MCPServersRefreshType enum.
+func (e MCPServersRefreshType) Valid() bool {
+	switch e {
+	case McpServersRefresh:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for MachineType.
 const (
 	MachineTypeMachine MachineType = "machine"
@@ -1871,11 +1904,11 @@ type AgentHarness struct {
 	// Agent The embedded or ACP agent, or an external executor id declared in the machine agent capability; not allowed for kind `default`.
 	Agent *string `json:"agent,omitempty"`
 
-	// Kind `default` is the BMA kernel; `embedded` a brain the platform hosts itself (agent `dsh` or `go`); `acp` an agent the session's machine runs (agent `claude-code` or `dsh`); `executor` an external full agent declared by one explicit machine. Only a brain the platform has brought online and can host is accepted: otherwise 400 `invalid_request_error` with `bma_error_code` `harness_unavailable`, on agent create/update (embedded) and session create (acp, when the environment's executor does not declare the agent).
+	// Kind `default` is the BMA kernel; `embedded` a brain the platform hosts itself (agent `dsh` or `go`); `acp` an agent the session's machine runs (agent `claude-code` or `dsh`); `executor` an external full agent declared by one explicit machine. Only a brain the platform has brought online and can host is accepted: otherwise 400 `invalid_request_error` with `error.code` `harness_unavailable`, on agent create/update (embedded) and session create (acp, when the environment's executor does not declare the agent).
 	Kind AgentHarnessKind `json:"kind"`
 }
 
-// AgentHarnessKind `default` is the BMA kernel; `embedded` a brain the platform hosts itself (agent `dsh` or `go`); `acp` an agent the session's machine runs (agent `claude-code` or `dsh`); `executor` an external full agent declared by one explicit machine. Only a brain the platform has brought online and can host is accepted: otherwise 400 `invalid_request_error` with `bma_error_code` `harness_unavailable`, on agent create/update (embedded) and session create (acp, when the environment's executor does not declare the agent).
+// AgentHarnessKind `default` is the BMA kernel; `embedded` a brain the platform hosts itself (agent `dsh` or `go`); `acp` an agent the session's machine runs (agent `claude-code` or `dsh`); `executor` an external full agent declared by one explicit machine. Only a brain the platform has brought online and can host is accepted: otherwise 400 `invalid_request_error` with `error.code` `harness_unavailable`, on agent create/update (embedded) and session create (acp, when the environment's executor does not declare the agent).
 type AgentHarnessKind string
 
 // AgentMachineKind Persistent machines are kept for a person and never deleted for being idle; ephemeral machines serve turns and are deleted after their idle window.
@@ -1929,7 +1962,7 @@ type AgentModelOverrideInput struct {
 	// MaxOutputTokens Maximum output tokens per response; must be below the context window. When omitted, BMA keeps its default output policy for the API format.
 	MaxOutputTokens *int `json:"max_output_tokens,omitempty"`
 
-	// Model Provider model slug (for example deepseek-flash).
+	// Model Provider model slug (for example gpt-4.1-mini).
 	Model      string                      `json:"model"`
 	Provider   *AgentModelOverrideProvider `json:"provider,omitempty"`
 	TTLSeconds *int                        `json:"ttl_seconds,omitempty"`
@@ -2184,7 +2217,7 @@ type CreateMachinePoolRequest struct {
 	// MaxTotalCPU Recorded on the pool and returned; BMA does not enforce it. Required for `e2b`.
 	MaxTotalCPU *int32 `json:"max_total_cpu,omitempty"`
 
-	// MaxTotalMachines Required. The most live machines the pool may hold: starting a new machine (not handing out a warm one) is refused with 400 `machine_pool_capacity_exceeded` once the pool has this many.
+	// MaxTotalMachines Required. The most machines of the pool that may hold compute at once (provisioning, running, pausing or resuming; paused, archived and failed machines take no slot): starting a new machine (not handing out a warm one) is refused with 400 `machine_pool_capacity_exceeded` once that many do.
 	MaxTotalMachines int32 `json:"max_total_machines"`
 
 	// MaxTotalMemoryMb Recorded on the pool and returned; BMA does not enforce it. Required for `e2b`.
@@ -2329,7 +2362,7 @@ type CreateMachinePoolRequestBase struct {
 	// MaxTotalCPU Recorded on the pool and returned; BMA does not enforce it. Required for `e2b`.
 	MaxTotalCPU *int32 `json:"max_total_cpu,omitempty"`
 
-	// MaxTotalMachines Required. The most live machines the pool may hold: starting a new machine (not handing out a warm one) is refused with 400 `machine_pool_capacity_exceeded` once the pool has this many.
+	// MaxTotalMachines Required. The most machines of the pool that may hold compute at once (provisioning, running, pausing or resuming; paused, archived and failed machines take no slot): starting a new machine (not handing out a warm one) is refused with 400 `machine_pool_capacity_exceeded` once that many do.
 	MaxTotalMachines int32 `json:"max_total_machines"`
 
 	// MaxTotalMemoryMb Recorded on the pool and returned; BMA does not enforce it. Required for `e2b`.
@@ -2466,7 +2499,7 @@ type CreatePersonalAccessTokenResponse struct {
 	// Name Name of the token, 1 to 256 bytes.
 	Name string `json:"name"`
 
-	// PartialKeyHint A redacted form of the token to recognize it by: the `bma_pat_v1_` prefix, three characters, `...` and the last four characters (for example `bma_pat_v1_Qm2...7rTz`).
+	// PartialKeyHint A redacted form of the token to recognize it by: the `bma_pat_v1_` prefix, three characters, `...` and the last four characters (for example `bma_pat_v1_XXX...XXXX`).
 	PartialKeyHint string `json:"partial_key_hint"`
 
 	// Status `active`, `expired` (past `expires_at`) or `archived` (revoked for good).
@@ -2538,7 +2571,7 @@ type CreateWebSearchRequest struct {
 	// BlockedDomains No results from these domains and their subdomains; not with allowed_domains.
 	BlockedDomains *[]string `json:"blocked_domains,omitempty"`
 
-	// Locale Language and country to favor (zh-CN, en-US).
+	// Locale Language and country to favor (en-US, de-DE).
 	Locale *string `json:"locale,omitempty"`
 
 	// NumResults Default 5.
@@ -2639,7 +2672,7 @@ type DesktopCapabilities struct {
 	// ControlVersion Version of the control lease model; always 1.
 	ControlVersion int32 `json:"control_version"`
 
-	// Height Desktop height in pixels; follows the size the desktop agent reports.
+	// Height Desktop height in pixels; follows the size the desktop agent reports (0 until it reports one when the create named no size).
 	Height int32 `json:"height"`
 
 	// Keyboard Whether key actions are accepted; false on read-only, live-media and phone screen sessions.
@@ -2678,13 +2711,13 @@ type DesktopCapabilities struct {
 	// Webrtc Whether the watch socket offers WebRTC; always true on phone screen sessions, false on live-media sessions.
 	Webrtc bool `json:"webrtc"`
 
-	// Width Desktop width in pixels; follows the size the desktop agent reports.
+	// Width Desktop width in pixels; follows the size the desktop agent reports (0 until it reports one when the create named no size).
 	Width int32 `json:"width"`
 }
 
 // DesktopCapabilitiesRequest defines model for DesktopCapabilitiesRequest.
 type DesktopCapabilitiesRequest struct {
-	// Height Framebuffer height in pixels. Set together with width; 800 when both are omitted. Values outside 480..1080 are rejected at create time.
+	// Height Framebuffer height in pixels. Set together with width; when both are omitted the desktop keeps the machine's own resolution. Values outside 480..1080 are rejected at create time.
 	Height *int32 `json:"height,omitempty"`
 
 	// Keyboard Accept key actions; true when omitted, always false on a read-only session.
@@ -2708,7 +2741,7 @@ type DesktopCapabilitiesRequest struct {
 	// Webrtc Offer WebRTC on the watch socket; true when omitted.
 	Webrtc *bool `json:"webrtc,omitempty"`
 
-	// Width Framebuffer width in pixels. Set together with height; 1280x800 when both are omitted. Values outside 640..1920 are rejected at create time.
+	// Width Framebuffer width in pixels. Set together with height; when both are omitted the desktop keeps the machine's own resolution. Values outside 640..1920 are rejected at create time.
 	Width *int32 `json:"width,omitempty"`
 }
 
@@ -2966,7 +2999,7 @@ type EmbeddedMachineCapabilities struct {
 	Permissions      MachineInteractionPermissions `json:"permissions"`
 	ProtocolVersions MachineProtocolVersions       `json:"protocol_versions"`
 
-	// SessionFiles Whether the machine's executor declared capabilities.session_files at its latest executor.register: each session's files then live in its own directory below the declared root instead of below /mnt/session. A Claude Managed Agents compatible self_hosted environment accepts file resources only when this is true (BMA extension; CMA always refuses them). The root path itself is not returned.
+	// SessionFiles Whether the machine's executor declared capabilities.session_files at its latest executor.register: each session's files then live in its own directory below the declared root instead of below /mnt/session. The root path itself is not returned.
 	SessionFiles MachineSessionFilesCapability `json:"session_files"`
 	Terminal     MachineTerminalCapability     `json:"terminal"`
 }
@@ -3069,7 +3102,7 @@ type EmbeddedMachinePoolID = string
 
 // EnvironmentBrainPlacement Where the environment runs the brain.
 type EnvironmentBrainPlacement struct {
-	// Location `server` runs the brain on the platform and fits only a `default` or `embedded` brain; `colocated` runs it on the machine that is the hands and `machine` on a machine chosen with `machines`; both fit only an `acp` brain. Omitted: derived from the environment and the agent's brain. A brain that does not fit the location is 400 `invalid_request_error` with `bma_error_code` `harness_unavailable` when a session is created.
+	// Location `server` runs the brain on the platform and fits only a `default` or `embedded` brain; `colocated` runs it on the machine that is the hands and `machine` on a machine chosen with `machines`; both fit only an `acp` brain. Omitted: derived from the environment and the agent's brain. A brain that does not fit the location is 400 `invalid_request_error` with `error.code` `harness_unavailable` when a session is created.
 	Location *EnvironmentBrainPlacementLocation `json:"location,omitempty"`
 
 	// Machines Which machines a role may use; give exactly one of `ids` and `labels`. Machines must exist and be granted to the project (404 `not_found_error` otherwise). Labels are what the machine's executor reports about itself plus `os:<os>` and `arch:<arch>`; they only narrow a choice among machines the project is already authorized to use, and no authorization or security decision depends on them.
@@ -3077,7 +3110,7 @@ type EnvironmentBrainPlacement struct {
 	Prefer   *[]PlacementPreference    `json:"prefer,omitempty"`
 }
 
-// EnvironmentBrainPlacementLocation `server` runs the brain on the platform and fits only a `default` or `embedded` brain; `colocated` runs it on the machine that is the hands and `machine` on a machine chosen with `machines`; both fit only an `acp` brain. Omitted: derived from the environment and the agent's brain. A brain that does not fit the location is 400 `invalid_request_error` with `bma_error_code` `harness_unavailable` when a session is created.
+// EnvironmentBrainPlacementLocation `server` runs the brain on the platform and fits only a `default` or `embedded` brain; `colocated` runs it on the machine that is the hands and `machine` on a machine chosen with `machines`; both fit only an `acp` brain. Omitted: derived from the environment and the agent's brain. A brain that does not fit the location is 400 `invalid_request_error` with `error.code` `harness_unavailable` when a session is created.
 type EnvironmentBrainPlacementLocation string
 
 // EnvironmentDesktop Desktop defaults of an environment (`desktop`).
@@ -3145,10 +3178,10 @@ type EnvironmentPlacement struct {
 
 // EnvironmentScheduling How the scheduler waits when a choice is blocked by something that can change (a machine offline, draining, full or leased by another session). A choice that no declared machine can ever satisfy is rejected when the session is created, never queued.
 type EnvironmentScheduling struct {
-	// BrainOfflineTimeoutSeconds How long a turn waits for a brain that runs on a machine and lost its connection before the turn ends with `session.error` `bma_error_code` `brain_unavailable`. A machine brain is not moved to another host (its state lives on that machine); processes already running on the hands machine are not killed by the disconnect. Applies to `machine` and `colocated` brains; a platform-hosted brain is moved to another host instead. Default 600.
+	// BrainOfflineTimeoutSeconds How long a turn waits for a brain that runs on a machine and lost its connection before the turn ends with `session.error` `error.code` `brain_unavailable`. A machine brain is not moved to another host (its state lives on that machine); processes already running on the hands machine are not killed by the disconnect. Applies to `machine` and `colocated` brains; a platform-hosted brain is moved to another host instead. Default 600.
 	BrainOfflineTimeoutSeconds *int `json:"brain_offline_timeout_seconds,omitempty"`
 
-	// QueueTimeoutSeconds How long a turn may wait to be bound before it ends with `session.error` `bma_error_code` `scheduling_timeout` and the session goes idle (the session stays open and the next input is scheduled again). Null or omitted: the platform default (a pool machine 5 minutes, a BYO machine no deadline).
+	// QueueTimeoutSeconds How long a turn may wait to be bound before it ends with `session.error` `error.code` `scheduling_timeout` and the session goes idle (the session stays open and the next input is scheduled again). Null or omitted: the platform default (a pool machine 5 minutes, a BYO machine no deadline).
 	QueueTimeoutSeconds *int `json:"queue_timeout_seconds,omitempty"`
 }
 
@@ -3399,6 +3432,39 @@ type MCPServerAuth struct {
 // MCPServerAuthType defines model for MCPServerAuth.Type.
 type MCPServerAuthType string
 
+// MCPServersRefresh The MCP servers listed again by a refresh, in the order the agent declares them.
+type MCPServersRefresh struct {
+	// McpServers One entry per server refreshed, with its tool count or the failure that kept it from being listed.
+	McpServers []struct {
+		// Error Why the server could not be listed; present instead of `tool_count`.
+		Error *struct {
+			// Message What failed, without the server's own text.
+			Message string `json:"message"`
+
+			// Type The `session.error` type a turn would record for the server.
+			Type MCPServersRefreshMcpServersErrorType `json:"type"`
+		} `json:"error,omitempty"`
+
+		// Name The server's name in the agent's `mcp_servers`; null for a refresh by `server_url`.
+		Name *string `json:"name"`
+
+		// ToolCount How many tools the server lists now; present when it was listed.
+		ToolCount *int `json:"tool_count,omitempty"`
+
+		// URL The server's URL.
+		URL string `json:"url"`
+	} `json:"mcp_servers"`
+
+	// Type Always `mcp_servers_refresh`.
+	Type MCPServersRefreshType `json:"type"`
+}
+
+// MCPServersRefreshMcpServersErrorType The `session.error` type a turn would record for the server.
+type MCPServersRefreshMcpServersErrorType string
+
+// MCPServersRefreshType Always `mcp_servers_refresh`.
+type MCPServersRefreshType string
+
 // Machine A machine: a pool machine (a sandbox started from a machine pool) or a bring-your-own machine (a computer running BMA's executor). The single read and the writes answer the members described here (BYO create adds `token`, `token_record` and `project_grants`); list items carry a subset (see `GET /v1/machines`). `kind`, `machine_pool_name`, `cpu`, `memory_mb` and `agent_id` belong to a deprecated agent machine family; BMA returns only `kind` and `agent_id`, on lists filtered by `agent_id`.
 type Machine struct {
 	// AgentID Only on items of a list filtered by `agent_id`: that agent's ID (`aprf_…`).
@@ -3565,12 +3631,15 @@ type MachineCapabilities struct {
 	// Harnesses Ids of the hosted agents the machine's executor declared at its latest executor.register (for example dsh, claude-code), in declaration order, kept while the machine is offline (BMA extension, Experimental). Omitted when it declared none.
 	Harnesses *[]string `json:"harnesses,omitempty"`
 
+	// InputSkills Whether the executor supports per-input skills and applied receipts. Omitted when unavailable.
+	InputSkills *bool `json:"input_skills,omitempty"`
+
 	// MachineID Machine ID (mch_...).
 	MachineID        MachineID                     `json:"machine_id"`
 	Permissions      MachineInteractionPermissions `json:"permissions"`
 	ProtocolVersions MachineProtocolVersions       `json:"protocol_versions"`
 
-	// SessionFiles Whether the machine's executor declared capabilities.session_files at its latest executor.register: each session's files then live in its own directory below the declared root instead of below /mnt/session. A Claude Managed Agents compatible self_hosted environment accepts file resources only when this is true (BMA extension; CMA always refuses them). The root path itself is not returned.
+	// SessionFiles Whether the machine's executor declared capabilities.session_files at its latest executor.register: each session's files then live in its own directory below the declared root instead of below /mnt/session. The root path itself is not returned.
 	SessionFiles MachineSessionFilesCapability `json:"session_files"`
 	Terminal     MachineTerminalCapability     `json:"terminal"`
 
@@ -3748,7 +3817,7 @@ type MachinePool struct {
 	// MaxTotalCPU Recorded on the pool and returned; BMA does not enforce it.
 	MaxTotalCPU *int32 `json:"max_total_cpu"`
 
-	// MaxTotalMachines The most live machines the pool may hold: starting a new machine (not handing out a warm one) is refused with 400 `machine_pool_capacity_exceeded` once the pool has this many.
+	// MaxTotalMachines The most machines of the pool that may hold compute at once (provisioning, running, pausing or resuming; paused, archived and failed machines take no slot): starting a new machine (not handing out a warm one) is refused with 400 `machine_pool_capacity_exceeded` once that many do.
 	MaxTotalMachines int32 `json:"max_total_machines"`
 
 	// MaxTotalMemoryMb Recorded on the pool and returned; BMA does not enforce it.
@@ -3929,7 +3998,7 @@ type MachineProtocolVersions struct {
 	Terminal int32 `json:"terminal"`
 }
 
-// MachineSessionFilesCapability Whether the machine's executor declared capabilities.session_files at its latest executor.register: each session's files then live in its own directory below the declared root instead of below /mnt/session. A Claude Managed Agents compatible self_hosted environment accepts file resources only when this is true (BMA extension; CMA always refuses them). The root path itself is not returned.
+// MachineSessionFilesCapability Whether the machine's executor declared capabilities.session_files at its latest executor.register: each session's files then live in its own directory below the declared root instead of below /mnt/session. The root path itself is not returned.
 type MachineSessionFilesCapability struct {
 	// Declared True when the executor declared a session files root at its latest registration.
 	Declared bool `json:"declared"`
@@ -4221,7 +4290,7 @@ type PersonalAccessToken struct {
 	// Name Name of the token, 1 to 256 bytes.
 	Name string `json:"name"`
 
-	// PartialKeyHint A redacted form of the token to recognize it by: the `bma_pat_v1_` prefix, three characters, `...` and the last four characters (for example `bma_pat_v1_Qm2...7rTz`).
+	// PartialKeyHint A redacted form of the token to recognize it by: the `bma_pat_v1_` prefix, three characters, `...` and the last four characters (for example `bma_pat_v1_XXX...XXXX`).
 	PartialKeyHint string `json:"partial_key_hint"`
 
 	// Status `active`, `expired` (past `expires_at`) or `archived` (revoked for good).
@@ -4298,6 +4367,18 @@ type ProjectMachineGrantSourceKind string
 // ProjectMachinePoolGrantID Pool grant ID (`pmpg_…`): one workspace's grant of one machine pool.
 type ProjectMachinePoolGrantID = string
 
+// RefreshMCPServersRequest defines model for RefreshMCPServersRequest.
+type RefreshMCPServersRequest struct {
+	// AgentID ID of an agent of the workspace; every MCP server its current version declares is refreshed. Exactly one of `agent_id` and `server_url`.
+	AgentID *string `json:"agent_id,omitempty"`
+
+	// ServerURL URL of one MCP server to refresh (https). Exactly one of `agent_id` and `server_url`.
+	ServerURL *string `json:"server_url,omitempty"`
+
+	// VaultIDs Vaults (`vlt_…`) whose credentials connect the servers, in order, as a session's `vault_ids`. A server with `auth` uses its own credential.
+	VaultIDs *[]string `json:"vault_ids,omitempty"`
+}
+
 // ResourceName Human-readable name. Spaces and punctuation are allowed; leading or trailing whitespace and invisible or control characters are not.
 type ResourceName = string
 
@@ -4310,12 +4391,12 @@ type RestoreMachineRequest struct {
 // SecretID Secret ID (sec_...).
 type SecretID = string
 
-// SessionExecutorConfig Turn settings of a session whose brain runs in an executor (`executor_config`). Every turn's `turn.start` config carries them as they are; the platform checks only type and length, and the executor decides whether a directory is allowed or a level exists (a value it refuses fails the turn). No Managed Agents equivalent; the closest is the per-query options of the Claude Agent SDK (`cwd`, `effort`).
+// SessionExecutorConfig Turn settings of a session whose brain runs in an executor (`executor_config`). Every turn's `turn.start` config carries them as they are; the platform checks only type and length, and the executor decides whether a directory is allowed or a level exists (a value it refuses fails the turn).
 type SessionExecutorConfig struct {
 	// Cwd Working directory of the brain on its machine (ACP `session/new.cwd`), at most 4096 bytes.
 	Cwd *string `json:"cwd,omitempty"`
 
-	// Model Model name for a BYO executor using its own model credentials. The executor validates it against its declared model catalog. Ignored on managed pool machines and executors declaring harness_model, whose platform-issued credentials remain bound to the session model. For a brain on its machine owner's own credentials (harness `model_credentials` `owner`, for example Claude Code) it is the only model the brain runs (the agent's model is never sent; omitted runs the owner's default) and, with `thinking_level`, must be one the machine's brain offers, else the create or update is 400 `bma_error_code` `model_not_available` naming the offered models.
+	// Model Model name for a BYO executor using its own model credentials. The executor validates it against its declared model catalog. Ignored on managed pool machines and executors declaring harness_model, whose platform-issued credentials remain bound to the session model. For a brain on its machine owner's own credentials (harness `model_credentials` `owner`, for example Claude Code) it is the only model the brain runs (the agent's model is never sent; omitted runs the owner's default) and, with `thinking_level`, must be one the machine's brain offers, else the create or update is 400 `error.code` `model_not_available` naming the offered models.
 	Model *string `json:"model,omitempty"`
 
 	// Options Non-secret executor-specific scalar preferences, at most 4096 encoded bytes. Forwarded only as turn metadata executor_options; cannot replace platform credentials.
@@ -4399,7 +4480,7 @@ type SessionPlacementMachine struct {
 	MachineID MachineID `json:"machine_id"`
 }
 
-// SessionPlacementRequest Per-session choice of machines (`placement` on session create). Each machine must be among the environment's candidates, else 400 `invalid_request_error` with `bma_error_code` `placement_unsatisfiable`; an unknown or ungranted machine is 404 `not_found_error`. Omitted: the scheduler chooses. A BYO hands machine whose owner has not allowed a remote brain, with the brain on another machine, is 403 `permission_error` with `bma_error_code` `remote_brain_not_allowed` (a platform-hosted brain is not restricted by that switch).
+// SessionPlacementRequest Per-session choice of machines (`placement` on session create). Each machine must be among the environment's candidates, else 400 `invalid_request_error` with `error.code` `placement_unsatisfiable`; an unknown or ungranted machine is 404 `not_found_error`. Omitted: the scheduler chooses. A BYO hands machine whose owner has not allowed a remote brain, with the brain on another machine, is 403 `permission_error` with `error.code` `remote_brain_not_allowed` (a platform-hosted brain is not restricted by that switch).
 type SessionPlacementRequest struct {
 	Brain *SessionPlacementMachine `json:"brain,omitempty"`
 	Hands *SessionPlacementMachine `json:"hands,omitempty"`
@@ -4748,7 +4829,7 @@ type UpdateMachinePoolRequest struct {
 	// MaxTotalCPU Recorded on the pool and returned; BMA does not enforce it. Null clears it.
 	MaxTotalCPU *int32 `json:"max_total_cpu,omitempty"`
 
-	// MaxTotalMachines The most live machines the pool may hold; enforced when a new machine is started. Cannot be null.
+	// MaxTotalMachines The most machines of the pool that may hold compute at once (paused, archived and failed machines take no slot); enforced when a new machine is started. Cannot be null.
 	MaxTotalMachines *int32 `json:"max_total_machines,omitempty"`
 
 	// MaxTotalMemoryMb Recorded on the pool and returned; BMA does not enforce it. Null clears it.

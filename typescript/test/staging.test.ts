@@ -74,7 +74,7 @@ async function waitFor(stream: AsyncIterator<Frame>, type: string, timeoutMs: nu
     if (next.done) throw new Error(`stream ended while waiting for ${type}`);
     const f = next.value;
     seen?.(f);
-    if (f.type === 'session.error') throw new Error(`session.error: ${JSON.stringify(f)} (bma_error_code ${eventExtensions(f).errorCode})`);
+    if (f.type === 'session.error') throw new Error(`session.error: ${JSON.stringify(f)} (error code ${eventExtensions(f).errorCode})`);
     if (f.type === type) return f;
   }
 }

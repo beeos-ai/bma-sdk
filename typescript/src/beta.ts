@@ -182,6 +182,7 @@ export class BmaBeta extends Beta implements ExtensionServices {
   myInvites = newExtensionServices(this._client).myInvites;
   myOrganizations = newExtensionServices(this._client).myOrganizations;
   mcpOAuthAuthorizations = newExtensionServices(this._client).mcpOAuthAuthorizations;
+  mcpServers = newExtensionServices(this._client).mcpServers;
   webSearches = newExtensionServices(this._client).webSearches;
   webFetches = newExtensionServices(this._client).webFetches;
 }

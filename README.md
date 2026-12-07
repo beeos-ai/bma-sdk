@@ -184,6 +184,7 @@ All three languages; names in each language's case, e.g.
 | `beta.personalAccessTokens` | `create`, `list`, `revoke` |
 | `beta.myInvites` | `list`, `accept`, `decline` |
 | `beta.mcpOAuthAuthorizations` | `create`, `retrieve`, `complete` |
+| `beta.mcpServers` | `refresh` |
 
 Go names the get method `Get`; TypeScript and Python name it `retrieve`. Path parameters are positional; the request body fields
 are keyword arguments in Python and one params object in TypeScript and Go.

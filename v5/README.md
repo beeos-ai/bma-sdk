@@ -145,6 +145,7 @@ Generated services (named by the same rules: `New/Get/Update/List/ListAutoPaging
 | `Beta.PersonalAccessTokens` | `New`, `List`, `Revoke` |
 | `Beta.MyInvites` | `List`, `Accept`, `Decline` |
 | `Beta.MCPOAuthAuthorizations` | `New`, `Get`, `Complete` |
+| `Beta.MCPServers` | `Refresh(ctx, MCPServerRefreshParams, ...)` |
 
 In the generated services optional fields are pointers (`bmasdk.Ptr`) rather than `param.Opt` (the models come
 from oapi-codegen); methods without a query or body take no params value.
