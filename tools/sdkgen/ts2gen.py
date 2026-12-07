@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate the bma-sdk TypeScript extension services.
 
-Input: the extension operations of contracts/bma/v4/bma.openapi.yaml (tools/sdkgen/extensions_input.py) and the resource map
-contracts/bma/v4/sdk.resources.yaml (see v2model.py). The schema types come
+Input: the extension operations of contracts/bma/v5/bma.openapi.yaml (tools/sdkgen/extensions_input.py) and the resource map
+contracts/bma/v5/sdk.resources.yaml (see v2model.py). The schema types come
 from openapi-typescript (typescript/src/generated/extensions.ts).
 
 The services subclass the official APIResource and send every request through

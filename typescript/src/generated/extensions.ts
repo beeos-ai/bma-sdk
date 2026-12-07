@@ -24,14 +24,14 @@ export interface paths {
          *     - Request body: at most 64 KiB.
          *     - `lease_seconds`: 1 to 900 (default 300); on a live-media machine the lease is at most 28 seconds.
          *     - `keepalive_seconds`: 60 to 3600 (default 300); applies to live-media machines only.
-         *     - `capabilities.width` x `capabilities.height`: 640 to 1920 x 480 to 1080, set together (default 1280 x 800).
+         *     - `capabilities.width` x `capabilities.height`: 640 to 1920 x 480 to 1080, set together. When both are omitted the desktop keeps the machine's own resolution (set by the machine or its template).
          *     - `ticket.ttl_seconds`: 15 to 120 (default 60).
          *     - Waiting for a paused or starting machine and attaching the desktop agent: within a 20-second budget, answered at least 2 seconds before it ends.
          *     - One open desktop session per machine.
          *     - `Idempotency-Key`: 1 to 255 visible ASCII characters; a completed key replays its answer for 24 hours.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -86,9 +86,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's read budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's read budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -128,9 +128,9 @@ export interface paths {
          *     - `lease_seconds`: 1 to 900; on a live-media session at most 28 seconds.
          *     - `holder`: 1 to 128 characters of `A-Z a-z 0-9 . _ : -`.
          *     - Live-media sessions: the machine's acknowledgement of the grant is awaited for up to 4 seconds.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -144,6 +144,7 @@ export interface paths {
          *     | 404 | `not_found_error` | `not_found` | The session's machine no longer exists. | Check the ID and the organization or workspace it belongs to; do not retry the same request. |
          *     | 409 | `conflict_error` | `connections_unavailable` | This deployment does not serve the live media or phone screen data plane the session needs. | Re-read the resource, resolve the conflicting state, then send the request again. |
          *     | 409 | `conflict_error` | `control_held` | Another holder has a live lease and the request presents no `lease_id`. | Re-read the resource, resolve the conflicting state, then send the request again. |
+         *     | 409 | `conflict_error` | `control_refused` | The machine's desktop explicitly refused the grant. Do not retry; reopen the desktop session. | Do not retry the same request; reopen the desktop session and acquire control again. |
          *     | 409 | `conflict_error` | `control_unconfirmed` | The phone screen producer did not confirm the grant. | Retry the same request after a short delay. |
          *     | 409 | `conflict_error` | `desktop_agent_error` | The session's agent refused the request. | Re-read the resource, resolve the conflicting state, then send the request again. |
          *     | 409 | `conflict_error` | `desktop_agent_unavailable` | The session's agent is not connected; retry. | Retry the same request after a short delay. |
@@ -191,9 +192,9 @@ export interface paths {
          *     - `keysym`: printable Latin-1 (0x20 to 0x7e) or one of the supported named keys (BackSpace, Tab, Return, Escape, Home, arrows, PageUp, PageDown, End, Insert, Shift, Control, Meta, Alt, Super, Delete).
          *     - The agent's answer is awaited for up to 20 seconds.
          *     - `capabilities.max_actions_per_second` (30) is advertised to clients; this endpoint does not enforce it.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -241,9 +242,9 @@ export interface paths {
          *
          *     - Request body: at most 64 KiB (ignored).
          *     - Stopping a live-media capture: the machine's acknowledgement is awaited for up to 4 seconds, the whole cleanup for up to 8 seconds.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -275,7 +276,7 @@ export interface paths {
         put?: never;
         /**
          * Hand control back to the agent
-         * @description Ends a human's control lease on the way back to the agent. It is a release (same lease selection, same `lease_expired` and `no_control` refusals, unchanged answer when no human holds control) that also tells the agent it may resume: the answer is `paused` with a new `generation`, and the agent resumes itself once it sees that generation. On a live-media session the machine resumes the agent after the human input has drained; the media server and the machine must acknowledge first, else the lease stays and the request answers 529 `control_unconfirmed` (retry the same request). On a phone screen session the answer is `agent` once the producer confirmed the hand-back.
+         * @description Ends a human's control lease on the way back to the agent. It is a release (same lease selection, same `lease_expired` and `no_control` refusals, unchanged answer when no human holds control) that also tells the agent it may resume: the answer is `paused` with a new `generation`, and the agent resumes itself once it sees that generation. On a live-media session the machine resumes the agent after the human input has drained; the media server and the machine must acknowledge first, else the lease stays and the request answers 529 `control_unconfirmed` (retry the same request). A lease the machine already ended without a hand-back (its controller went silent) ends here too with 409 `lease_expired`: acquire control again, then hand that lease back. On a phone screen session the answer is `agent` once the producer confirmed the hand-back.
          *
          *     **Authorization:** Organization API key (`x-api-key: bma_org_v1_...`), personal access token or OAuth access token (`Authorization: Bearer ...`), or a signed-in dashboard session; a user credential that is not bound to one organization names it with `bma-organization-id`. The workspace role admin, developer or operator in the session's workspace (`bma-workspace-id` or `anthropic-workspace-id`, else the credential's default workspace); organization owners and admins act as workspace admins. Viewers are refused.
          *
@@ -284,9 +285,9 @@ export interface paths {
          *     - Request body: at most 64 KiB.
          *     - `holder`: 1 to 128 characters of `A-Z a-z 0-9 . _ : -`.
          *     - Live-media sessions: the acknowledgement that input is taken back is awaited for up to 4 seconds.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -300,7 +301,7 @@ export interface paths {
          *     | 409 | `conflict_error` | `desktop_agent_unavailable` | The session's agent is not connected; retry. | Retry the same request after a short delay. |
          *     | 409 | `conflict_error` | `desktop_owner_replaced` | The session moved to another server meanwhile; retry. | Retry the same request after a short delay. |
          *     | 409 | `conflict_error` | `desktop_session_closed` | The session is closed. | Re-read the resource, resolve the conflicting state, then send the request again. |
-         *     | 409 | `conflict_error` | `lease_expired` | The presented `lease_id` is not the live lease. | Re-read the resource, resolve the conflicting state, then send the request again. |
+         *     | 409 | `conflict_error` | `lease_expired` | The presented `lease_id` is not the live lease, or the live-media machine already ended the lease without a hand-back; acquire control again. | Re-read the resource, resolve the conflicting state, then send the request again. |
          *     | 409 | `conflict_error` | `machine_offline` | The machine's executor is not connected. | Retry the same request after a short delay. |
          *     | 409 | `conflict_error` | `media_session_closed` | The live-media capture ended meanwhile. | Open a new live media session. |
          *     | 409 | `conflict_error` | `no_control` | Another holder holds the lease, or the control changed while the phone screen producer confirmed. | Re-read the resource, resolve the conflicting state, then send the request again. |
@@ -337,9 +338,9 @@ export interface paths {
          *
          *     - Request body: at most 64 KiB.
          *     - `keepalive_seconds`: 60 to 3600 (default 300).
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -379,9 +380,9 @@ export interface paths {
          *     - Request body: at most 64 KiB.
          *     - `holder`: 1 to 128 characters of `A-Z a-z 0-9 . _ : -`.
          *     - Live-media sessions: the acknowledgement that input is taken back is awaited for up to 4 seconds.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -424,7 +425,7 @@ export interface paths {
         put?: never;
         /**
          * Renew the control lease
-         * @description Extends the live control lease to `lease_seconds` from now (default: the session's `lease_seconds`); holder, `lease_id`, `epoch` and `generation` stay the same. The lease renewed is the one `lease_id` names, else the one `holder` holds (default: the caller's own principal); a lease that is not live is a 409 `lease_expired`, a holder without a lease a 409 `no_control`. On a live-media session `input_key` is required, the machine must acknowledge the renewal (answered with a fresh `input_grant`), the renewal counts as use of the machine and the lease keeps its transport when `transport` is omitted. Renewing is repeatable; a renewal past expiry is refused, acquire again instead.
+         * @description Extends the live control lease to `lease_seconds` from now (default: the session's `lease_seconds`); holder, `lease_id`, `epoch` and `generation` stay the same. The lease renewed is the one `lease_id` names, else the one `holder` holds (default: the caller's own principal); a lease that is not live is a 409 `lease_expired`, a holder without a lease a 409 `no_control`. On a live-media session `input_key` is required, the machine must acknowledge the renewal (answered with a fresh `input_grant`), the renewal counts as use of the machine and the lease keeps its transport when `transport` is omitted. A renewal the machine refuses ends the lease: 409 `lease_expired` when the machine already ended it (its controller sent no input or heartbeat for 15 seconds and no renewal arrived meanwhile), 409 `control_refused` for any other refusal; neither is retried, acquire again instead. Renewing is repeatable; a renewal past expiry is refused, acquire again instead.
          *
          *     **Authorization:** Organization API key (`x-api-key: bma_org_v1_...`), personal access token or OAuth access token (`Authorization: Bearer ...`), or a signed-in dashboard session; a user credential that is not bound to one organization names it with `bma-organization-id`. The workspace role admin, developer or operator in the session's workspace (`bma-workspace-id` or `anthropic-workspace-id`, else the credential's default workspace); organization owners and admins act as workspace admins. Viewers are refused.
          *
@@ -434,9 +435,9 @@ export interface paths {
          *     - `lease_seconds`: 1 to 900; on a live-media session at most 28 seconds.
          *     - `holder`: 1 to 128 characters of `A-Z a-z 0-9 . _ : -`.
          *     - Live-media sessions: the machine's acknowledgement of the renewal is awaited for up to 4 seconds.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -448,12 +449,13 @@ export interface paths {
          *     | 403 | `permission_error` | `permission_denied` | The credential cannot call this API, or the workspace role does not allow controlling the desktop. | Use a credential with the required role or access; retrying with the same credential will not help. |
          *     | 404 | `not_found_error` | `not_found` | The session's machine no longer exists. | Check the ID and the organization or workspace it belongs to; do not retry the same request. |
          *     | 409 | `conflict_error` | `connections_unavailable` | This deployment does not serve the live media or phone screen data plane the session needs. | Re-read the resource, resolve the conflicting state, then send the request again. |
+         *     | 409 | `conflict_error` | `control_refused` | The live-media machine refused the renewal; the lease ended. Acquire control again. | Do not retry the same request; reopen the desktop session and acquire control again. |
          *     | 409 | `conflict_error` | `control_unconfirmed` | The phone screen producer did not confirm the renewal. | Retry the same request after a short delay. |
          *     | 409 | `conflict_error` | `desktop_agent_error` | The session's agent refused the request. | Re-read the resource, resolve the conflicting state, then send the request again. |
          *     | 409 | `conflict_error` | `desktop_agent_unavailable` | The session's agent is not connected; retry. | Retry the same request after a short delay. |
          *     | 409 | `conflict_error` | `desktop_owner_replaced` | The session moved to another server meanwhile; retry. | Retry the same request after a short delay. |
          *     | 409 | `conflict_error` | `desktop_session_closed` | The session is closed. | Re-read the resource, resolve the conflicting state, then send the request again. |
-         *     | 409 | `conflict_error` | `lease_expired` | The lease has expired, or the presented `lease_id` is not the live lease. | Re-read the resource, resolve the conflicting state, then send the request again. |
+         *     | 409 | `conflict_error` | `lease_expired` | The lease has expired, the presented `lease_id` is not the live lease, or the live-media machine already ended the lease; acquire control again. | Re-read the resource, resolve the conflicting state, then send the request again. |
          *     | 409 | `conflict_error` | `machine_offline` | The machine's executor is not connected. | Retry the same request after a short delay. |
          *     | 409 | `conflict_error` | `media_session_closed` | The holder is no longer an admitted viewer of the running capture, or the capture is not running. | Open a new live media session. |
          *     | 409 | `conflict_error` | `media_starting` | The live-media capture has not started publishing yet; retry. | Retry the same request after a short delay. |
@@ -491,9 +493,9 @@ export interface paths {
          *
          *     - Request body: at most 64 KiB (ignored).
          *     - The agent's image is awaited for up to 20 seconds; JPEG quality 75.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -540,9 +542,9 @@ export interface paths {
          *     - Watch socket tickets are single-use.
          *     - A live-media capture admits at most 10 viewers that are not revoked.
          *     - `viewer`: 1 to 128 characters of `A-Z a-z 0-9 . _ : -`.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -591,9 +593,9 @@ export interface paths {
          *
          *     - `viewer`: 1 to 128 characters of `A-Z a-z 0-9 . _ : -`.
          *     - Taking back a held control lease: the acknowledgement is awaited for up to 4 seconds.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -632,9 +634,9 @@ export interface paths {
          *
          *     - `limit`: 1 to 100 pools per page, default 50. A `limit` below 1 or not an integer is a 400 `invalid_request_error` without a code.
          *     - A `page` cursor is valid only with the `sort` it was issued for.
-         *     - Rate limit: one request of the organization's read budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's read budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -658,9 +660,9 @@ export interface paths {
          *     - `pause_after_idle_minutes` and `delete_after_idle_minutes`: 5 to 2147483647 minutes; `delete_after_paused_days` and `archive_after_paused_days`: 1 to 3650 days.
          *     - `provider_config.warm_pool.target_size`: 0 to 32 machines; `provider_config.warm_pool.max_idle_minutes`: 5 to 1440, default 60.
          *     - `Idempotency-Key`: 1 to 255 printable ASCII characters; a completed key replays its answer for 24 hours.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -702,9 +704,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's read budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's read budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -726,9 +728,9 @@ export interface paths {
          *     - `name`: 1 to 128 characters, unique among the organization's pools.
          *     - `pause_after_idle_minutes` and `delete_after_idle_minutes`: 5 to 2147483647 minutes; `delete_after_paused_days` and `archive_after_paused_days`: 1 to 3650 days.
          *     - `provider_config.warm_pool.target_size`: 0 to 32 machines; `provider_config.warm_pool.max_idle_minutes`: 5 to 1440, default 60.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -756,9 +758,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -791,9 +793,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - `limit`: 1 to 100, default 50; a `limit` below 1 or not an integer is a 400 `invalid_request_error` without a code. The list never holds more than one item.
-         *     - Rate limit: one request of the organization's read budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's read budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -827,9 +829,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's read budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's read budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -862,9 +864,9 @@ export interface paths {
          *
          *     - `limit`: 1 to 100 machines per page, default 50. A `limit` below 1 or not an integer is a 400 `invalid_request_error` without a code.
          *     - A `page` cursor is valid only with the `sort` it was issued for.
-         *     - Rate limit: one request of the organization's read budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's read budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -885,12 +887,12 @@ export interface paths {
          *     - Request body: at most 1 MiB.
          *     - `agent_ids`: at most 100 distinct agents.
          *     - `token_name`: 1 to 64 characters; defaults to `daemon`.
-         *     - A new pool machine is refused once the pool has `max_total_machines` live machines.
+         *     - A new pool machine is refused once `max_total_machines` machines of the pool hold compute (paused, archived and failed machines take no slot).
          *     - Creation suspension: after 3 consecutive failed machines of a pool and template, new machines of that template wait 1 minute, doubling with each further failure up to 30 minutes, then one probe at a time.
          *     - `Idempotency-Key`: 1 to 255 printable ASCII characters; a completed key replays its answer for 24 hours.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -898,7 +900,7 @@ export interface paths {
          *     | 400 | `invalid_request_error` | `invalid_idempotency_key` | `Idempotency-Key` is longer than 255 characters or has characters outside printable ASCII. | Correct the request as the message describes and send it again; the same request will keep failing. |
          *     | 400 | `invalid_request_error` | `invalid_provider_config` | The pool's `provider_config` is not usable to start a machine. | Correct the request as the message describes and send it again; the same request will keep failing. |
          *     | 400 | `invalid_request_error` | `invalid_request` | The body is not a JSON object of the known members with the right types; a `project_ids` entry is not a workspace ID; or `machine_pool_id` names no pool of the organization. | Correct the request as the message describes and send it again; the same request will keep failing. |
-         *     | 400 | `invalid_request_error` | `machine_pool_capacity_exceeded` | The pool already has `max_total_machines` live machines. | Correct the request as the message describes and send it again; the same request will keep failing. |
+         *     | 400 | `invalid_request_error` | `machine_pool_capacity_exceeded` | `max_total_machines` machines of the pool already hold compute (paused, archived and failed machines take no slot). | Retry once one of the pool's machines is done (idle machines pause and free their slot), or raise the pool's max_total_machines. |
          *     | 400 | `invalid_request_error` | `project_required` | The credential can use several workspaces and the request names none. | Correct the request as the message describes and send it again; the same request will keep failing. |
          *     | 400 | `invalid_request_error` | `template_not_allowed` | `template` is not in the pool's `provider_config.allowed_templates`. | Correct the request as the message describes and send it again; the same request will keep failing. |
          *     | 400 | `invalid_request_error` | `validation_failed` | `machine_pool_id` is missing for a pool machine; `source` is not `byo` or `pool`; `agent_id` is set without `persistent: true`; `agent_ids` is set on a machine that is not persistent or together with `agent_id`; `agent_ids` repeats an agent or has more than 100; a persistent machine is not for exactly one workspace; `template` is omitted and the pool has no default template; a BYO machine has no `display_name`; or `token_name` is invalid. | Correct the request as the message describes and send it again; the same request will keep failing. |
@@ -935,9 +937,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's read budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's read budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -956,9 +958,9 @@ export interface paths {
          *
          *     - Request body: read up to 1 MiB; a longer body is a 400 `invalid_request`.
          *     - `agent_ids`: at most 100 distinct agents.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -978,9 +980,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1013,9 +1015,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - A machine holds at most 100 agents.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1035,9 +1037,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1069,9 +1071,9 @@ export interface paths {
          *
          *     - At most the 100 newest backups are listed.
          *     - Backup storage: 100 GiB of ready backups per workspace; a backup that would exceed it fails.
-         *     - Rate limit: one request of the organization's read budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's read budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1103,9 +1105,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's read budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's read budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1137,9 +1139,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - `limit`: 1 to 100 tokens per page, default 20. A `limit` outside that range or a `page` that is not a cursor of this list is a 400 `invalid_request_error` without a code.
-         *     - Rate limit: one request of the organization's read budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's read budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1159,9 +1161,9 @@ export interface paths {
          *
          *     - Request body: read up to 64 KiB; a longer body is a 400 `invalid_request`.
          *     - `name`: 1 to 64 characters; defaults to `daemon`.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1196,9 +1198,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1231,9 +1233,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1271,9 +1273,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - Request body: at most 1 MiB.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1316,9 +1318,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - Waits up to 3 minutes for the machine's executor to connect.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1362,9 +1364,9 @@ export interface paths {
          *     - `mcp_server_url`: an https URL of 1-2048 characters with a public host, without user info or fragment.
          *     - The authorization expires 10 minutes after it was created.
          *     - `Idempotency-Key`: 1-255 visible ASCII characters; the answer of a completed request is replayed for 24 hours.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1405,9 +1407,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - An authorization stays pending for at most 10 minutes after it was created, then reads as `expired`.
-         *     - Rate limit: one request of the organization's read budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's read budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1444,9 +1446,9 @@ export interface paths {
          *
          *     - Request body: at most 16 KiB (a larger body is a 400).
          *     - The callback must arrive within 10 minutes of the authorization's creation.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1457,6 +1459,46 @@ export interface paths {
          *     | 403 | `permission_error` | `permission_denied` | The caller's workspace role is operator or viewer, or the credential is neither an organization API key nor a user credential. | Use a credential with the required role or access; retrying with the same credential will not help. |
          */
         post: operations["completeMCPOAuthAuthorization"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mcp_servers/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh the tool lists of MCP servers
+         * @description Makes BMA list the tools of MCP servers again now, instead of when their cached list goes stale. BMA caches each server's `tools/list` answer per organization, server URL and credential: for 10 minutes (or the server's shorter `ttlMs`), a failure for 30 seconds; a turn reads the list once when it starts. A server that declares `tools.listChanged` and sends `notifications/tools/list_changed` is listed again at the next turn without this call; call it when what a server offers changed and the server does not notify, for example right after a user turns a tool source on or off in your product. Name exactly one of `agent_id` (every MCP server the agent's current version declares) or `server_url` (one server). For each server, the cached lists of its URL are made stale for every credential and every workspace of the organization, then the server is listed with the credential a session would use: the server's `auth` credential, else the first of `vault_ids` holding a credential for its URL, else none. The answer gives each server's tool count, or the `session.error` type and message of a server that could not be listed. Calling it again lists the servers again. A body that is not a JSON object of these fields, names both or neither of `agent_id` and `server_url`, or has an invalid `server_url` or `vault_ids`, is a 400 `invalid_request_error` without an `error.code`; an agent that is unknown or in another workspace is a 404 `not_found_error`.
+         *
+         *     **Authorization:** Organization API key (`x-api-key: bma_org_v1_…`), personal access token (`Authorization: Bearer bma_pat_v1_…`), signed-in user token or dashboard session; user credentials name the organization with `bma-organization-id`. The request acts in one workspace: the one named by `bma-workspace-id`, which may be left out when the credential resolves to a single workspace (the workspace an API key is bound to, or a member's only workspace). The caller's workspace role must be admin or developer (organization owners and admins act as workspace admins in every workspace of their organization); operators and viewers are refused, as are machine, executor and session credentials.
+         *
+         *     **Limits:**
+         *
+         *     - Request body: at most 64 KiB (a larger body is a 400; above 1 MiB a 413).
+         *     - `server_url`: an https URL of at most 2048 characters.
+         *     - `vault_ids`: at most 20 vault IDs.
+         *     - Each server is connected and listed within 15 seconds; the servers are listed in parallel.
+         *     - Rate limit: one request of the organization's write budget.
+         *
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
+         *
+         *     | Status | `error.type` | `error.code` | Cause | Fix |
+         *     | --- | --- | --- | --- | --- |
+         *     | 400 | `invalid_request_error` | `organization_required` | A personal access token or user token names no organization with `bma-organization-id`. | Correct the request as the message describes and send it again; the same request will keep failing. |
+         *     | 400 | `invalid_request_error` | `project_required` | The credential can use several workspaces and the request names none with `bma-workspace-id`. | Correct the request as the message describes and send it again; the same request will keep failing. |
+         *     | 400 | `invalid_request_error` | `workspace_id_conflict` | `bma-workspace-id` and `anthropic-workspace-id` name different workspaces. | Correct the request as the message describes and send it again; the same request will keep failing. |
+         *     | 403 | `permission_error` | `permission_denied` | The caller's workspace role is operator or viewer, or the credential is neither an organization API key nor a user credential. | Use a credential with the required role or access; retrying with the same credential will not help. |
+         *     | 404 | `not_found_error` | `agent_not_found` | `agent_id` names no agent of the workspace. | Check the ID and the organization or workspace it belongs to; do not retry the same request. |
+         */
+        post: operations["refreshMCPServers"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1479,9 +1521,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's read budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's read budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1515,9 +1557,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1551,9 +1593,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1586,9 +1628,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1619,9 +1661,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's read budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's read budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1641,9 +1683,9 @@ export interface paths {
          *     - Request body: at most 64 KiB of JSON.
          *     - `name`: 1 to 256 bytes.
          *     - `Idempotency-Key`: 1 to 255 visible ASCII characters, remembered for 24 hours.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1683,9 +1725,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1715,9 +1757,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's read budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's read budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1738,9 +1780,9 @@ export interface paths {
          *     - `id`: 1 to 64 characters.
          *     - `base_url`: at most 2048 bytes; `endpoint_path`: at most 512 bytes.
          *     - `api_key`: 8 to 4096 bytes.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1774,9 +1816,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's read budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's read budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1797,9 +1839,9 @@ export interface paths {
          *     - Request body at most 64 KiB (65,536 bytes); a larger or empty body, malformed JSON or an unknown member is refused with 400 `invalid_request_error` without an `error.code`.
          *     - `base_url`: at most 2048 bytes; `endpoint_path`: at most 512 bytes.
          *     - `api_key`: 8 to 4096 bytes.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1821,9 +1863,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1854,9 +1896,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's read budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's read budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1877,9 +1919,9 @@ export interface paths {
          *     - Request body at most 64 KiB (65,536 bytes); a larger body, malformed JSON or an unknown member is refused with 400 `invalid_request_error` without an `error.code`.
          *     - `id`: 1 to 64 characters; `upstream_model`: at most 200 bytes.
          *     - `context_window_tokens`: at least 2; `max_output_tokens`: at least 1.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1912,9 +1954,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's read budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's read budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1935,9 +1977,9 @@ export interface paths {
          *     - Request body at most 64 KiB (65,536 bytes); a larger or empty body, malformed JSON or an unknown member is refused with 400 `invalid_request_error` without an `error.code`.
          *     - `upstream_model`: 1 to 200 bytes.
          *     - `context_window_tokens`: at least 2; `max_output_tokens`: at least 1, or null.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1956,9 +1998,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -1989,9 +2031,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's read budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's read budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -2010,9 +2052,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - Request body at most 64 KiB (65,536 bytes); a larger body, malformed JSON or an unknown member is refused with 400 `invalid_request_error` without an `error.code`.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -2047,9 +2089,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -2076,7 +2118,7 @@ export interface paths {
         put?: never;
         /**
          * Create an API key
-         * @description `bma_role` `member` (the default) creates a key of `workspace_id`; `admin` an admin key of the organization (omit `workspace_id`). The answer carries the key in `bma_value`, the only time it is returned. A member key acts in its workspace with the `workspace_developer` role; an admin key acts in every workspace and may use the organization administration API. Keys created here never expire; archive one with `POST /v1/organizations/api_keys/{api_key_id}`. With an `Idempotency-Key`, a repeat of a completed create is refused with 409 `api_key_secret_not_replayable` instead of minting a second key.
+         * @description `role` `member` (the default) creates a key of `workspace_id`; `admin` an admin key of the organization (omit `workspace_id`). The answer carries the key in `value`, the only time it is returned. A member key acts in its workspace with the `workspace_developer` role; an admin key acts in every workspace and may use the organization administration API. Keys created here never expire; archive one with `POST /v1/organizations/api_keys/{api_key_id}`. With an `Idempotency-Key`, a repeat of a completed create is refused with 409 `api_key_secret_not_replayable` instead of minting a second key.
          *
          *     **Authorization:** An admin key: an organization owner or admin (or an admin organization API key). A member key: an organization owner or admin, or a member holding `workspace_admin` or `workspace_developer` in `workspace_id`. Accepted credentials: an admin organization API key (`x-api-key: bma_org_v1_…`), or a personal access token (`Authorization: Bearer bma_pat_v1_…`), signed-in dashboard access token or dashboard session naming the organization with the `bma-organization-id` header (`org_…`; without it 400 `organization_required`). Workspace API keys and OAuth access tokens are refused with 403 `permission_denied`.
          *
@@ -2085,9 +2127,9 @@ export interface paths {
          *     - Request body: at most 64 KiB of JSON.
          *     - `name`: 1 to 256 bytes.
          *     - `Idempotency-Key`: 1 to 255 visible ASCII characters, remembered for 24 hours.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -2095,7 +2137,7 @@ export interface paths {
          *     | 400 | `invalid_request_error` | `invalid_body` | The body is not one JSON object of the documented fields (for example it sets `expires_at`), or is larger than 64 KiB. | Correct the request as the message describes and send it again; the same request will keep failing. |
          *     | 400 | `invalid_request_error` | `invalid_idempotency_key` | `Idempotency-Key` is not 1 to 255 visible ASCII characters. | Correct the request as the message describes and send it again; the same request will keep failing. |
          *     | 400 | `invalid_request_error` | `invalid_name` | `name` is missing, empty or longer than 256 bytes. | Correct the request as the message describes and send it again; the same request will keep failing. |
-         *     | 400 | `invalid_request_error` | `invalid_role` | `bma_role` is neither `admin` nor `member`. | Correct the request as the message describes and send it again; the same request will keep failing. |
+         *     | 400 | `invalid_request_error` | `invalid_role` | `role` is neither `admin` nor `member`. | Correct the request as the message describes and send it again; the same request will keep failing. |
          *     | 400 | `invalid_request_error` | `invalid_workspace_id` | A member key without a valid `workspace_id` (`proj_…`), or an admin key with one. | Correct the request as the message describes and send it again; the same request will keep failing. |
          *     | 400 | `invalid_request_error` | `organization_required` | A user credential sent no `bma-organization-id` header. | Send `bma-organization-id` with the `org_…` ID of the organization. |
          *     | 400 | `invalid_request_error` | `workspace_archived` | The workspace of `workspace_id` is archived. | Correct the request as the message describes and send it again; the same request will keep failing. |
@@ -2112,7 +2154,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/sessions/{session_id}/bma_executor_revocation": {
+    "/sessions/{session_id}/executor_revocation": {
         parameters: {
             query?: never;
             header?: never;
@@ -2123,16 +2165,16 @@ export interface paths {
         put?: never;
         /**
          * Revoke an archived session's executor
-         * @description Confirms that the executor of an archived session that ran on a fixed machine (an `mch_` environment) has stopped. The first call records a revocation request, which the platform delivers to the machine's executor in the background, retrying about every minute until the executor confirms its fence and stop. Until then the answer is 409 `executor_revocation_pending`; it is also the answer for a session that is not archived, that does not run on a fixed machine, or whose `bma_placement` pins another machine. Once confirmed, every call answers `revoked: true`. Idempotent: calling again never records a second request.
+         * @description Confirms that the executor of an archived session that ran on a fixed machine (an `mch_` environment) has stopped. The first call records a revocation request, which the platform delivers to the machine's executor in the background, retrying about every minute until the executor confirms its fence and stop. Until then the answer is 409 `executor_revocation_pending`; it is also the answer for a session that is not archived, that does not run on a fixed machine, or whose `placement` pins another machine. Once confirmed, every call answers `revoked: true`. Idempotent: calling again never records a second request.
          *
          *     **Authorization:** Organization API key (`x-api-key: bma_org_v1_…`), personal access token (`Authorization: Bearer bma_pat_v1_…`), OAuth access token or signed-in dashboard session; a user credential names its organization with `bma-organization-id`. The request acts in the workspace named by `bma-workspace-id` (or `anthropic-workspace-id`; when both are sent they must agree), else the credential's default workspace, else the only workspace the credential can use. The caller's workspace role must be `admin`, `developer` or `operator` (`viewer` is refused); organization owners and admins act as workspace admins in every workspace of their organization.
          *
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -2162,11 +2204,11 @@ export interface paths {
          * Fork a session (copies the conversation only, not files)
          * @description Creates a new idle session in the source session's workspace whose event log starts with a copy of the source's conversation up to a turn boundary, and returns it. The source is not changed. The cut is chosen in the body (`through_input_id`, `before_input_id`, or by default through the last ended turn).
          *
-         *     Copied, in log order and each under a new event ID: the conversation events a brain rebuilds its context from (`user.message`, `agent.message`, `agent.tool_use`, `agent.tool_result`, `agent.custom_tool_use`, `user.custom_tool_result`, `agent.mcp_tool_use`, `agent.mcp_tool_result`); platform notices are left out. Every copied `user.message` gets a new `bma_input_id`, and the members that name a copied event or input (`tool_use_id`, `mcp_tool_use_id`, `custom_tool_use_id`, `bma_steering_target_input_id`) are rewritten to the new IDs. `bma_sequence` restarts at 1; `occurred_at` and `processed_at` keep the source's values. The fork's own events follow the copies, and its first turn rebuilds the brain's context from them without a runtime notice.
+         *     Copied, in log order and each under a new event ID: the conversation events a brain rebuilds its context from (`user.message`, `agent.message`, `agent.tool_use`, `agent.tool_result`, `agent.custom_tool_use`, `user.custom_tool_result`, `agent.mcp_tool_use`, `agent.mcp_tool_result`); platform notices are left out. Every copied `user.message` gets a new `input_id`, and the members that name a copied event or input (`tool_use_id`, `mcp_tool_use_id`, `custom_tool_use_id`, `steering_target_input_id`) are rewritten to the new IDs. `sequence` restarts at 1; `occurred_at` and `processed_at` keep the source's values. The fork's own events follow the copies, and its first turn rebuilds the brain's context from them without a runtime notice.
          *
-         *     Inherited from the source: the frozen agent snapshot (agent version, session overrides, frozen skills), `bma_harness`, `environment_id`, the `bma_placement` request, `resources` (the same files at the same mount paths under new resource IDs, the same memory stores), `bma_executor_config` and, unless the body names others, `vault_ids`. Not inherited: `metadata`, `bma_model_override` (null on the fork), usage, session tool grants, queued or running inputs, and the source's executor binding. A fork copies the conversation only: no file is copied, snapshotted or rolled back. The fork gets its machine from the same environment by the usual rules: on a persistent or bring-your-own machine it works in that machine's workspace as it is now; a pool machine is a new, clean one.
+         *     Inherited from the source: the frozen agent snapshot (agent version, session overrides, frozen skills), `harness`, `environment_id`, the `placement` request, `resources` (the same files at the same mount paths under new resource IDs, the same memory stores), `executor_config` and, unless the body names others, `vault_ids`. Not inherited: `metadata`, `model_override` (null on the fork), usage, session tool grants, queued or running inputs, and the source's executor binding. A fork copies the conversation only: no file is copied, snapshotted or rolled back. The fork gets its machine from the same environment by the usual rules: on a persistent or bring-your-own machine it works in that machine's workspace as it is now; a pool machine is a new, clean one.
          *
-         *     Only a session whose brain declares that it rebuilds context from session events (executor capability `agent.history_rebuild`) can be forked; a session whose brain runs on its machine must have run on one. The source may be archived. A source that is deleted, unknown or in another workspace is 404 (without an `error.code`). The fork and its source have independent lifecycles: archiving or deleting either leaves the other unchanged. The answer carries `bma_forked_from` with the source and the cut. No webhook is delivered for the new session.
+         *     Only a session whose brain declares that it rebuilds context from session events (executor capability `agent.history_rebuild`) can be forked; a session whose brain runs on its machine must have run on one. The source may be archived. A source that is deleted, unknown or in another workspace is 404 (without an `error.code`). The fork and its source have independent lifecycles: archiving or deleting either leaves the other unchanged. The answer carries `forked_from` with the source and the cut. No webhook is delivered for the new session.
          *
          *     `Idempotency-Key` is required. The same key with the same request replays the first answer (the same new session) and copies nothing again; a request refused with 400, 403, 404 or 413, or failing with a 5xx or 529, is not kept, so the key can be retried. The path carries no `bma_` prefix by a documented naming exception.
          *
@@ -2177,13 +2219,13 @@ export interface paths {
          *     - Request body: at most 4194304 bytes (4 MiB), else 413 `request_too_large`.
          *     - Copy size: at most 10000 copied events and 67108864 bytes (64 MiB) of copied event payload, else 400 `fork_too_large`.
          *     - `Idempotency-Key`: 1 to 255 visible ASCII characters; a completed fork is replayed for the same key for 24 hours; a fork still running holds its key for up to 10 minutes.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
-         *     | 400 | `invalid_request_error` | `fork_point_invalid` | Both `through_input_id` and `before_input_id` are given; the named ID is unknown or is not the `bma_input_id` of the `user.message` that opened a turn of the source (a steering message, for example); or a turn before the cut has not ended (for `through_input_id`, the named turn too). | Name the bma_input_id of a turn's opening user.message whose earlier turns have ended (through_input_id needs that turn ended too), or wait for the running turn to end. |
+         *     | 400 | `invalid_request_error` | `fork_point_invalid` | Both `through_input_id` and `before_input_id` are given; the named ID is unknown or is not the `input_id` of the `user.message` that opened a turn of the source (a steering message, for example); or a turn before the cut has not ended (for `through_input_id`, the named turn too). | Name the input_id of a turn's opening user.message whose earlier turns have ended (through_input_id needs that turn ended too), or wait for the running turn to end. |
          *     | 400 | `invalid_request_error` | `fork_too_large` | The conversation before the cut has more than 10000 events or more than 64 MiB of event payload. | Fork at an earlier point (before_input_id or through_input_id). |
          *     | 400 | `invalid_request_error` | `fork_unsupported` | The source's brain does not declare that it rebuilds context from session events (executor capability `agent.history_rebuild`), or its brain runs on the session's machine and the session has not run on one yet. | Fork only sessions whose brain declares `agent.history_rebuild`; the same request keeps failing for this session. |
          *     | 400 | `invalid_request_error` | `idempotency_key_required` | The request has no `Idempotency-Key` header; nothing is copied. | Send an `Idempotency-Key` header (a new random value per fork, the same value when retrying it). |
@@ -2217,16 +2259,16 @@ export interface paths {
         };
         /**
          * List a session's tool grants
-         * @description Lists the tool grants of a session. A grant is made when a user answers a permission request with a `user.tool_confirmation` event whose `result` is `allow` and `bma_scope` is `session`. While a grant is active, the platform itself answers allow to every later permission request of the same session that the grant covers (see `tool_name` and `input_pattern`): that `user.tool_confirmation` carries `bma_responder: "platform"` and the grant's ID in `bma_tool_grant_id`, and the turn does not stop at `requires_action`. Revoked grants stay in the list with `revoked_at` set. The answer holds every grant of the session in one page, oldest first (by `granted_at`, then `id`); the endpoint takes no `limit` or cursor parameter and `next_page` is always null. An archived session's grants are listed as well. Read-only: it changes nothing and is naturally idempotent. A session that does not exist, was deleted or belongs to another workspace answers 404 `not_found_error` without an `error.code`.
+         * @description Lists the tool grants of a session. A grant is made when a user answers a permission request with a `user.tool_confirmation` event whose `result` is `allow` and `scope` is `session`. While a grant is active, the platform itself answers allow to every later permission request of the same session that the grant covers (see `tool_name` and `input_pattern`): that `user.tool_confirmation` carries `responder: "platform"` and the grant's ID in `tool_grant_id`, and the turn does not stop at `requires_action`. Revoked grants stay in the list with `revoked_at` set. The answer holds every grant of the session in one page, oldest first (by `granted_at`, then `id`); the endpoint takes no `limit` or cursor parameter and `next_page` is always null. An archived session's grants are listed as well. Read-only: it changes nothing and is naturally idempotent. A session that does not exist, was deleted or belongs to another workspace answers 404 `not_found_error` without an `error.code`.
          *
          *     **Authorization:** An organization API key (`x-api-key: bma_org_v1_…`), a personal access token (`Authorization: Bearer bma_pat_v1_…`), an OAuth access token or a signed-in dashboard user; a user credential names its organization with the `bma-organization-id` header. The request acts in one workspace: the one named by `bma-workspace-id` (or `anthropic-workspace-id`), otherwise the credential's default workspace, otherwise its only workspace. The session must belong to that workspace. Every workspace role may list (viewer, operator, developer, admin); organization owners and admins act as workspace admins in every workspace of their organization.
          *
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's read budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's read budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -2261,9 +2303,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -2295,9 +2337,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - `limit`: 1 to 100, default 20.
-         *     - Rate limit: one request of the organization's read budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's read budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -2321,9 +2363,9 @@ export interface paths {
          *     - `shell` and `cwd`: at most 4096 bytes each.
          *     - Waiting for a paused or starting machine: within a 20-second budget, answered at least 2 seconds before it ends.
          *     - `Idempotency-Key`: 1 to 255 visible ASCII characters; a completed key replays its answer for 24 hours.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -2367,9 +2409,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's read budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's read budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -2405,9 +2447,9 @@ export interface paths {
          *     **Limits:**
          *
          *     - No limits specific to this endpoint.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -2445,9 +2487,9 @@ export interface paths {
          *     - Request body: at most 64 KiB.
          *     - The ticket is single-use and valid for `ttl_seconds`: 15 to 120 (default 60).
          *     - Waiting for a paused or starting machine: within a 20-second budget, answered at least 2 seconds before it ends.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -2491,9 +2533,9 @@ export interface paths {
          *     - Each organization may run 120 fetches per minute (all callers, sessions included); past it 429 `rate_limited` with `Retry-After`.
          *     - At most 5 MB and 20 seconds per page, 5 redirects; `max_chars` 1000 to 100000.
          *     - USD 1 per 1,000 fetched pages (model `web-fetch` in the usage and cost reports); failures are not charged.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -2534,9 +2576,9 @@ export interface paths {
          *     - Each organization may run 120 searches per minute (all callers, sessions included); past it 429 `rate_limited` with `Retry-After`.
          *     - `query` at most 400 characters; `num_results` 1 to 10; at most 20 domains.
          *     - USD 10 per 1,000 answered searches (model `web-search` in the usage and cost reports); failures are not charged.
-         *     - Rate limit: one request of the organization's write budget ([Rate limits](https://docs.beeos.ai/guides/limits)).
+         *     - Rate limit: one request of the organization's write budget.
          *
-         *     **Errors** (besides the [common errors](https://docs.beeos.ai/api-reference/errors) (401 authentication, 429 `rate_limited`, 500)):
+         *     **Errors** (besides the common errors (401 authentication, 429 `rate_limited`, 500)):
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
@@ -2555,9 +2597,80 @@ export interface paths {
         trace?: never;
     };
 }
-export type webhooks = Record<string, never>;
+export interface webhooks {
+    "session.output_delivered": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A late session output became a deliverable of its turn (BMA event type)
+         * @description Delivered to an organization endpoint that lists `session.output_delivered` in `enabled_events`, signed per Standard Webhooks like every delivery. A session output version (`GET /v1/files?scope_id=`) is a deliverable (`delivered: true`) when the final reply of the turn that wrote it names it; when the version is stored only after that turn ended (its upload kept failing on the machine), a client that collected the turn's deliverables at the turn's end did not see it. This event says so: the version `file_id` is now a deliverable of the turn opened by the `user.message` with `input_id`. It is sent once per stored version and turn (the delivery `id` is the same for every attempt and endpoint), never for a version stored before its turn ended (it is in the session's file list when the turn ends), never for a file the final reply does not name, and never to a turn for another turn's version of the same path. Answer 2xx; deduplicate by the delivery `id`.
+         */
+        post: operations["sessionOutputDelivered"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "machine.connected": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A machine's executor came online (BMA event type)
+         * @description Delivered to an organization endpoint that lists `machine.connected` in `enabled_events`, signed per Standard Webhooks like every delivery, when the machine's executor (a cloud machine's, or the app or CLI on a user's own computer) registers while the machine was offline. A connection that ends and is followed by another within the reconnect grace (10 seconds: an app restart, a platform rolling release, a machine resumed from a pause) is no presence change and sends neither event. The payload is a hint: read `GET /v1/machines/{machine_id}` for the exact state and keep a slow reconcile. Answer 2xx; deduplicate by the delivery `id`.
+         */
+        post: operations["machineConnected"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "machine.disconnected": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A machine's executor went offline (BMA event type)
+         * @description Delivered to an organization endpoint that lists `machine.disconnected` in `enabled_events`, signed per Standard Webhooks like every delivery, when the machine's executor is gone: its connection ended and no other followed within the reconnect grace (`reason` `closed`), or it stopped answering for a lease of 60 seconds, or the platform replica holding it stopped (`reason` `lost`). A connection that ends and is followed by another within the reconnect grace (10 seconds: an app restart, a platform rolling release, a machine resumed from a pause) is no presence change and sends neither event. The payload is a hint: read `GET /v1/machines/{machine_id}` for the exact state and keep a slow reconcile. Answer 2xx; deduplicate by the delivery `id`.
+         */
+        post: operations["machineDisconnected"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+}
 export interface components {
     schemas: {
+        /** @description The brain of an agent (`harness`), written on create and update and read back. `default` (or null) is the platform's default brain and reads back as an omitted field. */
+        AgentHarness: {
+            /**
+             * @description `default` is the BMA kernel; `embedded` a brain the platform hosts itself (agent `dsh` or `go`); `acp` an agent the session's machine runs (agent `claude-code` or `dsh`); `executor` an external full agent declared by one explicit machine. Only a brain the platform has brought online and can host is accepted: otherwise 400 `invalid_request_error` with `error.code` `harness_unavailable`, on agent create/update (embedded) and session create (acp, when the environment's executor does not declare the agent).
+             * @enum {string}
+             */
+            kind: "default" | "embedded" | "acp" | "executor";
+            /** @description The embedded or ACP agent, or an external executor id declared in the machine agent capability; not allowed for kind `default`. */
+            agent?: string;
+        };
         /**
          * @description Persistent machines are kept for a person and never deleted for being idle; ephemeral machines serve turns and are deleted after their idle window.
          * @enum {string}
@@ -2592,7 +2705,7 @@ export interface components {
             revoked_at?: string;
         };
         AgentModelOverrideInput: {
-            /** @description Provider model slug (for example deepseek-flash). */
+            /** @description Provider model slug (for example gpt-4.1-mini). */
             model: string;
             provider?: components["schemas"]["AgentModelOverrideProvider"];
             /** @description Write-only. Never returned, logged, or emitted; encrypted at rest. */
@@ -2635,7 +2748,11 @@ export interface components {
         };
         /** @description Agent ID (`aprf_…`), as `/v1/agents` returns it. */
         AgentProfileID: string;
-        /** @description An organization API key's metadata; the secret is returned only once, by the create call. Besides the official fields BMA returns `bma_role` (`admin`: acts in every workspace; `member`: acts in the workspaces of `bma_workspace_ids`), `bma_workspace_ids` (the `proj_…` IDs the key acts in; empty for an admin key) and `bma_last_used_at` (when the key last authenticated a request, at most about a minute stale; null when never). */
+        /** @description What an agent requires of the machine that is its hands (`requirements`): a constraint, not a location. Where the brain and hands run is decided by the environment (`placement`) and the scheduler matches these requirements against the environment's candidates. Changing it creates a new agent version. Omitted or null means no requirement (the current behavior). */
+        AgentRequirements: {
+            hands?: components["schemas"]["HandsRequirements"];
+        };
+        /** @description An organization API key's metadata; the secret is returned only once, by the create call. Besides the official fields BMA returns `role` (`admin`: acts in every workspace; `member`: acts in the workspaces of `workspace_ids`), `workspace_ids` (the `proj_…` IDs the key acts in; empty for an admin key) and `last_used_at` (when the key last authenticated a request, at most about a minute stale; null when never). */
         APIKey: {
             /** @description ID of the key (`oak_…`; keys imported from earlier BMA versions keep their original opaque ID). */
             id: string;
@@ -2651,7 +2768,7 @@ export interface components {
             partial_key_hint: string | null;
             /** @description Always null; BMA API keys are not bound to a user or service account. */
             principal: components["schemas"]["APIKeyUserActor"] | components["schemas"]["APIKeyServiceAccountActor"] | null;
-            /** @description `{"type": "workspace", "workspace_id": "proj_…"}` for a key that acts in exactly one workspace; `{"type": "organization"}` for an admin key, and for a key of several workspaces (see `bma_workspace_ids`). */
+            /** @description `{"type": "workspace", "workspace_id": "proj_…"}` for a key that acts in exactly one workspace; `{"type": "organization"}` for an admin key, and for a key of several workspaces (see `workspace_ids`). */
             scope: components["schemas"]["APIKeyOrganizationScope"] | components["schemas"]["APIKeyWorkspaceScope"];
             /**
              * @description `active`, `archived` (revoked for good) or `expired` (past `expires_at`). `inactive` is never returned: BMA keys cannot be made inactive.
@@ -2713,219 +2830,6 @@ export interface components {
             type: "workspace";
             /** @description ID of the workspace the key acts in (`proj_…`). */
             workspace_id: string;
-        };
-        /** @description The brain of an agent (`bma_harness`), written on create and update and read back. `default` (or null) is the platform's default brain and reads back as an omitted field. */
-        BmaAgentHarness: {
-            /**
-             * @description `default` is the BMA kernel; `embedded` a brain the platform hosts itself (agent `dsh` or `go`); `acp` an agent the session's machine runs (agent `claude-code` or `dsh`); `executor` an external full agent declared by one explicit machine. Only a brain the platform has brought online and can host is accepted: otherwise 400 `invalid_request_error` with `bma_error_code` `harness_unavailable`, on agent create/update (embedded) and session create (acp, when the environment's executor does not declare the agent).
-             * @enum {string}
-             */
-            kind: "default" | "embedded" | "acp" | "executor";
-            /** @description The embedded or ACP agent, or an external executor id declared in the machine agent capability; not allowed for kind `default`. */
-            agent?: string;
-        };
-        /** @description What an agent requires of the machine that is its hands (`bma_requirements`): a constraint, not a location. Where the brain and hands run is decided by the environment (`bma_placement`) and the scheduler matches these requirements against the environment's candidates. Changing it creates a new agent version. Omitted or null means no requirement (the current behavior). */
-        BmaAgentRequirements: {
-            hands?: components["schemas"]["BmaHandsRequirements"];
-        };
-        /** @description Where the environment runs the brain. */
-        BmaEnvironmentBrainPlacement: {
-            /**
-             * @description `server` runs the brain on the platform and fits only a `default` or `embedded` brain; `colocated` runs it on the machine that is the hands and `machine` on a machine chosen with `machines`; both fit only an `acp` brain. Omitted: derived from the environment and the agent's brain. A brain that does not fit the location is 400 `invalid_request_error` with `bma_error_code` `harness_unavailable` when a session is created.
-             * @enum {string}
-             */
-            location?: "server" | "colocated" | "machine";
-            machines?: components["schemas"]["BmaPlacementMachineSelector"];
-            prefer?: components["schemas"]["BmaPlacementPreference"][];
-        };
-        /** @description Desktop defaults of an environment (`bma_desktop`). */
-        BmaEnvironmentDesktop: {
-            wallpaper?: components["schemas"]["BmaEnvironmentWallpaper"] | null;
-        };
-        /** @description Where the hands (the machine tools run on) come from. */
-        BmaEnvironmentHandsPlacement: {
-            machines?: components["schemas"]["BmaPlacementMachineSelector"];
-            prefer?: components["schemas"]["BmaPlacementPreference"][];
-        };
-        /** @description The brain of an environment (`bma_harness`): it runs the environment's sessions whose session and agent name no brain. Same shape and values as the agent's, without `executor`. A session's brain is resolved when it is created: the session's `bma_harness`, else the agent's, else the environment's, else the platform default; an omitted, null or `default` value names none (it inherits) and is never stored as a brain. */
-        BmaEnvironmentHarness: {
-            /**
-             * @description `default` (or null) clears it: the platform default applies. `embedded` agent `go` or `dsh`; `acp` agent `claude-code` or `dsh`, which the session's machine must declare when a session is created (400 `harness_unavailable` otherwise, as for an agent). An embedded brain the platform does not host is 400 `harness_unavailable`.
-             * @enum {string}
-             */
-            kind: "default" | "embedded" | "acp";
-            /** @description The embedded or ACP agent; not allowed for kind `default`. */
-            agent?: string;
-        };
-        /** @description The machine an environment is projected from (`bma_machine`); read-only. */
-        BmaEnvironmentMachine: {
-            machine_id: components["schemas"]["MachineID"];
-            source_kind: components["schemas"]["MachineSourceKind"];
-            lease: components["schemas"]["BmaEnvironmentMachineLease"];
-            /** @description Ids of the hosted agents the machine's executor declared (for example `dsh`, `claude-code`), so a client can choose a machine for an `acp` brain. Omitted when the executor declared none. */
-            harnesses?: string[];
-            /** @description Labels the executor reported about itself plus the platform's `os:<os>` and `arch:<arch>`. */
-            labels?: string[];
-            /** @description Read-back of the owner's switch "allow a remote brain to use this machine" (executor capability `remote_brain`); it can only be changed in the executor's local configuration. False when absent. */
-            remote_brain_allowed?: boolean;
-        };
-        /** @description Who runs on a persistent machine; sessions borrowing it run their turns one at a time and the rest wait. */
-        BmaEnvironmentMachineLease: {
-            session_id: string | null;
-            queued_sessions: number;
-        };
-        /** @description Where an environment puts the brain and where the hands come from, and how the scheduler waits (`bma_placement` on an environment). A change only affects sessions bound after it; a bound session keeps its machines. Not accepted (400 `invalid_request_error`) on an environment projected from a machine (`bma_machine`), whose placement is derived. A `self_hosted` environment needs `hands.machines`; a `cloud` environment without it uses its own pool. Mixing cloud and BYO hands is 400. */
-        BmaEnvironmentPlacement: {
-            brain?: components["schemas"]["BmaEnvironmentBrainPlacement"];
-            hands?: components["schemas"]["BmaEnvironmentHandsPlacement"];
-            scheduling?: components["schemas"]["BmaEnvironmentScheduling"];
-        };
-        /** @description How the scheduler waits when a choice is blocked by something that can change (a machine offline, draining, full or leased by another session). A choice that no declared machine can ever satisfy is rejected when the session is created, never queued. */
-        BmaEnvironmentScheduling: {
-            /** @description How long a turn may wait to be bound before it ends with `session.error` `bma_error_code` `scheduling_timeout` and the session goes idle (the session stays open and the next input is scheduled again). Null or omitted: the platform default (a pool machine 5 minutes, a BYO machine no deadline). */
-            queue_timeout_seconds?: number | null;
-            /**
-             * @description How long a turn waits for a brain that runs on a machine and lost its connection before the turn ends with `session.error` `bma_error_code` `brain_unavailable`. A machine brain is not moved to another host (its state lives on that machine); processes already running on the hands machine are not killed by the disconnect. Applies to `machine` and `colocated` brains; a platform-hosted brain is moved to another host instead. Default 600.
-             * @default 600
-             */
-            brain_offline_timeout_seconds: number;
-        };
-        BmaEnvironmentWallpaper: {
-            /** @description A file of the Files API shown as the default wallpaper of new desktops. */
-            file_id: string;
-        };
-        /** @description A file's caller-defined string labels (native File.metadata). */
-        BmaFileLabels: {
-            [key: string]: string;
-        };
-        /** @description Requirements of the hands machine. Every listed value must hold (AND across `os` as one set and across all `capabilities`); an omitted or empty list adds no requirement. */
-        BmaHandsRequirements: {
-            /** @description The hands machine runs one of these operating systems. A machine reports its own value (`darwin` is matched as `macos`); a pool machine is matched by its template's specification. */
-            os?: ("linux" | "macos" | "windows")[];
-            /** @description Capabilities the hands machine must declare (`display` is the desktop). Unknown names are 400 `invalid_request_error`. */
-            capabilities?: ("shell" | "files" | "terminal" | "display" | "computer_use" | "session_files" | "chrome")[];
-        };
-        /** @description The project secret an MCP server authenticates with (`bma_auth`); reads never return the secret. */
-        BmaMCPServerAuth: {
-            /** @enum {string} */
-            type: "bearer" | "oauth" | "sigv4";
-            secret_id: components["schemas"]["SecretID"];
-            /** @description Required with `sigv4`, rejected otherwise. */
-            service?: string;
-            /** @description Required with `sigv4`, rejected otherwise. */
-            region?: string;
-        };
-        /** @description Which machines a role may use; give exactly one of `ids` and `labels`. Machines must exist and be granted to the project (404 `not_found_error` otherwise). Labels are what the machine's executor reports about itself plus `os:<os>` and `arch:<arch>`; they only narrow a choice among machines the project is already authorized to use, and no authorization or security decision depends on them. */
-        BmaPlacementMachineSelector: {
-            /** @description Specific machines (or a group of machines); the scheduler picks among them. */
-            ids?: components["schemas"]["MachineID"][];
-            /** @description Machines that carry all of these labels (each 1-64 characters of `a-z0-9._-`, or an automatic `os:` / `arch:` label). */
-            labels?: string[];
-        };
-        /** @description A soft preference used when scoring candidates; never excludes a machine. */
-        BmaPlacementPreference: {
-            /** @description Candidates carrying all of these labels score `weight`; the weights of the matching preferences add up. */
-            labels: string[];
-            weight: number;
-        };
-        /** @description Turn settings of a session whose brain runs in an executor (`bma_executor_config`). Every turn's `turn.start` config carries them as they are; the platform checks only type and length, and the executor decides whether a directory is allowed or a level exists (a value it refuses fails the turn). No Managed Agents equivalent; the closest is the per-query options of the Claude Agent SDK (`cwd`, `effort`). */
-        BmaSessionExecutorConfig: {
-            /**
-             * @description Explicit session permission for tools on a BYO executor; ignored for pools or remote hands. Executor ceilings and platform tool denials still apply.
-             * @enum {string}
-             */
-            permission?: "ask" | "read_only" | "workspace" | "full_access";
-            /** @description Model name for a BYO executor using its own model credentials. The executor validates it against its declared model catalog. Ignored on managed pool machines and executors declaring harness_model, whose platform-issued credentials remain bound to the session model. For a brain on its machine owner's own credentials (harness `model_credentials` `owner`, for example Claude Code) it is the only model the brain runs (the agent's model is never sent; omitted runs the owner's default) and, with `thinking_level`, must be one the machine's brain offers, else the create or update is 400 `bma_error_code` `model_not_available` naming the offered models. */
-            model?: string;
-            /** @description Working directory of the brain on its machine (ACP `session/new.cwd`), at most 4096 bytes. */
-            cwd?: string;
-            /** @description Thinking or reasoning-effort level, one of the levels the executor declares for the model (for example `none`, `low`, `medium`, `high`), at most 64 bytes. */
-            thinking_level?: string;
-            /** @description Non-secret executor-specific scalar preferences, at most 4096 encoded bytes. Forwarded only as turn metadata executor_options; cannot replace platform credentials. */
-            options?: {
-                [key: string]: string | number | boolean;
-            };
-        };
-        /** @description The session this one was forked from and where its conversation was cut (read-only). At most one of `through_input_id` and `before_input_id` is set; both null when the source had no ended turn. The input ids are the source's. */
-        BmaSessionForkedFrom: {
-            /** @description The source session. */
-            session_id: string;
-            through_input_id: string | null;
-            before_input_id: string | null;
-            /** @description The `bma_sequence` of the last copied event in this session (0 for none); events up to it were inherited, a client draws its "forked here" divider after it. */
-            inherited_through_sequence: number;
-        };
-        /** @description The session's brain (`bma_harness`). On create it overrides the agent's brain for this session (same values as the agent's; `placement` is not accepted); on read it adds where the environment runs the brain. */
-        BmaSessionHarness: {
-            /** @enum {string} */
-            kind: "default" | "embedded" | "acp" | "executor";
-            agent?: string;
-            /** @description Where the environment runs an `acp` brain, derived from the environment and read only; `sandbox` for a cloud environment. An `embedded` brain always runs on the server and has none. */
-            placement?: string;
-        };
-        /** @description Read-only placement of a session (`bma_placement` on a session response): what the scheduler bound, read from the session's binding, brain and hands apart. Each change of it is also reported as a `session.bma_placement` event. */
-        BmaSessionPlacement: {
-            brain: components["schemas"]["BmaSessionPlacementRole"];
-            hands: components["schemas"]["BmaSessionPlacementRole"];
-            /**
-             * @description The worst of the two roles: `failed`, else `queued` (waiting for something that can change; see the latest `session.bma_placement` event), else `unbound` (a machine has not been claimed yet: pool hands are claimed at the first machine tool), else `bound`.
-             * @enum {string}
-             */
-            status: "bound" | "queued" | "unbound" | "failed";
-        };
-        BmaSessionPlacementMachine: {
-            machine_id: components["schemas"]["MachineID"];
-        };
-        /** @description Per-session choice of machines (`bma_placement` on session create). Each machine must be among the environment's candidates, else 400 `invalid_request_error` with `bma_error_code` `placement_unsatisfiable`; an unknown or ungranted machine is 404 `not_found_error`. Omitted: the scheduler chooses. A BYO hands machine whose owner has not allowed a remote brain, with the brain on another machine, is 403 `permission_error` with `bma_error_code` `remote_brain_not_allowed` (a platform-hosted brain is not restricted by that switch). */
-        BmaSessionPlacementRequest: {
-            brain?: components["schemas"]["BmaSessionPlacementMachine"];
-            hands?: components["schemas"]["BmaSessionPlacementMachine"];
-        };
-        /** @description Where one role of the session is bound, and the role's own status. The values are those of the role's `session.bma_placement` events. */
-        BmaSessionPlacementRole: {
-            /** @description The bound machine. Null for a platform-hosted brain (the platform's own service identity is not exposed), for a brain that is `queued`, and for pool hands (and a brain colocated with them) that no machine has been claimed for yet. */
-            machine_id: string | null;
-            /**
-             * @description Brain only: where the brain runs.
-             * @enum {string}
-             */
-            location?: "server" | "colocated" | "machine";
-            /**
-             * @description Hands only: `machine` is a BYO or persistent machine named by the placement or the session; `pool` is a machine claimed from the environment's pool at the first machine tool.
-             * @enum {string}
-             */
-            source?: "machine" | "pool";
-            /**
-             * @description `bound`: bound to `machine_id` (a platform-hosted brain is always bound). `queued` (brain): no candidate machine was online; the first to come online gets it. `unbound`: waiting for a machine to be claimed (pool hands, and a brain colocated with them). `failed` (brain): the machine is gone for good.
-             * @enum {string}
-             */
-            status: "bound" | "queued" | "unbound" | "failed";
-            /** @description Brain only, when not `bound`: `offline` for `queued`, `brain_unavailable` for `failed`. */
-            reason?: string;
-        };
-        /** @description What a session's turn waits for (`bma_waiting` on a session response): `desktop_in_use` is the desktop of `machine_id`, held by another session's turn. */
-        BmaSessionWaiting: {
-            /** @enum {string} */
-            reason: "desktop_in_use";
-            machine_id: string;
-            /** @description The session whose turn holds the desktop; null while it is handed to the next waiter. */
-            holder_session_id: string | null;
-            /**
-             * Format: date-time
-             * @description When the session started waiting.
-             */
-            started_at: string;
-        };
-        /** @description A session file a tool call created (`agent.tool_result.bma_files`), for example an image of the platform tool `generate_image`. Read it with `GET /v1/files/{file_id}/content`. */
-        BmaToolResultFile: {
-            file_id: string;
-            filename: string;
-            media_type: string;
-            size_bytes: number;
-            width?: number;
-            height?: number;
-            /** @description The model that generated the file (generated files only). */
-            model?: string;
         };
         /** @description Body of a desktop session create. Unknown fields are ignored. */
         CreateDesktopSessionExtensionRequest: {
@@ -3163,7 +3067,7 @@ export interface components {
             runtime_protection_enabled?: boolean;
             /**
              * Format: int32
-             * @description Required. The most live machines the pool may hold: starting a new machine (not handing out a warm one) is refused with 400 `machine_pool_capacity_exceeded` once the pool has this many.
+             * @description Required. The most machines of the pool that may hold compute at once (provisioning, running, pausing or resuming; paused, archived and failed machines take no slot): starting a new machine (not handing out a warm one) is refused with 400 `machine_pool_capacity_exceeded` once that many do.
              */
             max_total_machines: number;
             /**
@@ -3275,7 +3179,7 @@ export interface components {
             allowed_domains?: string[];
             /** @description No results from these domains and their subdomains; not with allowed_domains. */
             blocked_domains?: string[];
-            /** @description Language and country to favor (zh-CN, en-US). */
+            /** @description Language and country to favor (en-US, de-DE). */
             locale?: string;
         };
         DesktopAction: {
@@ -3343,12 +3247,12 @@ export interface components {
         DesktopCapabilities: {
             /**
              * Format: int32
-             * @description Desktop width in pixels; follows the size the desktop agent reports.
+             * @description Desktop width in pixels; follows the size the desktop agent reports (0 until it reports one when the create named no size).
              */
             width: number;
             /**
              * Format: int32
-             * @description Desktop height in pixels; follows the size the desktop agent reports.
+             * @description Desktop height in pixels; follows the size the desktop agent reports (0 until it reports one when the create named no size).
              */
             height: number;
             /** @description Whether the screenshot endpoint captures this session; false on live-media sessions. */
@@ -3393,12 +3297,12 @@ export interface components {
         DesktopCapabilitiesRequest: {
             /**
              * Format: int32
-             * @description Framebuffer width in pixels. Set together with height; 1280x800 when both are omitted. Values outside 640..1920 are rejected at create time.
+             * @description Framebuffer width in pixels. Set together with height; when both are omitted the desktop keeps the machine's own resolution. Values outside 640..1920 are rejected at create time.
              */
             width?: number;
             /**
              * Format: int32
-             * @description Framebuffer height in pixels. Set together with width; 800 when both are omitted. Values outside 480..1080 are rejected at create time.
+             * @description Framebuffer height in pixels. Set together with width; when both are omitted the desktop keeps the machine's own resolution. Values outside 480..1080 are rejected at create time.
              */
             height?: number;
             /** @description Offer screenshots; true when omitted. */
@@ -3751,6 +3655,72 @@ export interface components {
         };
         /** @description Machine pool ID (mpo_...). */
         EmbeddedMachinePoolID: string;
+        /** @description Where the environment runs the brain. */
+        EnvironmentBrainPlacement: {
+            /**
+             * @description `server` runs the brain on the platform and fits only a `default` or `embedded` brain; `colocated` runs it on the machine that is the hands and `machine` on a machine chosen with `machines`; both fit only an `acp` brain. Omitted: derived from the environment and the agent's brain. A brain that does not fit the location is 400 `invalid_request_error` with `error.code` `harness_unavailable` when a session is created.
+             * @enum {string}
+             */
+            location?: "server" | "colocated" | "machine";
+            machines?: components["schemas"]["PlacementMachineSelector"];
+            prefer?: components["schemas"]["PlacementPreference"][];
+        };
+        /** @description Desktop defaults of an environment (`desktop`). */
+        EnvironmentDesktop: {
+            wallpaper?: components["schemas"]["EnvironmentWallpaper"] | null;
+        };
+        /** @description Where the hands (the machine tools run on) come from. */
+        EnvironmentHandsPlacement: {
+            machines?: components["schemas"]["PlacementMachineSelector"];
+            prefer?: components["schemas"]["PlacementPreference"][];
+        };
+        /** @description The brain of an environment (`harness`): it runs the environment's sessions whose session and agent name no brain. Same shape and values as the agent's, without `executor`. A session's brain is resolved when it is created: the session's `harness`, else the agent's, else the environment's, else the platform default; an omitted, null or `default` value names none (it inherits) and is never stored as a brain. */
+        EnvironmentHarness: {
+            /**
+             * @description `default` (or null) clears it: the platform default applies. `embedded` agent `go` or `dsh`; `acp` agent `claude-code` or `dsh`, which the session's machine must declare when a session is created (400 `harness_unavailable` otherwise, as for an agent). An embedded brain the platform does not host is 400 `harness_unavailable`.
+             * @enum {string}
+             */
+            kind: "default" | "embedded" | "acp";
+            /** @description The embedded or ACP agent; not allowed for kind `default`. */
+            agent?: string;
+        };
+        /** @description The machine an environment is projected from (`machine`); read-only. */
+        EnvironmentMachine: {
+            machine_id: components["schemas"]["MachineID"];
+            source_kind: components["schemas"]["MachineSourceKind"];
+            lease: components["schemas"]["EnvironmentMachineLease"];
+            /** @description Ids of the hosted agents the machine's executor declared (for example `dsh`, `claude-code`), so a client can choose a machine for an `acp` brain. Omitted when the executor declared none. */
+            harnesses?: string[];
+            /** @description Labels the executor reported about itself plus the platform's `os:<os>` and `arch:<arch>`. */
+            labels?: string[];
+            /** @description Read-back of the owner's switch "allow a remote brain to use this machine" (executor capability `remote_brain`); it can only be changed in the executor's local configuration. False when absent. */
+            remote_brain_allowed?: boolean;
+        };
+        /** @description Who runs on a persistent machine; sessions borrowing it run their turns one at a time and the rest wait. */
+        EnvironmentMachineLease: {
+            session_id: string | null;
+            queued_sessions: number;
+        };
+        /** @description Where an environment puts the brain and where the hands come from, and how the scheduler waits (`placement` on an environment). A change only affects sessions bound after it; a bound session keeps its machines. Not accepted (400 `invalid_request_error`) on an environment projected from a machine (`machine`), whose placement is derived. A `self_hosted` environment needs `hands.machines`; a `cloud` environment without it uses its own pool. Mixing cloud and BYO hands is 400. */
+        EnvironmentPlacement: {
+            brain?: components["schemas"]["EnvironmentBrainPlacement"];
+            hands?: components["schemas"]["EnvironmentHandsPlacement"];
+            scheduling?: components["schemas"]["EnvironmentScheduling"];
+        };
+        /** @description How the scheduler waits when a choice is blocked by something that can change (a machine offline, draining, full or leased by another session). A choice that no declared machine can ever satisfy is rejected when the session is created, never queued. */
+        EnvironmentScheduling: {
+            /** @description How long a turn may wait to be bound before it ends with `session.error` `error.code` `scheduling_timeout` and the session goes idle (the session stays open and the next input is scheduled again). Null or omitted: the platform default (a pool machine 5 minutes, a BYO machine no deadline). */
+            queue_timeout_seconds?: number | null;
+            /**
+             * @description How long a turn waits for a brain that runs on a machine and lost its connection before the turn ends with `session.error` `error.code` `brain_unavailable`. A machine brain is not moved to another host (its state lives on that machine); processes already running on the hands machine are not killed by the disconnect. Applies to `machine` and `colocated` brains; a platform-hosted brain is moved to another host instead. Default 600.
+             * @default 600
+             */
+            brain_offline_timeout_seconds: number;
+        };
+        EnvironmentWallpaper: {
+            /** @description A file of the Files API shown as the default wallpaper of new desktops. */
+            file_id: string;
+        };
         /** @description The error envelope of every failed request. */
         Error: {
             /**
@@ -3767,10 +3737,8 @@ export interface components {
                 type: "invalid_request_error" | "authentication_error" | "permission_error" | "billing_error" | "not_found_error" | "conflict_error" | "request_too_large" | "rate_limit_error" | "api_error" | "timeout_error" | "overloaded_error";
                 /** @description Human-readable explanation; its wording may change, so branch on `code`. */
                 message: string;
-                /** @description Stable snake_case reason ([error codes](https://docs.beeos.ai/api-reference/errors)); absent when the error has none. BMA repeats it as `bma_error_code`. */
+                /** @description Stable snake_case reason from the BMA error code catalog; absent when the error has none. */
                 code?: string;
-                /** @description The same value as `code`, present whenever `code` is (BMA extension). */
-                bma_error_code?: string;
             };
             /** @description ID of the request, to quote when reporting a problem. */
             request_id?: string;
@@ -3792,11 +3760,15 @@ export interface components {
              */
             revoked_at: string | null;
         };
+        /** @description A file's caller-defined string labels (native File.metadata). */
+        FileLabels: {
+            [key: string]: string;
+        };
         /** @description Where to cut the source's conversation, and the fork's own title, metadata and vaults. Every member is optional; an empty body is `{}`, and any other member is refused (400 `invalid_field`). At most one of `through_input_id` and `before_input_id`. With neither, the fork takes the conversation through the last ended turn that has no unfinished turn before it (an empty conversation when the source has no turn or its first turn has not ended). A turn has ended when it completed, failed or was canceled. */
         ForkSessionRequest: {
-            /** @description The `bma_input_id` (`ain_…`) of the `user.message` that opened a turn of the source; the fork includes that whole turn (its steering messages and every agent event of it). That turn and every earlier turn must have ended. Not combinable with `before_input_id`. */
+            /** @description The `input_id` (`ain_…`) of the `user.message` that opened a turn of the source; the fork includes that whole turn (its steering messages and every agent event of it). That turn and every earlier turn must have ended. Not combinable with `before_input_id`. */
             through_input_id?: string;
-            /** @description The `bma_input_id` (`ain_…`) of the `user.message` that opened a turn of the source; the fork ends just before that turn, to ask again from there. The named turn may be queued, running or ended; every earlier turn must have ended. Not combinable with `through_input_id`. */
+            /** @description The `input_id` (`ain_…`) of the `user.message` that opened a turn of the source; the fork ends just before that turn, to ask again from there. The named turn may be queued, running or ended; every earlier turn must have ended. Not combinable with `through_input_id`. */
             before_input_id?: string;
             /** @description The fork's title. Omitted or null, it is the source's title followed by " (fork)", or no title when the source has none; an empty string gives no title. */
             title?: string;
@@ -3806,6 +3778,13 @@ export interface components {
             };
             /** @description The vaults (`vlt_…`) the fork may use. Omitted or null, the source's vaults; `[]` attaches none. Every vault, given or inherited, is checked for the caller as on create; an unknown vault or one outside the workspace is 404 `vault_not_found`, an archived one 400. */
             vault_ids?: string[];
+        };
+        /** @description Requirements of the hands machine. Every listed value must hold (AND across `os` as one set and across all `capabilities`); an omitted or empty list adds no requirement. */
+        HandsRequirements: {
+            /** @description The hands machine runs one of these operating systems. A machine reports its own value (`darwin` is matched as `macos`); a pool machine is matched by its template's specification. */
+            os?: ("linux" | "macos" | "windows")[];
+            /** @description Capabilities the hands machine must declare (`display` is the desktop). Unknown names are 400 `invalid_request_error`. */
+            capabilities?: ("shell" | "files" | "terminal" | "display" | "computer_use" | "session_files" | "chrome")[];
         };
         InputExecutionCapabilities: {
             plan: boolean;
@@ -3995,6 +3974,8 @@ export interface components {
              * @constant
              */
             type: "machine_capabilities";
+            /** @description Whether the executor supports per-input skills and applied receipts. Omitted when unavailable. */
+            input_skills?: boolean;
             machine_id: components["schemas"]["MachineID"];
             /** @description Whether a terminal can be opened on the machine. */
             terminal: components["schemas"]["MachineTerminalCapability"];
@@ -4145,7 +4126,7 @@ export interface components {
             runtime_protection_enabled: boolean;
             /**
              * Format: int32
-             * @description The most live machines the pool may hold: starting a new machine (not handing out a warm one) is refused with 400 `machine_pool_capacity_exceeded` once the pool has this many.
+             * @description The most machines of the pool that may hold compute at once (provisioning, running, pausing or resuming; paused, archived and failed machines take no slot): starting a new machine (not handing out a warm one) is refused with 400 `machine_pool_capacity_exceeded` once that many do.
              */
             max_total_machines: number;
             /**
@@ -4348,7 +4329,7 @@ export interface components {
              */
             desktop: number;
         };
-        /** @description Whether the machine's executor declared capabilities.session_files at its latest executor.register: each session's files then live in its own directory below the declared root instead of below /mnt/session. A Claude Managed Agents compatible self_hosted environment accepts file resources only when this is true (BMA extension; CMA always refuses them). The root path itself is not returned. */
+        /** @description Whether the machine's executor declared capabilities.session_files at its latest executor.register: each session's files then live in its own directory below the declared root instead of below /mnt/session. The root path itself is not returned. */
         MachineSessionFilesCapability: {
             /** @description True when the executor declared a session files root at its latest registration. */
             declared: boolean;
@@ -4406,6 +4387,43 @@ export interface components {
             credential_id?: string;
             /** @description Why the flow failed; present once failed. One of `initiator_mismatch` (another user or workspace sent the callback), `invalid_callback` (no code), `issuer_missing`, `issuer_mismatch`, `token_exchange_failed` (the token endpoint gave no access token), `credential_not_stored` (the vault could not take the credential: archived, deleted, full, key taken or an invalid display name), or the authorization server's own `error` value such as `access_denied` (`authorization_failed` when that value is not a short lowercase code). */
             error_code?: string;
+        };
+        /** @description The project secret an MCP server authenticates with (`auth`); reads never return the secret. */
+        MCPServerAuth: {
+            /** @enum {string} */
+            type: "bearer" | "oauth" | "sigv4";
+            secret_id: components["schemas"]["SecretID"];
+            /** @description Required with `sigv4`, rejected otherwise. */
+            service?: string;
+            /** @description Required with `sigv4`, rejected otherwise. */
+            region?: string;
+        };
+        /** @description The MCP servers listed again by a refresh, in the order the agent declares them. */
+        MCPServersRefresh: {
+            /**
+             * @description Always `mcp_servers_refresh`.
+             * @constant
+             */
+            type: "mcp_servers_refresh";
+            /** @description One entry per server refreshed, with its tool count or the failure that kept it from being listed. */
+            mcp_servers: {
+                /** @description The server's name in the agent's `mcp_servers`; null for a refresh by `server_url`. */
+                name: string | null;
+                /** @description The server's URL. */
+                url: string;
+                /** @description How many tools the server lists now; present when it was listed. */
+                tool_count?: number;
+                /** @description Why the server could not be listed; present instead of `tool_count`. */
+                error?: {
+                    /**
+                     * @description The `session.error` type a turn would record for the server.
+                     * @enum {string}
+                     */
+                    type: "mcp_connection_failed_error" | "mcp_authentication_failed_error";
+                    /** @description What failed, without the server's own text. */
+                    message: string;
+                };
+            }[];
         };
         /** @description Arbitrary key-value metadata. Maximum 16 pairs, keys up to 64 characters, values must be strings of up to 512 characters. */
         Metadata: {
@@ -4563,9 +4581,9 @@ export interface components {
         /** @description An invite addressed to the signed-in user, with the organization that sent it. */
         MyInvite: components["schemas"]["OrganizationInvite"] & {
             /** @description ID of the inviting organization (`org_…`), the value to send as `bma-organization-id` once the invite is accepted. */
-            bma_organization_id: string;
+            organization_id: string;
             /** @description Display name of the inviting organization. */
-            bma_organization_name: string;
+            organization_name: string;
         };
         /** @description Organization ID (`org_…`). */
         OrganizationID: string;
@@ -4624,13 +4642,26 @@ export interface components {
              * @description When the token stops authenticating (RFC 3339, UTC); null when it never expires.
              */
             expires_at: string | null;
-            /** @description A redacted form of the token to recognize it by: the `bma_pat_v1_` prefix, three characters, `...` and the last four characters (for example `bma_pat_v1_Qm2...7rTz`). */
+            /** @description A redacted form of the token to recognize it by: the `bma_pat_v1_` prefix, three characters, `...` and the last four characters (for example `bma_pat_v1_XXX...XXXX`). */
             partial_key_hint: string;
             /**
              * @description `active`, `expired` (past `expires_at`) or `archived` (revoked for good).
              * @enum {string}
              */
             status: "active" | "expired" | "archived";
+        };
+        /** @description Which machines a role may use; give exactly one of `ids` and `labels`. Machines must exist and be granted to the project (404 `not_found_error` otherwise). Labels are what the machine's executor reports about itself plus `os:<os>` and `arch:<arch>`; they only narrow a choice among machines the project is already authorized to use, and no authorization or security decision depends on them. */
+        PlacementMachineSelector: {
+            /** @description Specific machines (or a group of machines); the scheduler picks among them. */
+            ids?: components["schemas"]["MachineID"][];
+            /** @description Machines that carry all of these labels (each 1-64 characters of `a-z0-9._-`, or an automatic `os:` / `arch:` label). */
+            labels?: string[];
+        };
+        /** @description A soft preference used when scoring candidates; never excludes a machine. */
+        PlacementPreference: {
+            /** @description Candidates carrying all of these labels score `weight`; the weights of the matching preferences add up. */
+            labels: string[];
+            weight: number;
         };
         /** @description Project ID (proj_...). */
         ProjectID: string;
@@ -4664,12 +4695,100 @@ export interface components {
         ResourceName: string;
         /** @description Secret ID (sec_...). */
         SecretID: string;
+        /** @description Turn settings of a session whose brain runs in an executor (`executor_config`). Every turn's `turn.start` config carries them as they are; the platform checks only type and length, and the executor decides whether a directory is allowed or a level exists (a value it refuses fails the turn). */
+        SessionExecutorConfig: {
+            /**
+             * @description Explicit session permission for tools on a BYO executor; ignored for pools or remote hands. Executor ceilings and platform tool denials still apply.
+             * @enum {string}
+             */
+            permission?: "ask" | "read_only" | "workspace" | "full_access";
+            /** @description Model name for a BYO executor using its own model credentials. The executor validates it against its declared model catalog. Ignored on managed pool machines and executors declaring harness_model, whose platform-issued credentials remain bound to the session model. For a brain on its machine owner's own credentials (harness `model_credentials` `owner`, for example Claude Code) it is the only model the brain runs (the agent's model is never sent; omitted runs the owner's default) and, with `thinking_level`, must be one the machine's brain offers, else the create or update is 400 `error.code` `model_not_available` naming the offered models. */
+            model?: string;
+            /** @description Working directory of the brain on its machine (ACP `session/new.cwd`), at most 4096 bytes. */
+            cwd?: string;
+            /** @description Thinking or reasoning-effort level, one of the levels the executor declares for the model (for example `none`, `low`, `medium`, `high`), at most 64 bytes. */
+            thinking_level?: string;
+            /** @description Non-secret executor-specific scalar preferences, at most 4096 encoded bytes. Forwarded only as turn metadata executor_options; cannot replace platform credentials. */
+            options?: {
+                [key: string]: string | number | boolean;
+            };
+        };
         /** @description Receipt that the executor of an archived session confirmed its stop. */
         SessionExecutorRevocation: {
             /** @description ID of the session. */
             session_id: string;
             /** @description Always true; until the executor confirms, the endpoint answers 409 instead. */
             revoked: boolean;
+        };
+        /** @description The session this one was forked from and where its conversation was cut (read-only). At most one of `through_input_id` and `before_input_id` is set; both null when the source had no ended turn. The input ids are the source's. */
+        SessionForkedFrom: {
+            /** @description The source session. */
+            session_id: string;
+            through_input_id: string | null;
+            before_input_id: string | null;
+            /** @description The `sequence` of the last copied event in this session (0 for none); events up to it were inherited, a client draws its "forked here" divider after it. */
+            inherited_through_sequence: number;
+        };
+        /** @description The session's brain (`harness`). On create it overrides the agent's brain for this session (same values as the agent's; `placement` is not accepted); on read it adds where the environment runs the brain. */
+        SessionHarness: {
+            /** @enum {string} */
+            kind: "default" | "embedded" | "acp" | "executor";
+            agent?: string;
+            /** @description Where the environment runs an `acp` brain, derived from the environment and read only; `sandbox` for a cloud environment. An `embedded` brain always runs on the server and has none. */
+            placement?: string;
+        };
+        /** @description Read-only placement of a session (`placement` on a session response): what the scheduler bound, read from the session's binding, brain and hands apart. Each change of it is also reported as a `session.placement` event. */
+        SessionPlacement: {
+            brain: components["schemas"]["SessionPlacementRole"];
+            hands: components["schemas"]["SessionPlacementRole"];
+            /**
+             * @description The worst of the two roles: `failed`, else `queued` (waiting for something that can change; see the latest `session.placement` event), else `unbound` (a machine has not been claimed yet: pool hands are claimed at the first machine tool), else `bound`.
+             * @enum {string}
+             */
+            status: "bound" | "queued" | "unbound" | "failed";
+        };
+        SessionPlacementMachine: {
+            machine_id: components["schemas"]["MachineID"];
+        };
+        /** @description Per-session choice of machines (`placement` on session create). Each machine must be among the environment's candidates, else 400 `invalid_request_error` with `error.code` `placement_unsatisfiable`; an unknown or ungranted machine is 404 `not_found_error`. Omitted: the scheduler chooses. A BYO hands machine whose owner has not allowed a remote brain, with the brain on another machine, is 403 `permission_error` with `error.code` `remote_brain_not_allowed` (a platform-hosted brain is not restricted by that switch). */
+        SessionPlacementRequest: {
+            brain?: components["schemas"]["SessionPlacementMachine"];
+            hands?: components["schemas"]["SessionPlacementMachine"];
+        };
+        /** @description Where one role of the session is bound, and the role's own status. The values are those of the role's `session.placement` events. */
+        SessionPlacementRole: {
+            /** @description The bound machine. Null for a platform-hosted brain (the platform's own service identity is not exposed), for a brain that is `queued`, and for pool hands (and a brain colocated with them) that no machine has been claimed for yet. */
+            machine_id: string | null;
+            /**
+             * @description Brain only: where the brain runs.
+             * @enum {string}
+             */
+            location?: "server" | "colocated" | "machine";
+            /**
+             * @description Hands only: `machine` is a BYO or persistent machine named by the placement or the session; `pool` is a machine claimed from the environment's pool at the first machine tool.
+             * @enum {string}
+             */
+            source?: "machine" | "pool";
+            /**
+             * @description `bound`: bound to `machine_id` (a platform-hosted brain is always bound). `queued` (brain): no candidate machine was online; the first to come online gets it. `unbound`: waiting for a machine to be claimed (pool hands, and a brain colocated with them). `failed` (brain): the machine is gone for good.
+             * @enum {string}
+             */
+            status: "bound" | "queued" | "unbound" | "failed";
+            /** @description Brain only, when not `bound`: `offline` for `queued`, `brain_unavailable` for `failed`. */
+            reason?: string;
+        };
+        /** @description What a session's turn waits for (`waiting` on a session response): `desktop_in_use` is the desktop of `machine_id`, held by another session's turn. */
+        SessionWaiting: {
+            /** @enum {string} */
+            reason: "desktop_in_use";
+            machine_id: string;
+            /** @description The session whose turn holds the desktop; null while it is handed to the next waiter. */
+            holder_session_id: string | null;
+            /**
+             * Format: date-time
+             * @description When the session started waiting.
+             */
+            started_at: string;
         };
         /** @description One file of a skill version. */
         SkillFile: {
@@ -4805,7 +4924,7 @@ export interface components {
          * @description An RFC 3339 date-time, such as `2026-11-20T09:41:27.318204Z`.
          */
         Timestamp: string;
-        /** @description A standing allow of one tool rule for the rest of a session, made by a `user.tool_confirmation` with `result: "allow"` and `bma_scope: "session"`. While `revoked_at` is null, the platform answers allow to every permission request of the session whose call matches `tool_name` and `input_pattern`. */
+        /** @description A standing allow of one tool rule for the rest of a session, made by a `user.tool_confirmation` with `result: "allow"` and `scope: "session"`. While `revoked_at` is null, the platform answers allow to every permission request of the session whose call matches `tool_name` and `input_pattern`. */
         ToolGrant: {
             /**
              * @description Always `tool_grant`.
@@ -4836,6 +4955,17 @@ export interface components {
             revoked_at: string | null;
             /** @description The ID of the user or organization API key that revoked the grant; null while it is active. */
             revoked_by: string | null;
+        };
+        /** @description A session file a tool call created (`agent.tool_result.files`), for example an image of the platform tool `generate_image`. Read it with `GET /v1/files/{file_id}/content`. */
+        ToolResultFile: {
+            file_id: string;
+            filename: string;
+            media_type: string;
+            size_bytes: number;
+            width?: number;
+            height?: number;
+            /** @description The model that generated the file (generated files only). */
+            model?: string;
         };
         UpdateMachinePoolRequest: {
             /** @description New pool name, 1 to 128 characters, unique in the organization. Cannot be null. */
@@ -4876,7 +5006,7 @@ export interface components {
             runtime_protection_enabled?: boolean;
             /**
              * Format: int32
-             * @description The most live machines the pool may hold; enforced when a new machine is started. Cannot be null.
+             * @description The most machines of the pool that may hold compute at once (paused, archived and failed machines take no slot); enforced when a new machine is started. Cannot be null.
              */
             max_total_machines?: number;
             /**
@@ -5063,6 +5193,14 @@ export interface components {
             /** @description The `iss` parameter of the redirect (RFC 9207). When given it must equal the authorization server's issuer, and it is required when the server advertises it; otherwise the flow fails with `issuer_mismatch` or `issuer_missing`. */
             iss?: string;
         };
+        RefreshMCPServersRequest: {
+            /** @description ID of an agent of the workspace; every MCP server its current version declares is refreshed. Exactly one of `agent_id` and `server_url`. */
+            agent_id?: string;
+            /** @description URL of one MCP server to refresh (https). Exactly one of `agent_id` and `server_url`. */
+            server_url?: string;
+            /** @description Vaults (`vlt_…`) whose credentials connect the servers, in order, as a session's `vault_ids`. A server with `auth` uses its own credential. */
+            vault_ids?: string[];
+        };
         ListMyInvitesResponse: {
             /** @description The pending invites, newest first. */
             data: components["schemas"]["MyInvite"][];
@@ -5103,17 +5241,17 @@ export interface components {
         CreateOrganizationAPIKeyRequest: {
             /** @description Name of the key, 1 to 256 bytes. */
             name: string;
-            /** @description The workspace a member key acts in (`proj_…`). Required for `bma_role` `member`; must be omitted for `admin`. */
+            /** @description The workspace a member key acts in (`proj_…`). Required for `role` `member`; must be omitted for `admin`. */
             workspace_id?: string;
             /**
              * @description `member` (the default): a key of one workspace; `admin`: a key of the whole organization.
              * @enum {string}
              */
-            bma_role?: "admin" | "member";
+            role?: "admin" | "member";
         };
         CreateOrganizationAPIKeyResponse: components["schemas"]["APIKey"] & {
             /** @description The key itself (`bma_org_v1_…`), returned only in this answer; send it as `x-api-key`. Store it safely: it cannot be retrieved again. */
-            bma_value: string;
+            value: string;
         };
         ListSessionToolGrantsResponse: {
             /** @description Every grant of the session, active and revoked, ordered by `granted_at` and then `id` ascending. Empty when no call of the session was ever allowed for the session. */
@@ -5123,7 +5261,7 @@ export interface components {
         };
     };
     responses: {
-        /** @description Anthropic error envelope. */
+        /** @description Error envelope. */
         Error: {
             headers: {
                 [name: string]: unknown;
@@ -5227,7 +5365,7 @@ export interface operations {
                      *         "id": "tkt_ceoauxvpsl5tiukgg243oudt27",
                      *         "purpose": "watch",
                      *         "ticket": "q3Vb8xN2kLm5Pz7RtY1wE4cU6iO9aS0dF2gH4jK6lZx",
-                     *         "ws_url": "wss://api.beeos.ai/internal/realtime/desktop/watch",
+                     *         "ws_url": "wss://desktop.example.com/watch",
                      *         "subprotocol": "bma.desktop.v1",
                      *         "permissions": [
                      *           "desktop.watch"
@@ -5748,7 +5886,7 @@ export interface operations {
                      *       "id": "tkt_ku76ijlwvq2rth5ugraibr6nk7",
                      *       "purpose": "watch",
                      *       "ticket": "q3Vb8xN2kLm5Pz7RtY1wE4cU6iO9aS0dF2gH4jK6lZx",
-                     *       "ws_url": "wss://api.beeos.ai/internal/realtime/desktop/watch",
+                     *       "ws_url": "wss://desktop.example.com/watch",
                      *       "subprotocol": "bma.desktop.v1",
                      *       "permissions": [
                      *         "desktop.watch"
@@ -7443,6 +7581,63 @@ export interface operations {
             "5XX": components["responses"]["Error"];
         };
     };
+    refreshMCPServers: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Project scope. Required when the API key can access more than one project. Also accepted as anthropic-workspace-id; headers sent together must agree, otherwise the request is a 400 workspace_id_conflict. */
+                "bma-workspace-id"?: components["parameters"]["ProjectHeader"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "agent_id": "agent_011CZkYpogX7uDKUyvBTophP",
+                 *       "vault_ids": [
+                 *         "vlt_zppdgwodanyrnl7ee7tsokkpta"
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["RefreshMCPServersRequest"];
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "mcp_servers_refresh",
+                     *       "mcp_servers": [
+                     *         {
+                     *           "name": "workspace-tools",
+                     *           "url": "https://mcp.example.com/mcp",
+                     *           "tool_count": 12
+                     *         },
+                     *         {
+                     *           "name": "tickets",
+                     *           "url": "https://tickets.example.com/mcp",
+                     *           "error": {
+                     *             "type": "mcp_authentication_failed_error",
+                     *             "message": "the MCP server rejected the credential or requires authentication"
+                     *           }
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["MCPServersRefresh"];
+                };
+            };
+            "4XX": components["responses"]["Error"];
+            "5XX": components["responses"]["Error"];
+        };
+    };
     listMyInvites: {
         parameters: {
             query?: never;
@@ -7471,8 +7666,8 @@ export interface operations {
                      *           "expires_at": "2126-10-31 07:05:11.204000+00:00",
                      *           "accepted_at": null,
                      *           "rbac_group_ids": [],
-                     *           "bma_organization_id": "org_agray2nefbym7axe2fkjdnf44e",
-                     *           "bma_organization_name": "Acme Robotics"
+                     *           "organization_id": "org_agray2nefbym7axe2fkjdnf44e",
+                     *           "organization_name": "Acme Robotics"
                      *         }
                      *       ],
                      *       "has_more": false,
@@ -7519,8 +7714,8 @@ export interface operations {
                      *       "expires_at": "2126-10-31 07:05:11.204000+00:00",
                      *       "accepted_at": "2026-11-24 08:12:40.007000+00:00",
                      *       "rbac_group_ids": [],
-                     *       "bma_organization_id": "org_agray2nefbym7axe2fkjdnf44e",
-                     *       "bma_organization_name": "Acme Robotics"
+                     *       "organization_id": "org_agray2nefbym7axe2fkjdnf44e",
+                     *       "organization_name": "Acme Robotics"
                      *     }
                      */
                     "application/json": components["schemas"]["MyInvite"];
@@ -7562,8 +7757,8 @@ export interface operations {
                      *       "expires_at": "2126-10-31 07:05:11.204000+00:00",
                      *       "accepted_at": null,
                      *       "rbac_group_ids": [],
-                     *       "bma_organization_id": "org_agray2nefbym7axe2fkjdnf44e",
-                     *       "bma_organization_name": "Acme Robotics"
+                     *       "organization_id": "org_agray2nefbym7axe2fkjdnf44e",
+                     *       "organization_name": "Acme Robotics"
                      *     }
                      */
                     "application/json": components["schemas"]["MyInvite"];
@@ -7626,7 +7821,7 @@ export interface operations {
                      *           "name": "laptop-cli",
                      *           "created_at": "2026-11-23 18:04:51.370000+00:00",
                      *           "expires_at": "2027-02-21 00:00:00+00:00",
-                     *           "partial_key_hint": "bma_pat_v1_Qm2...7rTz",
+                     *           "partial_key_hint": "bma_pat_v1_XXX...XXXX",
                      *           "status": "active"
                      *         },
                      *         {
@@ -7635,7 +7830,7 @@ export interface operations {
                      *           "name": "old-script",
                      *           "created_at": "2026-10-05 09:30:00+00:00",
                      *           "expires_at": null,
-                     *           "partial_key_hint": "bma_pat_v1_8hN...c0Wd",
+                     *           "partial_key_hint": "bma_pat_v1_YYY...YYYY",
                      *           "status": "archived"
                      *         }
                      *       ],
@@ -7689,7 +7884,7 @@ export interface operations {
                      *       "name": "laptop-cli",
                      *       "created_at": "2026-11-23 18:04:51.370000+00:00",
                      *       "expires_at": "2027-02-21 00:00:00+00:00",
-                     *       "partial_key_hint": "bma_pat_v1_Qm2...7rTz",
+                     *       "partial_key_hint": "bma_pat_v1_XXX...XXXX",
                      *       "status": "active",
                      *       "value": "bma_pat_v1_..."
                      *     }
@@ -7729,7 +7924,7 @@ export interface operations {
                      *       "name": "laptop-cli",
                      *       "created_at": "2026-11-23 18:04:51.370000+00:00",
                      *       "expires_at": "2027-02-21 00:00:00+00:00",
-                     *       "partial_key_hint": "bma_pat_v1_Qm2...7rTz",
+                     *       "partial_key_hint": "bma_pat_v1_XXX...XXXX",
                      *       "status": "archived"
                      *     }
                      */
@@ -7764,7 +7959,7 @@ export interface operations {
                      *           "api_format": "openai-chat-completions",
                      *           "base_url": "https://llm.acme.example/v1",
                      *           "endpoint_path": "/chat/completions",
-                     *           "api_key_fingerprint": "3f2a9c1b7d4e5f60",
+                     *           "api_key_fingerprint": "0000000000000001",
                      *           "api_key_hint": "9xQz",
                      *           "created_at": "2026-11-20 08:15:30.123456+00:00",
                      *           "updated_at": "2026-11-21 10:02:44.500000+00:00"
@@ -7814,7 +8009,7 @@ export interface operations {
                      *       "api_format": "openai-chat-completions",
                      *       "base_url": "https://llm.acme.example/v1",
                      *       "endpoint_path": "/chat/completions",
-                     *       "api_key_fingerprint": "3f2a9c1b7d4e5f60",
+                     *       "api_key_fingerprint": "0000000000000001",
                      *       "api_key_hint": "9xQz",
                      *       "created_at": "2026-11-20 08:15:30.123456+00:00",
                      *       "updated_at": "2026-11-20 08:15:30.123456+00:00"
@@ -7855,7 +8050,7 @@ export interface operations {
                      *       "api_format": "openai-chat-completions",
                      *       "base_url": "https://llm.acme.example/v1",
                      *       "endpoint_path": "/chat/completions",
-                     *       "api_key_fingerprint": "3f2a9c1b7d4e5f60",
+                     *       "api_key_fingerprint": "0000000000000001",
                      *       "api_key_hint": "9xQz",
                      *       "created_at": "2026-11-20 08:15:30.123456+00:00",
                      *       "updated_at": "2026-11-21 10:02:44.500000+00:00"
@@ -7905,7 +8100,7 @@ export interface operations {
                      *       "api_format": "openai-chat-completions",
                      *       "base_url": "https://llm.acme.example/v1",
                      *       "endpoint_path": "/chat/completions",
-                     *       "api_key_fingerprint": "8b0d47e2c19a5f33",
+                     *       "api_key_fingerprint": "0000000000000002",
                      *       "api_key_hint": "R7kP",
                      *       "created_at": "2026-11-20 08:15:30.123456+00:00",
                      *       "updated_at": "2026-11-21 10:02:44.500000+00:00"
@@ -8376,12 +8571,12 @@ export interface operations {
                      *         "workspace_id": "proj_agray2nefbyoffalkjbebq62ei"
                      *       },
                      *       "status": "active",
-                     *       "bma_last_used_at": null,
-                     *       "bma_role": "member",
-                     *       "bma_workspace_ids": [
+                     *       "last_used_at": null,
+                     *       "role": "member",
+                     *       "workspace_ids": [
                      *         "proj_agray2nefbyoffalkjbebq62ei"
                      *       ],
-                     *       "bma_value": "bma_org_v1_..."
+                     *       "value": "bma_org_v1_..."
                      *     }
                      */
                     "application/json": components["schemas"]["CreateOrganizationAPIKeyResponse"];
@@ -8458,7 +8653,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The new session (idle), the same shape as the answer of POST /v1/sessions, with `bma_forked_from`. */
+            /** @description The new session (idle), the same shape as the answer of POST /v1/sessions, with `forked_from`. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -8827,8 +9022,8 @@ export interface operations {
                      *       "type": "ticket",
                      *       "id": "tkt_yyycegouoconwuyipewjumyfnd",
                      *       "purpose": "connect",
-                     *       "ticket": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleGFtcGxlIjp0cnVlfQ.c2lnbmF0dXJlLWV4YW1wbGU",
-                     *       "ws_url": "wss://terminal.beeos.ai/v1/relay",
+                     *       "ticket": "EXAMPLE-TERMINAL-TICKET",
+                     *       "ws_url": "wss://terminal.example.com/v1/relay",
                      *       "subprotocol": "bma.terminal.v1",
                      *       "permissions": [
                      *         "terminal.attach",
@@ -8963,6 +9158,201 @@ export interface operations {
             };
             "4XX": components["responses"]["Error"];
             "5XX": components["responses"]["Error"];
+        };
+    };
+    sessionOutputDelivered: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "type": "event",
+                 *       "id": "whe_0195f1c0000070008000000000000a01",
+                 *       "created_at": "2026-11-27 01:20:05+00:00",
+                 *       "data": {
+                 *         "type": "session.output_delivered",
+                 *         "id": "sesn_agq756yipb2ybgzwshwepix5la",
+                 *         "organization_id": "org_agq756yipb2ybgzwshwepix5la",
+                 *         "workspace_id": "proj_agq756yipb2ybgzwshwepix5la",
+                 *         "file_id": "file_agq756yipb2ybgzwshwepix5la",
+                 *         "input_id": "ain_agray4o575y4la2ja6nv6pfacu",
+                 *         "output_path": "report.pdf",
+                 *         "sha256": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae"
+                 *       }
+                 *     }
+                 */
+                "application/json": {
+                    /** @constant */
+                    type: "event";
+                    /** @description The delivery's event ID (`whe_...`), also the `webhook-id` header; the same on every attempt. */
+                    id: string;
+                    /**
+                     * Format: date-time
+                     * @description When the version was stored (RFC 3339, UTC, whole seconds).
+                     */
+                    created_at: string;
+                    data: {
+                        /** @constant */
+                        type: "session.output_delivered";
+                        /** @description The session (`sesn_...`). */
+                        id: string;
+                        /** @description The session's organization (`org_...`). */
+                        organization_id: string;
+                        /** @description The session's workspace (`proj_...`). */
+                        workspace_id: string;
+                        /** @description The delivered version, a session output (`file_...`), readable with `GET /v1/files/{file_id}`. */
+                        file_id: string;
+                        /** @description The turn whose final reply delivers it, named by the `input_id` of the `user.message` that opened it (`ain_...`). */
+                        input_id: string;
+                        /** @description The version's path relative to the session's outputs directory (its `output_path` metadata). */
+                        output_path: string;
+                        /** @description Lowercase hex SHA-256 of the version's content. */
+                        sha256: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description The delivery was received. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    machineConnected: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "type": "event",
+                 *       "id": "whe_0195f1c0000070008000000000000b01",
+                 *       "created_at": "2026-12-03 12:00:00+00:00",
+                 *       "data": {
+                 *         "type": "machine.connected",
+                 *         "id": "mch_agk7dqaaabyabaaaaaaaaaalam",
+                 *         "organization_id": "org_agkpluaaabyabaaaaaaaaaaaae",
+                 *         "workspace_id": "proj_agkpluaaabyabaaaaaaaaaaaai",
+                 *         "epoch": 7
+                 *       }
+                 *     }
+                 */
+                "application/json": {
+                    /** @constant */
+                    type: "event";
+                    /** @description The delivery's event ID (`whe_...`), also the `webhook-id` header; the same on every attempt. */
+                    id: string;
+                    /**
+                     * Format: date-time
+                     * @description When the executor registered (RFC 3339, UTC, whole seconds).
+                     */
+                    created_at: string;
+                    data: {
+                        /** @constant */
+                        type: "machine.connected";
+                        /** @description The machine (`mch_...`); `GET /v1/machines/{machine_id}` answers its current state. */
+                        id: string;
+                        /** @description The machine's organization (`org_...`). */
+                        organization_id: string;
+                        /** @description The machine's workspace (`proj_...`). */
+                        workspace_id: string;
+                        /**
+                         * Format: int64
+                         * @description The executor connection this change is about; it grows with every connection of the machine. Deliveries are unordered and retried, so keep the event with the higher `epoch` and, for the same `epoch`, `machine.disconnected`.
+                         */
+                        epoch: number;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description The delivery was received. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    machineDisconnected: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "type": "event",
+                 *       "id": "whe_0195f1c0000070008000000000000b02",
+                 *       "created_at": "2026-12-03 12:00:00+00:00",
+                 *       "data": {
+                 *         "type": "machine.disconnected",
+                 *         "id": "mch_agk7dqaaabyabaaaaaaaaaalam",
+                 *         "organization_id": "org_agkpluaaabyabaaaaaaaaaaaae",
+                 *         "workspace_id": "proj_agkpluaaabyabaaaaaaaaaaaai",
+                 *         "epoch": 7,
+                 *         "reason": "closed"
+                 *       }
+                 *     }
+                 */
+                "application/json": {
+                    /** @constant */
+                    type: "event";
+                    /** @description The delivery's event ID (`whe_...`), also the `webhook-id` header; the same on every attempt. */
+                    id: string;
+                    /**
+                     * Format: date-time
+                     * @description When the platform found the executor gone (RFC 3339, UTC, whole seconds).
+                     */
+                    created_at: string;
+                    data: {
+                        /** @constant */
+                        type: "machine.disconnected";
+                        /** @description The machine (`mch_...`); `GET /v1/machines/{machine_id}` answers its current state. */
+                        id: string;
+                        /** @description The machine's organization (`org_...`). */
+                        organization_id: string;
+                        /** @description The machine's workspace (`proj_...`). */
+                        workspace_id: string;
+                        /**
+                         * Format: int64
+                         * @description The executor connection this change is about; it grows with every connection of the machine. Deliveries are unordered and retried, so keep the event with the higher `epoch` and, for the same `epoch`, `machine.disconnected`.
+                         */
+                        epoch: number;
+                        /**
+                         * @description `closed`: the connection ended (the executor closed it, the network dropped it, the platform drained or evicted it) and no other followed within the grace. `lost`: no frame for a lease, or the replica holding it stopped.
+                         * @enum {string}
+                         */
+                        reason: "closed" | "lost";
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description The delivery was received. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
 }

@@ -90,7 +90,7 @@ def wait_for(events: Iterator[Any], type: str, timeout: float, seen: Optional[An
         if seen:
             seen(event)
         if event.type == "session.error":
-            raise AssertionError(f"session.error: {event.to_json()} (bma_error_code {bma_sdk.event_extensions(event).error_code})")
+            raise AssertionError(f"session.error: {event.to_json()} (error code {bma_sdk.event_extensions(event).error_code})")
         if event.type == type:
             return event
         if time.time() > deadline:
@@ -156,7 +156,7 @@ def test_staging() -> None:
 
         def record(ev: Any) -> None:
             seq = bma_sdk.event_extensions(ev).sequence or 0
-            print(f"frame {ev.type} bma_sequence={seq} id={getattr(ev, 'id', None)}")
+            print(f"frame {ev.type} sequence={seq} id={getattr(ev, 'id', None)}")
             if seq == 0:
                 if getattr(ev, "id", None):
                     assert ev.id not in streamed, f"event {ev.id} returned twice"
@@ -212,7 +212,7 @@ def test_staging() -> None:
         held = DelayedStreamTransport(15)
         delayed = Bma(http_client=httpx2.Client(transport=held, timeout=httpx2.Timeout(600)))
         result = delayed.beta.sessions.events.send_and_stream(session.id, events=text("Reply with the single word OK."))
-        assert result.replayed is False, f"server gave no bma_resume_cursor: {result.sent.to_json()}"
+        assert result.replayed is False, f"server gave no resume_cursor: {result.sent.to_json()}"
         sent_id = result.sent.data[0].id
         order: list[str] = []
         with result.stream as frames:
@@ -220,7 +220,7 @@ def test_staging() -> None:
                 assert ev.type != "session.error", ev.to_json()
                 order.append(ev.type)
                 if ev.type == "user.message":
-                    # The send response id is the input (ain_); the event carries it as bma_input_id.
+                    # The send response id is the input (ain_); the event carries it as input_id.
                     assert bma_sdk.event_extensions(ev).input_id == sent_id, "the first user.message is not the sent one (stream started too early)"
                 if ev.type == "session.status_idle" and "agent.message" in order:
                     break

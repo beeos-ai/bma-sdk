@@ -1,4 +1,4 @@
-"""bma-sdk 2.0: the official Anthropic SDK with the BMA extensions."""
+"""bma-sdk 5.0: the Python client for the BMA API."""
 from __future__ import annotations
 
 # The official error classes, so one import serves error handling.

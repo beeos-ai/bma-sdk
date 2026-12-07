@@ -16,7 +16,7 @@ Default mode (CI, needs only this repository):
 
 `--source <beeos-managed-agents checkout> [--ref <snapshot commit>]` additionally
 compares the frozen Go 1.x snapshots with their original upstream OpenAPI file
-and facade routes. The public contract snapshot (contracts/bma/v4) is refreshed
+and facade routes. The public contract snapshot (contracts/bma/v5) is refreshed
 with tools/bundle_contract.py, which records its source commit and sha256.
 
 Generated code freshness is checked separately by running tools/generate.sh and
@@ -120,7 +120,7 @@ def check_lock(report: Report, lock: dict[str, Any]) -> None:
     report.section(f"lock: REST snapshot of {lock['source_repository']}@{lock['source_commit'][:12]}", before)
 
     before = len(report.failures)
-    active = json.loads((CONTRACTS / "v4/lock.json").read_text())
+    active = json.loads((CONTRACTS / "v5/lock.json").read_text())
     actual = hashlib.sha256((ROOT / active["contract"]).read_bytes()).hexdigest()
     if actual != active["sha256"]:
         report.fail(f"lock: {active['contract']} sha256 {actual} != lock {active['sha256']}")
@@ -232,7 +232,7 @@ def check_coverage(report: Report, rest: dict[str, Any], facade: dict[str, Any])
 
     # ADR 0025: every active extension operation not served by an official
     # service has a method in the generated TypeScript and Python services.
-    active = load_yaml(CONTRACTS / "v4/bma.openapi.yaml")
+    active = load_yaml(CONTRACTS / "v5/bma.openapi.yaml")
     ts_text = (ROOT / "typescript/src/generated/extensions-resources.ts").read_text()
     py_text = (ROOT / "python/src/bma_sdk/_generated/resources.py").read_text()
     active_checked = 0

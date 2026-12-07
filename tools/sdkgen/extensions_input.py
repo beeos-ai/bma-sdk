@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Derive the generator input for the BMA extensions from the public contract.
 
-contracts/bma/v4/bma.openapi.yaml is the whole public BMA API: the operations
+contracts/bma/v5/bma.openapi.yaml is the whole public BMA API: the operations
 BMA shares with Claude Managed Agents (`x-bma-extension: false`, served by the
 official anthropic-sdk-go / @anthropic-ai/sdk / anthropic clients) and the BMA
 extensions (`x-bma-extension: true`). The SDK generates only the extensions,

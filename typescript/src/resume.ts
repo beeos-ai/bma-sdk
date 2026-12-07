@@ -9,7 +9,7 @@ export const streamResume = { maxReconnects: 5, backoffMs: 500, maxBackoffMs: 80
 
 interface Frame {
   id?: string;
-  bma_sequence?: number;
+  sequence?: number;
 }
 
 function retryableStatus(status: number | undefined): boolean {
@@ -36,7 +36,7 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
  * resumable wraps the official, non-resuming event stream `first`. When the
  * connection drops or the server ends the stream, it calls `connect` with the
  * Last-Event-ID to send and carries on with the new stream, so no event is lost
- * or repeated. One durable BMA event (a `bma_sequence`) projects into several
+ * or repeated. One durable BMA event (a `sequence`) projects into several
  * frames that share its sequence and the server resumes after a whole
  * sequence: it resumes after the previous sequence and skips the frames it
  * already returned. It stops when the stream is aborted, after `maxReconnects`
@@ -63,7 +63,7 @@ export function resumable<Item extends object>(
       throw new Error('Cannot iterate over a consumed stream, use `.tee()` to split the stream.');
     }
     consumed = true;
-    let sequence = 0; // bma_sequence of the last durable frame
+    let sequence = 0; // sequence of the last durable frame
     let resumeAfter = after; // Last-Event-ID a reconnect sends
     const seen = new Set<string>(); // frame ids returned at `sequence`
     let failures = 0;
@@ -72,7 +72,7 @@ export function resumable<Item extends object>(
         let cause: unknown = new Error('stream ended');
         try {
           for await (const frame of current!) {
-            const { id = '', bma_sequence: seq = 0 } = frame as Frame;
+            const { id = '', sequence: seq = 0 } = frame as Frame;
             if (seq > 0) {
               if (seq < sequence) continue; // replayed after a reconnect
               if (seq === sequence) {

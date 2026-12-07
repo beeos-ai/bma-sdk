@@ -104,5 +104,5 @@ def fast_resume(monkeypatch: pytest.MonkeyPatch) -> None:
 def frame(type: str, id: str, sequence: int) -> str:
     data: dict[str, Any] = {"type": type, "id": id}
     if sequence:
-        data.update(bma_sequence=sequence, processed_at="2026-11-08T00:00:00Z")
+        data.update(sequence=sequence, processed_at="2026-11-08T00:00:00Z")
     return f"event: {type}\ndata: {json.dumps(data)}\n\n"

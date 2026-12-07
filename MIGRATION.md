@@ -1,5 +1,53 @@
 # Migrating
 
+## 4.x → 5.0
+
+BMA's public API drops the `bma_` prefix from its own field names, event
+types, tool type and path. 5.0 uses only the new names; 4.x sends and reads the
+old ones, which BMA no longer serves. Go consumers move imports and the module
+requirement from `github.com/beeos-ai/bma-sdk/v4` to
+`github.com/beeos-ai/bma-sdk/v5`. TypeScript and Python keep their package
+names and upgrade to 5.0.0. The dependencies (`anthropic-sdk-go/v2` v2.7.0,
+`@anthropic-ai/sdk` 1.6.0, `anthropic` 2.6.0), `BmaClient` / `Bma`, the
+`BMA_*` environment variables and the `bma-workspace-id` header do not change.
+
+Wire names (request and response JSON; hand-written JSON and raw-field reads
+change the same way):
+
+| 4.x | 5.0 |
+| --- | --- |
+| `bma_harness`, `bma_requirements`, `bma_input_capabilities`, `bma_session_harness_capabilities` | `harness`, `requirements`, `input_capabilities`, `harness_capabilities` |
+| `mcp_servers[].bma_auth` | `mcp_servers[].auth` |
+| `bma_placement`, `bma_desktop`, `bma_machine`, `bma_machine_pool_id` | `placement`, `desktop`, `machine`, `machine_pool_id` |
+| `bma_executor_config`, `bma_model_override`, `bma_waiting`, `bma_forked_from`, `bma_skills` | `executor_config`, `model_override`, `waiting`, `forked_from`, `skills` |
+| events: `bma_sequence`, `bma_input_id`, `bma_delivery_mode`, `bma_delivery_reason`, `bma_steering_outcome`, `bma_steering_target_input_id`, `bma_resume_cursor`, `bma_interrupt_outcome`, `bma_input_controls`, `bma_input_skill_receipt`, `bma_user_notice`, `bma_files`, `bma_interactions`, `bma_scopes`, `bma_scope`, `bma_tool_grant_id`, `bma_responder`, `bma_budget` | the same names without `bma_` |
+| `error.bma_error_code` | `error.code` (already sent; `ErrorCode` / `errorCode` / `error_code` read only `code`) |
+| `error.bma_error_class`, `error.bma_retry_after_ms` | `error.class`, `error.retry_after_ms` |
+| `session.status_idle`: `bma_error_code`, `bma_turn_outcome` | `error_code`, `turn_outcome` |
+| skills: `bma_name`, `bma_description`, `bma_revision`, `bma_owner`, `bma_skill_md`, `bma_files` | `name`, `description`, `revision`, `owner`, `skill_md`, `files` |
+| files: `bma_metadata`, `bma_sha256`, `bma_delivered` | `metadata`, `sha256`, `delivered` |
+| API keys: `bma_role`, `bma_value`, `bma_workspace_ids`, `bma_last_used_at` | `role`, `value`, `workspace_ids`, `last_used_at` |
+| invites: `bma_organization_id`, `bma_organization_name` | `organization_id`, `organization_name` |
+| `ModelInfo.bma_effort` | `capabilities.effort` |
+| webhook endpoint `bma_enabled_events` | `enabled_events` (one field for every event type) |
+| event types `session.bma_placement`, `session.bma_output_delivered`, `user.bma_controlled_message` | `session.placement`, `session.output_delivered`, `user.controlled_message` |
+| tool type `bma_image_generation_20261201` | `image_generation_20261201` |
+| `POST /v1/sessions/{id}/bma_executor_revocation` | `POST /v1/sessions/{id}/executor_revocation` |
+
+Type names drop the `Bma` prefix in all three languages (Go types,
+TypeScript `components["schemas"]` keys, Python models): `BmaAgentHarness` →
+`AgentHarness`, `BmaSessionExecutorConfig` → `SessionExecutorConfig`,
+`BmaSessionForkedFrom` → `SessionForkedFrom`, `BmaToolResultFile` →
+`ToolResultFile`, and so on for every `Bma*` type. Go: the hand-written
+`EnvironmentDesktop`, `EnvironmentWallpaper`, `EnvironmentMachine` and
+`EnvironmentMachineLease` are now the generated types of the same names
+(`EnvironmentMachine` gains `Harnesses`, `Labels` and `RemoteBrainAllowed`;
+`SourceKind` is `MachineSourceKind`). TypeScript `requests` typed fields and
+Python `session_options` / `agent_options` / `environment_options` write the new
+names; the accessors (`SessionExtensions`, …) read them.
+
+Published 4.x tags/packages and the frozen `v4/` source are retained.
+
 ## 3.x → 4.0
 
 Go consumers move imports and the module requirement from

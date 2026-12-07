@@ -111,7 +111,7 @@ def anchor_handler(cursor=None, drops=0, old=0, send_type="user.message"):
             if send_type == "user.message":
                 event["content"] = [{"type": "text", "text": "hi"}]
             if cursor is not None:
-                event["bma_resume_cursor"] = cursor
+                event["resume_cursor"] = cursor
             return r.json(200, {"data": [event]})
         streams[0] += 1
         last = req.headers.get("last-event-id")

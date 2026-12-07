@@ -127,7 +127,7 @@ function anchorHandler(opts: { cursor?: number; drops?: number; old?: number; se
       const before = log.length;
       log.push(frame('user.message', 'evt_in', before + 1), frame('agent.message', 'evt_out', before + 2));
       const event: Record<string, unknown> = { type: opts.sendType ?? 'user.message', id: 'evt_in', processed_at: '2026-11-08T00:00:00Z' };
-      if (opts.cursor !== undefined) event.bma_resume_cursor = opts.cursor;
+      if (opts.cursor !== undefined) event.resume_cursor = opts.cursor;
       return json(res, 200, { data: [event] });
     }
     streams++;

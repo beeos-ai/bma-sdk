@@ -70,7 +70,7 @@ def test_paths_queries_paging_and_error_codes(serve):
         elif req.path == "/v1/machines/mch_1/executor_tokens/tok%2F1/revoke":
             r.json(200, {"id": "tok/1"})
         else:
-            r.json(404, {"type": "error", "error": {"type": "not_found_error", "message": "nope", "code": "old_spelling", "bma_error_code": "machine_not_found"}})
+            r.json(404, {"type": "error", "error": {"type": "not_found_error", "message": "nope", "code": "machine_not_found"}})
 
     s = serve(handler)
     client = Bma(api_key="k", base_url=s.url)
@@ -92,13 +92,13 @@ def test_bma_fields_of_shared_objects(serve):
         "id": "ses_1",
         "type": "session",
         "status": "idle",
-        "bma_harness": {"kind": "acp", "agent": "claude-code", "placement": "sandbox"},
-        "bma_model_override": {"agent_id": "agt_1", "api_format": "openai", "model": "m1", "provider_id": "p", "expires_with_session": True},
+        "harness": {"kind": "acp", "agent": "claude-code", "placement": "sandbox"},
+        "model_override": {"agent_id": "agt_1", "api_format": "openai", "model": "m1", "provider_id": "p", "expires_with_session": True},
     }
-    env = {"id": "env_1", "bma_desktop": {"wallpaper": {"file_id": "file_1"}}, "bma_machine": {"machine_id": "mch_1", "source_kind": "machine", "lease": {"session_id": None, "queued_sessions": 0}}}
+    env = {"id": "env_1", "desktop": {"wallpaper": {"file_id": "file_1"}}, "machine": {"machine_id": "mch_1", "source_kind": "machine", "lease": {"session_id": None, "queued_sessions": 0}}}
 
     def handler(r, req, n):
-        r.json(200, env if req.path.startswith("/v1/environments") else {"id": "agt_1", "bma_harness": {"kind": "dsh"}} if req.path.startswith("/v1/agents") else session)
+        r.json(200, env if req.path.startswith("/v1/environments") else {"id": "agt_1", "harness": {"kind": "dsh"}} if req.path.startswith("/v1/agents") else session)
 
     s = serve(handler)
     client = Bma(api_key="k", base_url=s.url)
@@ -108,16 +108,16 @@ def test_bma_fields_of_shared_objects(serve):
         **bma_sdk.session_options(model_override={"model": "m1", "api_key": "secret"}, harness={"kind": "acp"}),
     )
     body = json.loads(s.seen[0].body)
-    assert body["bma_harness"] == {"kind": "acp"} and body["bma_model_override"]["model"] == "m1" and body["environment_id"] == "env_1"
+    assert body["harness"] == {"kind": "acp"} and body["model_override"]["model"] == "m1" and body["environment_id"] == "env_1"
     ext = bma_sdk.session_extensions(created)
     assert ext.harness and ext.harness.placement == "sandbox" and ext.model_override and ext.model_override.model == "m1"
 
     client.beta.sessions.update("ses_1", **bma_sdk.session_options(model_override=None))
-    assert json.loads(s.seen[1].body)["bma_model_override"] is None
+    assert json.loads(s.seen[1].body)["model_override"] is None
 
     agent = client.beta.agents.update("agt_1", version=1, **bma_sdk.agent_options(harness={"kind": "dsh"}))
     assert bma_sdk.agent_extensions(agent).harness.kind == "dsh"  # type: ignore[union-attr]
-    assert json.loads(s.seen[2].body)["bma_harness"] == {"kind": "dsh"}
+    assert json.loads(s.seen[2].body)["harness"] == {"kind": "dsh"}
 
     environment = client.beta.environments.update("env_1", **bma_sdk.environment_options(desktop={"wallpaper": {"file_id": "file_1"}}))
     e = bma_sdk.environment_extensions(environment)
@@ -160,7 +160,7 @@ def test_persistent_machine_without_agent_model_providers_and_grants(serve):
 def test_session_fork_sends_a_key_and_reads_the_lineage(serve):
     s = serve(lambda r, req, n: r.json(200, {
         "type": "session", "id": "sesn_fork", "status": "idle",
-        "bma_forked_from": {"session_id": "sesn_src", "through_input_id": "ain_1", "before_input_id": None,
+        "forked_from": {"session_id": "sesn_src", "through_input_id": "ain_1", "before_input_id": None,
                             "inherited_through_sequence": 4},
     }))
     client = Bma(api_key="k", base_url=s.url, max_retries=0)

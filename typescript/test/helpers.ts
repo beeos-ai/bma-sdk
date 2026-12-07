@@ -50,8 +50,8 @@ export function json(res: ServerResponse, status: number, body: unknown) {
   res.end(JSON.stringify(body));
 }
 
-/** One SSE frame; sequence 0 is an ephemeral frame without bma_sequence. */
+/** One SSE frame; sequence 0 is an ephemeral frame without sequence. */
 export function frame(type: string, id: string, sequence: number): string {
-  const data = sequence === 0 ? { type, id } : { type, id, bma_sequence: sequence, processed_at: '2026-11-08T00:00:00Z' };
+  const data = sequence === 0 ? { type, id } : { type, id, sequence: sequence, processed_at: '2026-11-08T00:00:00Z' };
   return `event: ${type}\ndata: ${JSON.stringify(data)}\n\n`;
 }

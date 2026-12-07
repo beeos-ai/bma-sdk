@@ -1,7 +1,7 @@
 {
   "name": "@beeos-ai/bma-sdk",
-  "version": "4.5.0",
-  "description": "TypeScript client for BMA: the official Anthropic SDK with the BMA extensions (machines, machine pools, desktop and terminal sessions) under client.beta.",
+  "version": "5.0.0",
+  "description": "TypeScript client for the BMA (BeeOS Managed Agents) API: agents, environments, sessions, events, machines, machine pools, desktop and terminal sessions.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

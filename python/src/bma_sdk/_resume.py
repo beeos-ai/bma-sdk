@@ -2,7 +2,7 @@
 
 A dropped stream reconnects with Last-Event-ID, up to `max_reconnects`
 attempts in a row with exponential backoff from `backoff` to `max_backoff`
-seconds. One durable BMA event (a `bma_sequence`) projects into several frames
+seconds. One durable BMA event (a `sequence`) projects into several frames
 that share its sequence and the server resumes after a whole sequence, so the
 reconnect resumes after the previous sequence and skips the frames already
 returned: no event is lost or repeated.
@@ -40,10 +40,10 @@ def _retryable(status: int) -> bool:
 
 
 def _position(event: Any) -> tuple[int, str]:
-    """The durable position of a frame: its bma_sequence (0 for an ephemeral
+    """The durable position of a frame: its sequence (0 for an ephemeral
     frame such as a delta) and its event id."""
     extra = getattr(event, "model_extra", None) or {}
-    seq = extra.get("bma_sequence") or getattr(event, "bma_sequence", 0) or 0
+    seq = extra.get("sequence") or getattr(event, "sequence", 0) or 0
     return int(seq), str(getattr(event, "id", "") or "")
 
 
@@ -201,13 +201,13 @@ class AsyncResumingStream(AsyncStream[_T]):
 
 def resume_cursor(sent: Any) -> tuple[Optional[int], bool]:
     """The Last-Event-ID for a stream opened after a send, and whether it is a
-    replay: the smallest `bma_resume_cursor` of the response's `user.message`
+    replay: the smallest `resume_cursor` of the response's `user.message`
     events; (0, True) when one has none; (None, False) without a `user.message`."""
     after: Optional[int] = None
     for event in getattr(sent, "data", None) or []:
         if getattr(event, "type", None) != "user.message":
             continue
-        cursor = (getattr(event, "model_extra", None) or {}).get("bma_resume_cursor")
+        cursor = (getattr(event, "model_extra", None) or {}).get("resume_cursor")
         if not isinstance(cursor, int) or isinstance(cursor, bool):
             return 0, True
         after = cursor if after is None else min(after, cursor)

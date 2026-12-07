@@ -93,7 +93,7 @@ describe('BmaClient', () => {
         type: 'session',
         id: 'sesn_fork',
         status: 'idle',
-        bma_forked_from: { session_id: 'sesn_src', through_input_id: 'ain_1', before_input_id: null, inherited_through_sequence: 4 },
+        forked_from: { session_id: 'sesn_src', through_input_id: 'ain_1', before_input_id: null, inherited_through_sequence: 4 },
       }),
     );
     try {
@@ -157,7 +157,7 @@ describe('BmaClient', () => {
       } else if (r.path === '/v1/machines/mch_1/executor_tokens/tok%2F1/revoke') {
         json(res, 200, { id: 'tok/1' });
       } else {
-        json(res, 404, { type: 'error', error: { type: 'not_found_error', message: 'nope', code: 'old_spelling', bma_error_code: 'machine_not_found' } });
+        json(res, 404, { type: 'error', error: { type: 'not_found_error', message: 'nope', code: 'machine_not_found' } });
       }
     });
     try {
@@ -191,36 +191,36 @@ describe('BmaClient', () => {
       id: 'ses_1',
       type: 'session',
       status: 'idle',
-      bma_harness: { kind: 'acp', agent: 'claude-code', placement: 'sandbox' },
-      bma_model_override: { agent_id: 'agt_1', api_format: 'openai', model: 'm1', provider_id: 'p', expires_with_session: true },
+      harness: { kind: 'acp', agent: 'claude-code', placement: 'sandbox' },
+      model_override: { agent_id: 'agt_1', api_format: 'openai', model: 'm1', provider_id: 'p', expires_with_session: true },
     };
     const s = await startServer((res, r) =>
-      json(res, 200, r.path.startsWith('/v1/environments') ? { id: 'env_1', bma_desktop: { wallpaper: { file_id: 'file_1' } }, bma_machine: { machine_id: 'mch_1', source_kind: 'machine', lease: { session_id: null, queued_sessions: 0 } } } : r.path.startsWith('/v1/agents') ? { id: 'agt_1', bma_harness: { kind: 'dsh' } } : session),
+      json(res, 200, r.path.startsWith('/v1/environments') ? { id: 'env_1', desktop: { wallpaper: { file_id: 'file_1' } }, machine: { machine_id: 'mch_1', source_kind: 'machine', lease: { session_id: null, queued_sessions: 0 } } } : r.path.startsWith('/v1/agents') ? { id: 'agt_1', harness: { kind: 'dsh' } } : session),
     );
     try {
       const client = s.client();
       const created = await client.beta.sessions.create({
         agent: 'aprf_1',
         environment_id: 'env_1',
-        bma_model_override: { model: 'm1', api_key: 'secret' } as never,
-        bma_harness: { kind: 'acp' },
+        model_override: { model: 'm1', api_key: 'secret' } as never,
+        harness: { kind: 'acp' },
       });
       const body = JSON.parse(s.seen[0]!.body);
-      assert.deepEqual(body.bma_harness, { kind: 'acp' });
-      assert.equal(body.bma_model_override.model, 'm1');
+      assert.deepEqual(body.harness, { kind: 'acp' });
+      assert.equal(body.model_override.model, 'm1');
       assert.equal(body.environment_id, 'env_1');
       const ext = sessionExtensions(created);
       assert.equal(ext.harness?.placement, 'sandbox');
       assert.equal(ext.modelOverride?.model, 'm1');
 
-      await client.beta.sessions.update('ses_1', { bma_model_override: null });
-      assert.equal(JSON.parse(s.seen[1]!.body).bma_model_override, null);
+      await client.beta.sessions.update('ses_1', { model_override: null });
+      assert.equal(JSON.parse(s.seen[1]!.body).model_override, null);
 
-      const agent = await client.beta.agents.update('agt_1', { version: 1, bma_harness: { kind: 'dsh' } } as never);
+      const agent = await client.beta.agents.update('agt_1', { version: 1, harness: { kind: 'dsh' } } as never);
       assert.equal(agentExtensions(agent).harness?.kind, 'dsh');
-      assert.deepEqual(JSON.parse(s.seen[2]!.body).bma_harness, { kind: 'dsh' });
+      assert.deepEqual(JSON.parse(s.seen[2]!.body).harness, { kind: 'dsh' });
 
-      const env = await client.beta.environments.update('env_1', { bma_desktop: { wallpaper: { file_id: 'file_1' } } });
+      const env = await client.beta.environments.update('env_1', { desktop: { wallpaper: { file_id: 'file_1' } } });
       assert.equal(environmentExtensions(env).desktop?.wallpaper?.file_id, 'file_1');
       assert.equal(environmentExtensions(env).machine?.machine_id, 'mch_1');
       assert.deepEqual(sessionExtensions({}), { modelOverride: null, harness: null, forkedFrom: null });

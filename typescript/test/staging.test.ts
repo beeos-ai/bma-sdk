@@ -74,7 +74,7 @@ async function waitFor(stream: AsyncIterator<Frame>, type: string, timeoutMs: nu
     if (next.done) throw new Error(`stream ended while waiting for ${type}`);
     const f = next.value;
     seen?.(f);
-    if (f.type === 'session.error') throw new Error(`session.error: ${JSON.stringify(f)} (bma_error_code ${eventExtensions(f).errorCode})`);
+    if (f.type === 'session.error') throw new Error(`session.error: ${JSON.stringify(f)} (error code ${eventExtensions(f).errorCode})`);
     if (f.type === type) return f;
   }
 }
@@ -152,7 +152,7 @@ describe('staging', { skip: !live, timeout: 15 * 60_000 }, () => {
       let lastSeq = 0;
       const record = (f: Frame) => {
         const seq = eventExtensions(f).sequence ?? 0;
-        console.log(`frame ${f.type} bma_sequence=${seq} id=${f.id}`);
+        console.log(`frame ${f.type} sequence=${seq} id=${f.id}`);
         if (seq === 0) {
           if (f.id) {
             assert.ok(!streamed.has(f.id), `event ${f.id} returned twice`);
@@ -233,14 +233,14 @@ describe('staging', { skip: !live, timeout: 15 * 60_000 }, () => {
         events: text('Reply with the single word OK.'),
       });
       try {
-        assert.equal(replayed, false, `server gave no bma_resume_cursor: ${JSON.stringify(sent)}`);
+        assert.equal(replayed, false, `server gave no resume_cursor: ${JSON.stringify(sent)}`);
         const sentID = (sent.data?.[0] as Frame).id;
         const order: string[] = [];
         for await (const f of stream as AsyncIterable<Frame>) {
           if (f.type === 'session.error') throw new Error(`session.error: ${JSON.stringify(f)}`);
           order.push(f.type);
-          // The send response id is the input (ain_); the event carries it as bma_input_id.
-          if (f.type === 'user.message') assert.equal(f.bma_input_id, sentID, 'the first user.message is not the sent one (stream started too early)');
+          // The send response id is the input (ain_); the event carries it as input_id.
+          if (f.type === 'user.message') assert.equal(f.input_id, sentID, 'the first user.message is not the sent one (stream started too early)');
           if (f.type === 'session.status_idle' && order.includes('agent.message')) break;
         }
         assert.ok(order.includes('user.message') && order.includes('agent.message'), `frames ${order} lack the sent user.message or the reply`);
