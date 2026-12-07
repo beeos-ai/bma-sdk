@@ -2611,7 +2611,7 @@ export interface webhooks {
          * A late session output became a deliverable of its turn (BMA event type)
          * @description Delivered to an organization endpoint that lists `session.output_delivered` in `enabled_events`, signed per Standard Webhooks like every delivery. A session output version (`GET /v1/files?scope_id=`) is a deliverable (`delivered: true`) when the final reply of the turn that wrote it names it; when the version is stored only after that turn ended (its upload kept failing on the machine), a client that collected the turn's deliverables at the turn's end did not see it. This event says so: the version `file_id` is now a deliverable of the turn opened by the `user.message` with `input_id`. It is sent once per stored version and turn (the delivery `id` is the same for every attempt and endpoint), never for a version stored before its turn ended (it is in the session's file list when the turn ends), never for a file the final reply does not name, and never to a turn for another turn's version of the same path. Answer 2xx; deduplicate by the delivery `id`.
          */
-        post: operations["sessionBmaOutputDelivered"];
+        post: operations["sessionOutputDelivered"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9160,7 +9160,7 @@ export interface operations {
             "5XX": components["responses"]["Error"];
         };
     };
-    sessionBmaOutputDelivered: {
+    sessionOutputDelivered: {
         parameters: {
             query?: never;
             header?: never;

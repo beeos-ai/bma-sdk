@@ -10,7 +10,7 @@
 - Go: the environment `desktop` and `machine` types are the generated ones.
 - `EventExtensions` / `eventExtensions` / `event_extensions` error code: `error.code` of a `session.error`, or `error_code` of a `session.status_idle` cut at its output limit.
 - New `MCPServers.Refresh` (TypeScript `beta.mcpServers.refresh`, Python `beta.mcp_servers.refresh`): `POST /v1/mcp_servers/refresh` lists the tools of an agent's MCP servers, or of one server, again now.
-- Contract synced to beeos-managed-agents b9de49c7e.
+- Contract synced to beeos-managed-agents 3bdba0c61.
 - Package descriptions and READMEs describe the BMA API on its own terms.
 
 ## 4.5.0 (Go, TypeScript, Python)
