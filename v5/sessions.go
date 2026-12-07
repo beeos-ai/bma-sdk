@@ -59,7 +59,7 @@ var (
 
 // StreamEvents has the signature and the frames of the official method. When
 // the connection drops or the server ends the stream, it reconnects with
-// Last-Event-ID set to the bma_sequence before the one of the last frame (one
+// Last-Event-ID set to the sequence before the one of the last frame (one
 // durable BMA event projects into several frames that share its sequence, and
 // the server resumes after a whole sequence) and skips the frames it already
 // returned, so no event is lost or repeated. It stops when ctx ends, after
@@ -114,7 +114,7 @@ type SentStream struct {
 	// the sent user.message and its turn, whatever an executor wrote before
 	// the stream opened.
 	Stream *ssestream.Stream[anthropic.BetaManagedAgentsStreamSessionEventsUnion]
-	// Replayed is true when the server gave no bma_resume_cursor for a
+	// Replayed is true when the server gave no resume_cursor for a
 	// user.message (no safe cursor is known, such as an idempotent replay whose
 	// input is not admitted yet): Stream then starts at Last-Event-ID 0 and
 	// replays the session from its first event, so it can carry events that
@@ -124,7 +124,7 @@ type SentStream struct {
 
 // SendAndStream sends events (BetaSessionEventSendParams, user.message and
 // so on) and opens the resuming stream at the cursor the send returned
-// (bma_resume_cursor: the session's last sequence before the send), so a
+// (resume_cursor: the session's last sequence before the send), so a
 // frame an executor wrote before the stream opened is not lost. The official
 // pattern, a stream opened before the send, needs no cursor; this one is for
 // a caller that sends first. Without a cursor for a user.message the stream
@@ -147,14 +147,14 @@ func (r *SessionEventService) SendAndStream(ctx context.Context, sessionID strin
 }
 
 // resumeCursor is the Last-Event-ID for a stream opened after a send: the
-// smallest bma_resume_cursor of the response's user.message events, 0 and
+// smallest resume_cursor of the response's user.message events, 0 and
 // replayed when one of them has none, liveOnly when the response has no
 // user.message.
 func resumeCursor(raw string) (after int64, replayed bool) {
 	var response struct {
 		Data []struct {
 			Type   string `json:"type"`
-			Cursor *int64 `json:"bma_resume_cursor"`
+			Cursor *int64 `json:"resume_cursor"`
 		} `json:"data"`
 	}
 	_ = json.Unmarshal([]byte(raw), &response)
@@ -192,7 +192,7 @@ type resumingDecoder struct {
 	connect  func(lastSequence int64) (*http.Response, error)
 	current  ssestream.Decoder
 	event    ssestream.Event
-	sequence int64               // bma_sequence of the last durable frame
+	sequence int64               // sequence of the last durable frame
 	after    int64               // Last-Event-ID a reconnect sends; liveOnly: none
 	seen     map[string]struct{} // event ids returned at sequence
 	failures int
@@ -270,7 +270,7 @@ func (d *resumingDecoder) reconnect(cause error) bool {
 			return false
 		case <-time.After(delay):
 		}
-		// One durable BMA event (a bma_sequence) projects into several
+		// One durable BMA event (a sequence) projects into several
 		// Anthropic events, and the server resumes after the whole sequence:
 		// resume after the previous one and skip the frames already returned.
 		res, err := d.connect(d.after)
@@ -291,12 +291,12 @@ func retryableStatus(code int) bool {
 	return code == http.StatusRequestTimeout || code == http.StatusConflict || code == http.StatusTooManyRequests || code >= 500
 }
 
-// eventPosition is the durable position of a frame: its bma_sequence (0 for
+// eventPosition is the durable position of a frame: its sequence (0 for
 // an ephemeral frame such as a delta) and its event id.
 func eventPosition(data []byte) (int64, string) {
 	var frame struct {
 		ID       string `json:"id"`
-		Sequence int64  `json:"bma_sequence"`
+		Sequence int64  `json:"sequence"`
 	}
 	if json.Unmarshal(data, &frame) != nil {
 		return 0, ""

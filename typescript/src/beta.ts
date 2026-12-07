@@ -39,7 +39,7 @@ export interface SentStream {
   sent: Awaited<ReturnType<Events['send']>>;
   /** Starts at the cursor read before the send: its first frames are the sent `user.message` and its turn. */
   stream: Stream<StreamEvent>;
-  /** True when the server gave no `bma_resume_cursor` for a `user.message`: the stream replays from `Last-Event-ID: 0`. */
+  /** True when the server gave no `resume_cursor` for a `user.message`: the stream replays from `Last-Event-ID: 0`. */
   replayed: boolean;
 }
 
@@ -49,14 +49,14 @@ function withLastEventID(options: RequestOptions | undefined, lastEventID: strin
     );
 }
 
-/** The Last-Event-ID for a stream opened after a send: the smallest `bma_resume_cursor` of the response's
+/** The Last-Event-ID for a stream opened after a send: the smallest `resume_cursor` of the response's
  * `user.message` events; 0 and `replayed` when one has none; undefined without a `user.message`. */
 function resumeCursor(sent: { data?: unknown[] }): { after: number | undefined; replayed: boolean } {
   let after: number | undefined;
-  for (const event of (sent.data ?? []) as { type?: string; bma_resume_cursor?: number }[]) {
+  for (const event of (sent.data ?? []) as { type?: string; resume_cursor?: number }[]) {
     if (event.type !== 'user.message') continue;
-    if (typeof event.bma_resume_cursor !== 'number') return { after: 0, replayed: true };
-    after = after === undefined ? event.bma_resume_cursor : Math.min(after, event.bma_resume_cursor);
+    if (typeof event.resume_cursor !== 'number') return { after: 0, replayed: true };
+    after = after === undefined ? event.resume_cursor : Math.min(after, event.resume_cursor);
   }
   return { after, replayed: false };
 }
@@ -66,7 +66,7 @@ export class BmaEvents extends Events {
   /**
    * Stream Events. Same signature and frames as the official method. When the
    * connection drops or the server ends the stream, it reconnects with
-   * `Last-Event-ID` set to the `bma_sequence` before the one of the last frame
+   * `Last-Event-ID` set to the `sequence` before the one of the last frame
    * and returns every event once. The official, non-resuming stream is
    * `Events.prototype.stream.call(client.beta.sessions.events, ...)`.
    */
@@ -80,13 +80,13 @@ export class BmaEvents extends Events {
 
   /**
    * Send events, then open the resuming stream at the cursor the send
-   * returned (`bma_resume_cursor`: the session's last sequence before the
+   * returned (`resume_cursor`: the session's last sequence before the
    * send), so a frame an executor wrote before the stream opened is not lost.
    * The official pattern, a stream opened before the send, needs no cursor;
    * this one is for a caller that sends first. Without a cursor for a
    * `user.message` the stream starts at `Last-Event-ID: 0` and `replayed` is
    * true: it replays the session from its first event, so it can carry events
-   * that precede the send; pick this one's turn by `bma_input_id`. A send
+   * that precede the send; pick this one's turn by `input_id`. A send
    * with no `user.message` streams from the server's default position (new
    * events only). A send error rejects with no stream; an error opening the
    * stream rejects too, after the message was accepted.
@@ -138,7 +138,7 @@ export class BmaSessions extends Sessions {
   }
 }
 
-/** client.beta.agents: the official resource with the typed bma_harness request field. */
+/** client.beta.agents: the official resource with the typed harness request field. */
 export class BmaAgents extends Agents {
   override create(params: AgentCreateParams & AgentExtParams, options?: RequestOptions) {
     return super.create(params, options);
@@ -149,7 +149,7 @@ export class BmaAgents extends Agents {
   }
 }
 
-/** client.beta.environments: the official resource with the typed bma_desktop request field. */
+/** client.beta.environments: the official resource with the typed desktop request field. */
 export class BmaEnvironments extends Environments {
   override create(params: EnvironmentCreateParams & EnvironmentExtParams, options?: RequestOptions) {
     return super.create(params, options);

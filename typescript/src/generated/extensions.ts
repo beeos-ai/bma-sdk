@@ -2076,7 +2076,7 @@ export interface paths {
         put?: never;
         /**
          * Create an API key
-         * @description `bma_role` `member` (the default) creates a key of `workspace_id`; `admin` an admin key of the organization (omit `workspace_id`). The answer carries the key in `bma_value`, the only time it is returned. A member key acts in its workspace with the `workspace_developer` role; an admin key acts in every workspace and may use the organization administration API. Keys created here never expire; archive one with `POST /v1/organizations/api_keys/{api_key_id}`. With an `Idempotency-Key`, a repeat of a completed create is refused with 409 `api_key_secret_not_replayable` instead of minting a second key.
+         * @description `role` `member` (the default) creates a key of `workspace_id`; `admin` an admin key of the organization (omit `workspace_id`). The answer carries the key in `value`, the only time it is returned. A member key acts in its workspace with the `workspace_developer` role; an admin key acts in every workspace and may use the organization administration API. Keys created here never expire; archive one with `POST /v1/organizations/api_keys/{api_key_id}`. With an `Idempotency-Key`, a repeat of a completed create is refused with 409 `api_key_secret_not_replayable` instead of minting a second key.
          *
          *     **Authorization:** An admin key: an organization owner or admin (or an admin organization API key). A member key: an organization owner or admin, or a member holding `workspace_admin` or `workspace_developer` in `workspace_id`. Accepted credentials: an admin organization API key (`x-api-key: bma_org_v1_…`), or a personal access token (`Authorization: Bearer bma_pat_v1_…`), signed-in dashboard access token or dashboard session naming the organization with the `bma-organization-id` header (`org_…`; without it 400 `organization_required`). Workspace API keys and OAuth access tokens are refused with 403 `permission_denied`.
          *
@@ -2095,7 +2095,7 @@ export interface paths {
          *     | 400 | `invalid_request_error` | `invalid_body` | The body is not one JSON object of the documented fields (for example it sets `expires_at`), or is larger than 64 KiB. | Correct the request as the message describes and send it again; the same request will keep failing. |
          *     | 400 | `invalid_request_error` | `invalid_idempotency_key` | `Idempotency-Key` is not 1 to 255 visible ASCII characters. | Correct the request as the message describes and send it again; the same request will keep failing. |
          *     | 400 | `invalid_request_error` | `invalid_name` | `name` is missing, empty or longer than 256 bytes. | Correct the request as the message describes and send it again; the same request will keep failing. |
-         *     | 400 | `invalid_request_error` | `invalid_role` | `bma_role` is neither `admin` nor `member`. | Correct the request as the message describes and send it again; the same request will keep failing. |
+         *     | 400 | `invalid_request_error` | `invalid_role` | `role` is neither `admin` nor `member`. | Correct the request as the message describes and send it again; the same request will keep failing. |
          *     | 400 | `invalid_request_error` | `invalid_workspace_id` | A member key without a valid `workspace_id` (`proj_…`), or an admin key with one. | Correct the request as the message describes and send it again; the same request will keep failing. |
          *     | 400 | `invalid_request_error` | `organization_required` | A user credential sent no `bma-organization-id` header. | Send `bma-organization-id` with the `org_…` ID of the organization. |
          *     | 400 | `invalid_request_error` | `workspace_archived` | The workspace of `workspace_id` is archived. | Correct the request as the message describes and send it again; the same request will keep failing. |
@@ -2112,7 +2112,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/sessions/{session_id}/bma_executor_revocation": {
+    "/sessions/{session_id}/executor_revocation": {
         parameters: {
             query?: never;
             header?: never;
@@ -2123,7 +2123,7 @@ export interface paths {
         put?: never;
         /**
          * Revoke an archived session's executor
-         * @description Confirms that the executor of an archived session that ran on a fixed machine (an `mch_` environment) has stopped. The first call records a revocation request, which the platform delivers to the machine's executor in the background, retrying about every minute until the executor confirms its fence and stop. Until then the answer is 409 `executor_revocation_pending`; it is also the answer for a session that is not archived, that does not run on a fixed machine, or whose `bma_placement` pins another machine. Once confirmed, every call answers `revoked: true`. Idempotent: calling again never records a second request.
+         * @description Confirms that the executor of an archived session that ran on a fixed machine (an `mch_` environment) has stopped. The first call records a revocation request, which the platform delivers to the machine's executor in the background, retrying about every minute until the executor confirms its fence and stop. Until then the answer is 409 `executor_revocation_pending`; it is also the answer for a session that is not archived, that does not run on a fixed machine, or whose `placement` pins another machine. Once confirmed, every call answers `revoked: true`. Idempotent: calling again never records a second request.
          *
          *     **Authorization:** Organization API key (`x-api-key: bma_org_v1_…`), personal access token (`Authorization: Bearer bma_pat_v1_…`), OAuth access token or signed-in dashboard session; a user credential names its organization with `bma-organization-id`. The request acts in the workspace named by `bma-workspace-id` (or `anthropic-workspace-id`; when both are sent they must agree), else the credential's default workspace, else the only workspace the credential can use. The caller's workspace role must be `admin`, `developer` or `operator` (`viewer` is refused); organization owners and admins act as workspace admins in every workspace of their organization.
          *
@@ -2162,11 +2162,11 @@ export interface paths {
          * Fork a session (copies the conversation only, not files)
          * @description Creates a new idle session in the source session's workspace whose event log starts with a copy of the source's conversation up to a turn boundary, and returns it. The source is not changed. The cut is chosen in the body (`through_input_id`, `before_input_id`, or by default through the last ended turn).
          *
-         *     Copied, in log order and each under a new event ID: the conversation events a brain rebuilds its context from (`user.message`, `agent.message`, `agent.tool_use`, `agent.tool_result`, `agent.custom_tool_use`, `user.custom_tool_result`, `agent.mcp_tool_use`, `agent.mcp_tool_result`); platform notices are left out. Every copied `user.message` gets a new `bma_input_id`, and the members that name a copied event or input (`tool_use_id`, `mcp_tool_use_id`, `custom_tool_use_id`, `bma_steering_target_input_id`) are rewritten to the new IDs. `bma_sequence` restarts at 1; `occurred_at` and `processed_at` keep the source's values. The fork's own events follow the copies, and its first turn rebuilds the brain's context from them without a runtime notice.
+         *     Copied, in log order and each under a new event ID: the conversation events a brain rebuilds its context from (`user.message`, `agent.message`, `agent.tool_use`, `agent.tool_result`, `agent.custom_tool_use`, `user.custom_tool_result`, `agent.mcp_tool_use`, `agent.mcp_tool_result`); platform notices are left out. Every copied `user.message` gets a new `input_id`, and the members that name a copied event or input (`tool_use_id`, `mcp_tool_use_id`, `custom_tool_use_id`, `steering_target_input_id`) are rewritten to the new IDs. `sequence` restarts at 1; `occurred_at` and `processed_at` keep the source's values. The fork's own events follow the copies, and its first turn rebuilds the brain's context from them without a runtime notice.
          *
-         *     Inherited from the source: the frozen agent snapshot (agent version, session overrides, frozen skills), `bma_harness`, `environment_id`, the `bma_placement` request, `resources` (the same files at the same mount paths under new resource IDs, the same memory stores), `bma_executor_config` and, unless the body names others, `vault_ids`. Not inherited: `metadata`, `bma_model_override` (null on the fork), usage, session tool grants, queued or running inputs, and the source's executor binding. A fork copies the conversation only: no file is copied, snapshotted or rolled back. The fork gets its machine from the same environment by the usual rules: on a persistent or bring-your-own machine it works in that machine's workspace as it is now; a pool machine is a new, clean one.
+         *     Inherited from the source: the frozen agent snapshot (agent version, session overrides, frozen skills), `harness`, `environment_id`, the `placement` request, `resources` (the same files at the same mount paths under new resource IDs, the same memory stores), `executor_config` and, unless the body names others, `vault_ids`. Not inherited: `metadata`, `model_override` (null on the fork), usage, session tool grants, queued or running inputs, and the source's executor binding. A fork copies the conversation only: no file is copied, snapshotted or rolled back. The fork gets its machine from the same environment by the usual rules: on a persistent or bring-your-own machine it works in that machine's workspace as it is now; a pool machine is a new, clean one.
          *
-         *     Only a session whose brain declares that it rebuilds context from session events (executor capability `agent.history_rebuild`) can be forked; a session whose brain runs on its machine must have run on one. The source may be archived. A source that is deleted, unknown or in another workspace is 404 (without an `error.code`). The fork and its source have independent lifecycles: archiving or deleting either leaves the other unchanged. The answer carries `bma_forked_from` with the source and the cut. No webhook is delivered for the new session.
+         *     Only a session whose brain declares that it rebuilds context from session events (executor capability `agent.history_rebuild`) can be forked; a session whose brain runs on its machine must have run on one. The source may be archived. A source that is deleted, unknown or in another workspace is 404 (without an `error.code`). The fork and its source have independent lifecycles: archiving or deleting either leaves the other unchanged. The answer carries `forked_from` with the source and the cut. No webhook is delivered for the new session.
          *
          *     `Idempotency-Key` is required. The same key with the same request replays the first answer (the same new session) and copies nothing again; a request refused with 400, 403, 404 or 413, or failing with a 5xx or 529, is not kept, so the key can be retried. The path carries no `bma_` prefix by a documented naming exception.
          *
@@ -2183,7 +2183,7 @@ export interface paths {
          *
          *     | Status | `error.type` | `error.code` | Cause | Fix |
          *     | --- | --- | --- | --- | --- |
-         *     | 400 | `invalid_request_error` | `fork_point_invalid` | Both `through_input_id` and `before_input_id` are given; the named ID is unknown or is not the `bma_input_id` of the `user.message` that opened a turn of the source (a steering message, for example); or a turn before the cut has not ended (for `through_input_id`, the named turn too). | Name the bma_input_id of a turn's opening user.message whose earlier turns have ended (through_input_id needs that turn ended too), or wait for the running turn to end. |
+         *     | 400 | `invalid_request_error` | `fork_point_invalid` | Both `through_input_id` and `before_input_id` are given; the named ID is unknown or is not the `input_id` of the `user.message` that opened a turn of the source (a steering message, for example); or a turn before the cut has not ended (for `through_input_id`, the named turn too). | Name the input_id of a turn's opening user.message whose earlier turns have ended (through_input_id needs that turn ended too), or wait for the running turn to end. |
          *     | 400 | `invalid_request_error` | `fork_too_large` | The conversation before the cut has more than 10000 events or more than 64 MiB of event payload. | Fork at an earlier point (before_input_id or through_input_id). |
          *     | 400 | `invalid_request_error` | `fork_unsupported` | The source's brain does not declare that it rebuilds context from session events (executor capability `agent.history_rebuild`), or its brain runs on the session's machine and the session has not run on one yet. | Fork only sessions whose brain declares `agent.history_rebuild`; the same request keeps failing for this session. |
          *     | 400 | `invalid_request_error` | `idempotency_key_required` | The request has no `Idempotency-Key` header; nothing is copied. | Send an `Idempotency-Key` header (a new random value per fork, the same value when retrying it). |
@@ -2217,7 +2217,7 @@ export interface paths {
         };
         /**
          * List a session's tool grants
-         * @description Lists the tool grants of a session. A grant is made when a user answers a permission request with a `user.tool_confirmation` event whose `result` is `allow` and `bma_scope` is `session`. While a grant is active, the platform itself answers allow to every later permission request of the same session that the grant covers (see `tool_name` and `input_pattern`): that `user.tool_confirmation` carries `bma_responder: "platform"` and the grant's ID in `bma_tool_grant_id`, and the turn does not stop at `requires_action`. Revoked grants stay in the list with `revoked_at` set. The answer holds every grant of the session in one page, oldest first (by `granted_at`, then `id`); the endpoint takes no `limit` or cursor parameter and `next_page` is always null. An archived session's grants are listed as well. Read-only: it changes nothing and is naturally idempotent. A session that does not exist, was deleted or belongs to another workspace answers 404 `not_found_error` without an `error.code`.
+         * @description Lists the tool grants of a session. A grant is made when a user answers a permission request with a `user.tool_confirmation` event whose `result` is `allow` and `scope` is `session`. While a grant is active, the platform itself answers allow to every later permission request of the same session that the grant covers (see `tool_name` and `input_pattern`): that `user.tool_confirmation` carries `responder: "platform"` and the grant's ID in `tool_grant_id`, and the turn does not stop at `requires_action`. Revoked grants stay in the list with `revoked_at` set. The answer holds every grant of the session in one page, oldest first (by `granted_at`, then `id`); the endpoint takes no `limit` or cursor parameter and `next_page` is always null. An archived session's grants are listed as well. Read-only: it changes nothing and is naturally idempotent. A session that does not exist, was deleted or belongs to another workspace answers 404 `not_found_error` without an `error.code`.
          *
          *     **Authorization:** An organization API key (`x-api-key: bma_org_v1_…`), a personal access token (`Authorization: Bearer bma_pat_v1_…`), an OAuth access token or a signed-in dashboard user; a user credential names its organization with the `bma-organization-id` header. The request acts in one workspace: the one named by `bma-workspace-id` (or `anthropic-workspace-id`), otherwise the credential's default workspace, otherwise its only workspace. The session must belong to that workspace. Every workspace role may list (viewer, operator, developer, admin); organization owners and admins act as workspace admins in every workspace of their organization.
          *
@@ -2635,7 +2635,7 @@ export interface components {
         };
         /** @description Agent ID (`aprf_…`), as `/v1/agents` returns it. */
         AgentProfileID: string;
-        /** @description An organization API key's metadata; the secret is returned only once, by the create call. Besides the official fields BMA returns `bma_role` (`admin`: acts in every workspace; `member`: acts in the workspaces of `bma_workspace_ids`), `bma_workspace_ids` (the `proj_…` IDs the key acts in; empty for an admin key) and `bma_last_used_at` (when the key last authenticated a request, at most about a minute stale; null when never). */
+        /** @description An organization API key's metadata; the secret is returned only once, by the create call. Besides the official fields BMA returns `role` (`admin`: acts in every workspace; `member`: acts in the workspaces of `workspace_ids`), `workspace_ids` (the `proj_…` IDs the key acts in; empty for an admin key) and `last_used_at` (when the key last authenticated a request, at most about a minute stale; null when never). */
         APIKey: {
             /** @description ID of the key (`oak_…`; keys imported from earlier BMA versions keep their original opaque ID). */
             id: string;
@@ -2651,7 +2651,7 @@ export interface components {
             partial_key_hint: string | null;
             /** @description Always null; BMA API keys are not bound to a user or service account. */
             principal: components["schemas"]["APIKeyUserActor"] | components["schemas"]["APIKeyServiceAccountActor"] | null;
-            /** @description `{"type": "workspace", "workspace_id": "proj_…"}` for a key that acts in exactly one workspace; `{"type": "organization"}` for an admin key, and for a key of several workspaces (see `bma_workspace_ids`). */
+            /** @description `{"type": "workspace", "workspace_id": "proj_…"}` for a key that acts in exactly one workspace; `{"type": "organization"}` for an admin key, and for a key of several workspaces (see `workspace_ids`). */
             scope: components["schemas"]["APIKeyOrganizationScope"] | components["schemas"]["APIKeyWorkspaceScope"];
             /**
              * @description `active`, `archived` (revoked for good) or `expired` (past `expires_at`). `inactive` is never returned: BMA keys cannot be made inactive.
@@ -2714,8 +2714,8 @@ export interface components {
             /** @description ID of the workspace the key acts in (`proj_…`). */
             workspace_id: string;
         };
-        /** @description The brain of an agent (`bma_harness`), written on create and update and read back. `default` (or null) is the platform's default brain and reads back as an omitted field. */
-        BmaAgentHarness: {
+        /** @description The brain of an agent (`harness`), written on create and update and read back. `default` (or null) is the platform's default brain and reads back as an omitted field. */
+        AgentHarness: {
             /**
              * @description `default` is the BMA kernel; `embedded` a brain the platform hosts itself (agent `dsh` or `go`); `acp` an agent the session's machine runs (agent `claude-code` or `dsh`); `executor` an external full agent declared by one explicit machine. Only a brain the platform has brought online and can host is accepted: otherwise 400 `invalid_request_error` with `bma_error_code` `harness_unavailable`, on agent create/update (embedded) and session create (acp, when the environment's executor does not declare the agent).
              * @enum {string}
@@ -2724,31 +2724,31 @@ export interface components {
             /** @description The embedded or ACP agent, or an external executor id declared in the machine agent capability; not allowed for kind `default`. */
             agent?: string;
         };
-        /** @description What an agent requires of the machine that is its hands (`bma_requirements`): a constraint, not a location. Where the brain and hands run is decided by the environment (`bma_placement`) and the scheduler matches these requirements against the environment's candidates. Changing it creates a new agent version. Omitted or null means no requirement (the current behavior). */
-        BmaAgentRequirements: {
-            hands?: components["schemas"]["BmaHandsRequirements"];
+        /** @description What an agent requires of the machine that is its hands (`requirements`): a constraint, not a location. Where the brain and hands run is decided by the environment (`placement`) and the scheduler matches these requirements against the environment's candidates. Changing it creates a new agent version. Omitted or null means no requirement (the current behavior). */
+        AgentRequirements: {
+            hands?: components["schemas"]["HandsRequirements"];
         };
         /** @description Where the environment runs the brain. */
-        BmaEnvironmentBrainPlacement: {
+        EnvironmentBrainPlacement: {
             /**
              * @description `server` runs the brain on the platform and fits only a `default` or `embedded` brain; `colocated` runs it on the machine that is the hands and `machine` on a machine chosen with `machines`; both fit only an `acp` brain. Omitted: derived from the environment and the agent's brain. A brain that does not fit the location is 400 `invalid_request_error` with `bma_error_code` `harness_unavailable` when a session is created.
              * @enum {string}
              */
             location?: "server" | "colocated" | "machine";
-            machines?: components["schemas"]["BmaPlacementMachineSelector"];
-            prefer?: components["schemas"]["BmaPlacementPreference"][];
+            machines?: components["schemas"]["PlacementMachineSelector"];
+            prefer?: components["schemas"]["PlacementPreference"][];
         };
-        /** @description Desktop defaults of an environment (`bma_desktop`). */
-        BmaEnvironmentDesktop: {
-            wallpaper?: components["schemas"]["BmaEnvironmentWallpaper"] | null;
+        /** @description Desktop defaults of an environment (`desktop`). */
+        EnvironmentDesktop: {
+            wallpaper?: components["schemas"]["EnvironmentWallpaper"] | null;
         };
         /** @description Where the hands (the machine tools run on) come from. */
-        BmaEnvironmentHandsPlacement: {
-            machines?: components["schemas"]["BmaPlacementMachineSelector"];
-            prefer?: components["schemas"]["BmaPlacementPreference"][];
+        EnvironmentHandsPlacement: {
+            machines?: components["schemas"]["PlacementMachineSelector"];
+            prefer?: components["schemas"]["PlacementPreference"][];
         };
-        /** @description The brain of an environment (`bma_harness`): it runs the environment's sessions whose session and agent name no brain. Same shape and values as the agent's, without `executor`. A session's brain is resolved when it is created: the session's `bma_harness`, else the agent's, else the environment's, else the platform default; an omitted, null or `default` value names none (it inherits) and is never stored as a brain. */
-        BmaEnvironmentHarness: {
+        /** @description The brain of an environment (`harness`): it runs the environment's sessions whose session and agent name no brain. Same shape and values as the agent's, without `executor`. A session's brain is resolved when it is created: the session's `harness`, else the agent's, else the environment's, else the platform default; an omitted, null or `default` value names none (it inherits) and is never stored as a brain. */
+        EnvironmentHarness: {
             /**
              * @description `default` (or null) clears it: the platform default applies. `embedded` agent `go` or `dsh`; `acp` agent `claude-code` or `dsh`, which the session's machine must declare when a session is created (400 `harness_unavailable` otherwise, as for an agent). An embedded brain the platform does not host is 400 `harness_unavailable`.
              * @enum {string}
@@ -2757,11 +2757,11 @@ export interface components {
             /** @description The embedded or ACP agent; not allowed for kind `default`. */
             agent?: string;
         };
-        /** @description The machine an environment is projected from (`bma_machine`); read-only. */
-        BmaEnvironmentMachine: {
+        /** @description The machine an environment is projected from (`machine`); read-only. */
+        EnvironmentMachine: {
             machine_id: components["schemas"]["MachineID"];
             source_kind: components["schemas"]["MachineSourceKind"];
-            lease: components["schemas"]["BmaEnvironmentMachineLease"];
+            lease: components["schemas"]["EnvironmentMachineLease"];
             /** @description Ids of the hosted agents the machine's executor declared (for example `dsh`, `claude-code`), so a client can choose a machine for an `acp` brain. Omitted when the executor declared none. */
             harnesses?: string[];
             /** @description Labels the executor reported about itself plus the platform's `os:<os>` and `arch:<arch>`. */
@@ -2770,18 +2770,18 @@ export interface components {
             remote_brain_allowed?: boolean;
         };
         /** @description Who runs on a persistent machine; sessions borrowing it run their turns one at a time and the rest wait. */
-        BmaEnvironmentMachineLease: {
+        EnvironmentMachineLease: {
             session_id: string | null;
             queued_sessions: number;
         };
-        /** @description Where an environment puts the brain and where the hands come from, and how the scheduler waits (`bma_placement` on an environment). A change only affects sessions bound after it; a bound session keeps its machines. Not accepted (400 `invalid_request_error`) on an environment projected from a machine (`bma_machine`), whose placement is derived. A `self_hosted` environment needs `hands.machines`; a `cloud` environment without it uses its own pool. Mixing cloud and BYO hands is 400. */
-        BmaEnvironmentPlacement: {
-            brain?: components["schemas"]["BmaEnvironmentBrainPlacement"];
-            hands?: components["schemas"]["BmaEnvironmentHandsPlacement"];
-            scheduling?: components["schemas"]["BmaEnvironmentScheduling"];
+        /** @description Where an environment puts the brain and where the hands come from, and how the scheduler waits (`placement` on an environment). A change only affects sessions bound after it; a bound session keeps its machines. Not accepted (400 `invalid_request_error`) on an environment projected from a machine (`machine`), whose placement is derived. A `self_hosted` environment needs `hands.machines`; a `cloud` environment without it uses its own pool. Mixing cloud and BYO hands is 400. */
+        EnvironmentPlacement: {
+            brain?: components["schemas"]["EnvironmentBrainPlacement"];
+            hands?: components["schemas"]["EnvironmentHandsPlacement"];
+            scheduling?: components["schemas"]["EnvironmentScheduling"];
         };
         /** @description How the scheduler waits when a choice is blocked by something that can change (a machine offline, draining, full or leased by another session). A choice that no declared machine can ever satisfy is rejected when the session is created, never queued. */
-        BmaEnvironmentScheduling: {
+        EnvironmentScheduling: {
             /** @description How long a turn may wait to be bound before it ends with `session.error` `bma_error_code` `scheduling_timeout` and the session goes idle (the session stays open and the next input is scheduled again). Null or omitted: the platform default (a pool machine 5 minutes, a BYO machine no deadline). */
             queue_timeout_seconds?: number | null;
             /**
@@ -2790,23 +2790,23 @@ export interface components {
              */
             brain_offline_timeout_seconds: number;
         };
-        BmaEnvironmentWallpaper: {
+        EnvironmentWallpaper: {
             /** @description A file of the Files API shown as the default wallpaper of new desktops. */
             file_id: string;
         };
         /** @description A file's caller-defined string labels (native File.metadata). */
-        BmaFileLabels: {
+        FileLabels: {
             [key: string]: string;
         };
         /** @description Requirements of the hands machine. Every listed value must hold (AND across `os` as one set and across all `capabilities`); an omitted or empty list adds no requirement. */
-        BmaHandsRequirements: {
+        HandsRequirements: {
             /** @description The hands machine runs one of these operating systems. A machine reports its own value (`darwin` is matched as `macos`); a pool machine is matched by its template's specification. */
             os?: ("linux" | "macos" | "windows")[];
             /** @description Capabilities the hands machine must declare (`display` is the desktop). Unknown names are 400 `invalid_request_error`. */
             capabilities?: ("shell" | "files" | "terminal" | "display" | "computer_use" | "session_files" | "chrome")[];
         };
-        /** @description The project secret an MCP server authenticates with (`bma_auth`); reads never return the secret. */
-        BmaMCPServerAuth: {
+        /** @description The project secret an MCP server authenticates with (`auth`); reads never return the secret. */
+        MCPServerAuth: {
             /** @enum {string} */
             type: "bearer" | "oauth" | "sigv4";
             secret_id: components["schemas"]["SecretID"];
@@ -2816,20 +2816,20 @@ export interface components {
             region?: string;
         };
         /** @description Which machines a role may use; give exactly one of `ids` and `labels`. Machines must exist and be granted to the project (404 `not_found_error` otherwise). Labels are what the machine's executor reports about itself plus `os:<os>` and `arch:<arch>`; they only narrow a choice among machines the project is already authorized to use, and no authorization or security decision depends on them. */
-        BmaPlacementMachineSelector: {
+        PlacementMachineSelector: {
             /** @description Specific machines (or a group of machines); the scheduler picks among them. */
             ids?: components["schemas"]["MachineID"][];
             /** @description Machines that carry all of these labels (each 1-64 characters of `a-z0-9._-`, or an automatic `os:` / `arch:` label). */
             labels?: string[];
         };
         /** @description A soft preference used when scoring candidates; never excludes a machine. */
-        BmaPlacementPreference: {
+        PlacementPreference: {
             /** @description Candidates carrying all of these labels score `weight`; the weights of the matching preferences add up. */
             labels: string[];
             weight: number;
         };
-        /** @description Turn settings of a session whose brain runs in an executor (`bma_executor_config`). Every turn's `turn.start` config carries them as they are; the platform checks only type and length, and the executor decides whether a directory is allowed or a level exists (a value it refuses fails the turn). No Managed Agents equivalent; the closest is the per-query options of the Claude Agent SDK (`cwd`, `effort`). */
-        BmaSessionExecutorConfig: {
+        /** @description Turn settings of a session whose brain runs in an executor (`executor_config`). Every turn's `turn.start` config carries them as they are; the platform checks only type and length, and the executor decides whether a directory is allowed or a level exists (a value it refuses fails the turn). No Managed Agents equivalent; the closest is the per-query options of the Claude Agent SDK (`cwd`, `effort`). */
+        SessionExecutorConfig: {
             /**
              * @description Explicit session permission for tools on a BYO executor; ignored for pools or remote hands. Executor ceilings and platform tool denials still apply.
              * @enum {string}
@@ -2847,42 +2847,42 @@ export interface components {
             };
         };
         /** @description The session this one was forked from and where its conversation was cut (read-only). At most one of `through_input_id` and `before_input_id` is set; both null when the source had no ended turn. The input ids are the source's. */
-        BmaSessionForkedFrom: {
+        SessionForkedFrom: {
             /** @description The source session. */
             session_id: string;
             through_input_id: string | null;
             before_input_id: string | null;
-            /** @description The `bma_sequence` of the last copied event in this session (0 for none); events up to it were inherited, a client draws its "forked here" divider after it. */
+            /** @description The `sequence` of the last copied event in this session (0 for none); events up to it were inherited, a client draws its "forked here" divider after it. */
             inherited_through_sequence: number;
         };
-        /** @description The session's brain (`bma_harness`). On create it overrides the agent's brain for this session (same values as the agent's; `placement` is not accepted); on read it adds where the environment runs the brain. */
-        BmaSessionHarness: {
+        /** @description The session's brain (`harness`). On create it overrides the agent's brain for this session (same values as the agent's; `placement` is not accepted); on read it adds where the environment runs the brain. */
+        SessionHarness: {
             /** @enum {string} */
             kind: "default" | "embedded" | "acp" | "executor";
             agent?: string;
             /** @description Where the environment runs an `acp` brain, derived from the environment and read only; `sandbox` for a cloud environment. An `embedded` brain always runs on the server and has none. */
             placement?: string;
         };
-        /** @description Read-only placement of a session (`bma_placement` on a session response): what the scheduler bound, read from the session's binding, brain and hands apart. Each change of it is also reported as a `session.bma_placement` event. */
-        BmaSessionPlacement: {
-            brain: components["schemas"]["BmaSessionPlacementRole"];
-            hands: components["schemas"]["BmaSessionPlacementRole"];
+        /** @description Read-only placement of a session (`placement` on a session response): what the scheduler bound, read from the session's binding, brain and hands apart. Each change of it is also reported as a `session.placement` event. */
+        SessionPlacement: {
+            brain: components["schemas"]["SessionPlacementRole"];
+            hands: components["schemas"]["SessionPlacementRole"];
             /**
-             * @description The worst of the two roles: `failed`, else `queued` (waiting for something that can change; see the latest `session.bma_placement` event), else `unbound` (a machine has not been claimed yet: pool hands are claimed at the first machine tool), else `bound`.
+             * @description The worst of the two roles: `failed`, else `queued` (waiting for something that can change; see the latest `session.placement` event), else `unbound` (a machine has not been claimed yet: pool hands are claimed at the first machine tool), else `bound`.
              * @enum {string}
              */
             status: "bound" | "queued" | "unbound" | "failed";
         };
-        BmaSessionPlacementMachine: {
+        SessionPlacementMachine: {
             machine_id: components["schemas"]["MachineID"];
         };
-        /** @description Per-session choice of machines (`bma_placement` on session create). Each machine must be among the environment's candidates, else 400 `invalid_request_error` with `bma_error_code` `placement_unsatisfiable`; an unknown or ungranted machine is 404 `not_found_error`. Omitted: the scheduler chooses. A BYO hands machine whose owner has not allowed a remote brain, with the brain on another machine, is 403 `permission_error` with `bma_error_code` `remote_brain_not_allowed` (a platform-hosted brain is not restricted by that switch). */
-        BmaSessionPlacementRequest: {
-            brain?: components["schemas"]["BmaSessionPlacementMachine"];
-            hands?: components["schemas"]["BmaSessionPlacementMachine"];
+        /** @description Per-session choice of machines (`placement` on session create). Each machine must be among the environment's candidates, else 400 `invalid_request_error` with `bma_error_code` `placement_unsatisfiable`; an unknown or ungranted machine is 404 `not_found_error`. Omitted: the scheduler chooses. A BYO hands machine whose owner has not allowed a remote brain, with the brain on another machine, is 403 `permission_error` with `bma_error_code` `remote_brain_not_allowed` (a platform-hosted brain is not restricted by that switch). */
+        SessionPlacementRequest: {
+            brain?: components["schemas"]["SessionPlacementMachine"];
+            hands?: components["schemas"]["SessionPlacementMachine"];
         };
-        /** @description Where one role of the session is bound, and the role's own status. The values are those of the role's `session.bma_placement` events. */
-        BmaSessionPlacementRole: {
+        /** @description Where one role of the session is bound, and the role's own status. The values are those of the role's `session.placement` events. */
+        SessionPlacementRole: {
             /** @description The bound machine. Null for a platform-hosted brain (the platform's own service identity is not exposed), for a brain that is `queued`, and for pool hands (and a brain colocated with them) that no machine has been claimed for yet. */
             machine_id: string | null;
             /**
@@ -2903,8 +2903,8 @@ export interface components {
             /** @description Brain only, when not `bound`: `offline` for `queued`, `brain_unavailable` for `failed`. */
             reason?: string;
         };
-        /** @description What a session's turn waits for (`bma_waiting` on a session response): `desktop_in_use` is the desktop of `machine_id`, held by another session's turn. */
-        BmaSessionWaiting: {
+        /** @description What a session's turn waits for (`waiting` on a session response): `desktop_in_use` is the desktop of `machine_id`, held by another session's turn. */
+        SessionWaiting: {
             /** @enum {string} */
             reason: "desktop_in_use";
             machine_id: string;
@@ -2916,8 +2916,8 @@ export interface components {
              */
             started_at: string;
         };
-        /** @description A session file a tool call created (`agent.tool_result.bma_files`), for example an image of the platform tool `generate_image`. Read it with `GET /v1/files/{file_id}/content`. */
-        BmaToolResultFile: {
+        /** @description A session file a tool call created (`agent.tool_result.files`), for example an image of the platform tool `generate_image`. Read it with `GET /v1/files/{file_id}/content`. */
+        ToolResultFile: {
             file_id: string;
             filename: string;
             media_type: string;
@@ -3794,9 +3794,9 @@ export interface components {
         };
         /** @description Where to cut the source's conversation, and the fork's own title, metadata and vaults. Every member is optional; an empty body is `{}`, and any other member is refused (400 `invalid_field`). At most one of `through_input_id` and `before_input_id`. With neither, the fork takes the conversation through the last ended turn that has no unfinished turn before it (an empty conversation when the source has no turn or its first turn has not ended). A turn has ended when it completed, failed or was canceled. */
         ForkSessionRequest: {
-            /** @description The `bma_input_id` (`ain_…`) of the `user.message` that opened a turn of the source; the fork includes that whole turn (its steering messages and every agent event of it). That turn and every earlier turn must have ended. Not combinable with `before_input_id`. */
+            /** @description The `input_id` (`ain_…`) of the `user.message` that opened a turn of the source; the fork includes that whole turn (its steering messages and every agent event of it). That turn and every earlier turn must have ended. Not combinable with `before_input_id`. */
             through_input_id?: string;
-            /** @description The `bma_input_id` (`ain_…`) of the `user.message` that opened a turn of the source; the fork ends just before that turn, to ask again from there. The named turn may be queued, running or ended; every earlier turn must have ended. Not combinable with `through_input_id`. */
+            /** @description The `input_id` (`ain_…`) of the `user.message` that opened a turn of the source; the fork ends just before that turn, to ask again from there. The named turn may be queued, running or ended; every earlier turn must have ended. Not combinable with `through_input_id`. */
             before_input_id?: string;
             /** @description The fork's title. Omitted or null, it is the source's title followed by " (fork)", or no title when the source has none; an empty string gives no title. */
             title?: string;
@@ -4563,9 +4563,9 @@ export interface components {
         /** @description An invite addressed to the signed-in user, with the organization that sent it. */
         MyInvite: components["schemas"]["OrganizationInvite"] & {
             /** @description ID of the inviting organization (`org_…`), the value to send as `bma-organization-id` once the invite is accepted. */
-            bma_organization_id: string;
+            organization_id: string;
             /** @description Display name of the inviting organization. */
-            bma_organization_name: string;
+            organization_name: string;
         };
         /** @description Organization ID (`org_…`). */
         OrganizationID: string;
@@ -4805,7 +4805,7 @@ export interface components {
          * @description An RFC 3339 date-time, such as `2026-11-20T09:41:27.318204Z`.
          */
         Timestamp: string;
-        /** @description A standing allow of one tool rule for the rest of a session, made by a `user.tool_confirmation` with `result: "allow"` and `bma_scope: "session"`. While `revoked_at` is null, the platform answers allow to every permission request of the session whose call matches `tool_name` and `input_pattern`. */
+        /** @description A standing allow of one tool rule for the rest of a session, made by a `user.tool_confirmation` with `result: "allow"` and `scope: "session"`. While `revoked_at` is null, the platform answers allow to every permission request of the session whose call matches `tool_name` and `input_pattern`. */
         ToolGrant: {
             /**
              * @description Always `tool_grant`.
@@ -5103,17 +5103,17 @@ export interface components {
         CreateOrganizationAPIKeyRequest: {
             /** @description Name of the key, 1 to 256 bytes. */
             name: string;
-            /** @description The workspace a member key acts in (`proj_…`). Required for `bma_role` `member`; must be omitted for `admin`. */
+            /** @description The workspace a member key acts in (`proj_…`). Required for `role` `member`; must be omitted for `admin`. */
             workspace_id?: string;
             /**
              * @description `member` (the default): a key of one workspace; `admin`: a key of the whole organization.
              * @enum {string}
              */
-            bma_role?: "admin" | "member";
+            role?: "admin" | "member";
         };
         CreateOrganizationAPIKeyResponse: components["schemas"]["APIKey"] & {
             /** @description The key itself (`bma_org_v1_…`), returned only in this answer; send it as `x-api-key`. Store it safely: it cannot be retrieved again. */
-            bma_value: string;
+            value: string;
         };
         ListSessionToolGrantsResponse: {
             /** @description Every grant of the session, active and revoked, ordered by `granted_at` and then `id` ascending. Empty when no call of the session was ever allowed for the session. */
@@ -7471,8 +7471,8 @@ export interface operations {
                      *           "expires_at": "2126-10-31 07:05:11.204000+00:00",
                      *           "accepted_at": null,
                      *           "rbac_group_ids": [],
-                     *           "bma_organization_id": "org_agray2nefbym7axe2fkjdnf44e",
-                     *           "bma_organization_name": "Acme Robotics"
+                     *           "organization_id": "org_agray2nefbym7axe2fkjdnf44e",
+                     *           "organization_name": "Acme Robotics"
                      *         }
                      *       ],
                      *       "has_more": false,
@@ -7519,8 +7519,8 @@ export interface operations {
                      *       "expires_at": "2126-10-31 07:05:11.204000+00:00",
                      *       "accepted_at": "2026-11-24 08:12:40.007000+00:00",
                      *       "rbac_group_ids": [],
-                     *       "bma_organization_id": "org_agray2nefbym7axe2fkjdnf44e",
-                     *       "bma_organization_name": "Acme Robotics"
+                     *       "organization_id": "org_agray2nefbym7axe2fkjdnf44e",
+                     *       "organization_name": "Acme Robotics"
                      *     }
                      */
                     "application/json": components["schemas"]["MyInvite"];
@@ -7562,8 +7562,8 @@ export interface operations {
                      *       "expires_at": "2126-10-31 07:05:11.204000+00:00",
                      *       "accepted_at": null,
                      *       "rbac_group_ids": [],
-                     *       "bma_organization_id": "org_agray2nefbym7axe2fkjdnf44e",
-                     *       "bma_organization_name": "Acme Robotics"
+                     *       "organization_id": "org_agray2nefbym7axe2fkjdnf44e",
+                     *       "organization_name": "Acme Robotics"
                      *     }
                      */
                     "application/json": components["schemas"]["MyInvite"];
@@ -8376,12 +8376,12 @@ export interface operations {
                      *         "workspace_id": "proj_agray2nefbyoffalkjbebq62ei"
                      *       },
                      *       "status": "active",
-                     *       "bma_last_used_at": null,
-                     *       "bma_role": "member",
-                     *       "bma_workspace_ids": [
+                     *       "last_used_at": null,
+                     *       "role": "member",
+                     *       "workspace_ids": [
                      *         "proj_agray2nefbyoffalkjbebq62ei"
                      *       ],
-                     *       "bma_value": "bma_org_v1_..."
+                     *       "value": "bma_org_v1_..."
                      *     }
                      */
                     "application/json": components["schemas"]["CreateOrganizationAPIKeyResponse"];
@@ -8458,7 +8458,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The new session (idle), the same shape as the answer of POST /v1/sessions, with `bma_forked_from`. */
+            /** @description The new session (idle), the same shape as the answer of POST /v1/sessions, with `forked_from`. */
             200: {
                 headers: {
                     [name: string]: unknown;

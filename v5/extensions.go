@@ -9,16 +9,14 @@ import (
 	"github.com/anthropics/anthropic-sdk-go/v2/option"
 )
 
-// BMA extension fields on the shared (Claude Managed Agents) objects: top-level
-// bma_* properties (inventory N1). The official types keep them in their raw
+// BMA fields on agents, environments, sessions and events that the
+// anthropic-sdk-go types do not declare. Those types keep them in their raw
 // JSON; the functions below decode them into typed values, and the With...
-// options write them into a request of the official method.
-//
-// bma_model_override is declared by the contract (x-bma-extension-fields) and
-// uses its generated types; the other fields follow the facade's current JSON
-// until the contract lists them.
+// options write them into a request of the anthropic-sdk-go method. The
+// field types are generated from the contract (x-bma-extension-fields),
+// except Harness, which covers both the agent and the session form.
 
-// Harness is bma_harness: a non-default brain for an agent or a session.
+// Harness is the harness field: a non-default brain for an agent or a session.
 type Harness struct {
 	Kind  string `json:"kind"`
 	Agent string `json:"agent,omitempty"`
@@ -26,51 +24,25 @@ type Harness struct {
 	Placement string `json:"placement,omitempty"`
 }
 
-// EnvironmentDesktop is bma_desktop of an environment.
-type EnvironmentDesktop struct {
-	Wallpaper *EnvironmentWallpaper `json:"wallpaper"`
-}
-
-// EnvironmentWallpaper is the default wallpaper of new desktops: a file of
-// the Files API.
-type EnvironmentWallpaper struct {
-	FileID string `json:"file_id"`
-}
-
-// EnvironmentMachine is bma_machine: present on the environment BMA projects
-// from a machine.
-type EnvironmentMachine struct {
-	MachineID  string                  `json:"machine_id"`
-	SourceKind string                  `json:"source_kind"`
-	Lease      EnvironmentMachineLease `json:"lease"`
-}
-
-// EnvironmentMachineLease reports who runs on a persistent machine: sessions
-// borrowing it run their turns one at a time and the rest wait.
-type EnvironmentMachineLease struct {
-	SessionID      *string `json:"session_id"`
-	QueuedSessions int     `json:"queued_sessions"`
-}
-
 // SessionExt is the BMA extension fields of a session.
 type SessionExt struct {
 	// ModelOverride is the active model override (no key) or nil.
-	ModelOverride *AgentModelOverride `json:"bma_model_override"`
-	Harness       *Harness            `json:"bma_harness"`
+	ModelOverride *AgentModelOverride `json:"model_override"`
+	Harness       *Harness            `json:"harness"`
 	// ForkedFrom is set on a fork (Beta.Sessions.Forks.New): its source and
 	// cut. A fork copies the conversation only, not files.
-	ForkedFrom *BmaSessionForkedFrom `json:"bma_forked_from"`
+	ForkedFrom *SessionForkedFrom `json:"forked_from"`
 }
 
 // AgentExt is the BMA extension fields of an agent.
 type AgentExt struct {
-	Harness *Harness `json:"bma_harness"`
+	Harness *Harness `json:"harness"`
 }
 
 // EnvironmentExt is the BMA extension fields of an environment.
 type EnvironmentExt struct {
-	Desktop *EnvironmentDesktop `json:"bma_desktop"`
-	Machine *EnvironmentMachine `json:"bma_machine"`
+	Desktop *EnvironmentDesktop `json:"desktop"`
+	Machine *EnvironmentMachine `json:"machine"`
 }
 
 // EventExt is the BMA extension fields of a session event, from a list or a
@@ -78,9 +50,9 @@ type EnvironmentExt struct {
 type EventExt struct {
 	// Sequence orders the events of a session; Last-Event-ID and the history
 	// cursor use it (the SSE id stays the opaque event id).
-	Sequence int64 `json:"bma_sequence"`
+	Sequence int64 `json:"sequence"`
 	// InputID is the BMA input of a user.message.
-	InputID string `json:"bma_input_id"`
+	InputID string `json:"input_id"`
 	// ErrorCode is BMA's reason on a session.error.
 	ErrorCode string `json:"bma_error_code"`
 }
@@ -129,31 +101,31 @@ func EventExtensions[E anthropic.BetaManagedAgentsSessionEventUnion | anthropic.
 	panic("unreachable")
 }
 
-// WithSessionModelOverride sets bma_model_override on Sessions.New (the
+// WithSessionModelOverride sets model_override on Sessions.New (the
 // override lasts for the session) or Sessions.Update (replaces the active
 // override). APIKey is write-only.
 func WithSessionModelOverride(override AgentModelOverrideInput) option.RequestOption {
-	return option.WithJSONSet("bma_model_override", override)
+	return option.WithJSONSet("model_override", override)
 }
 
 // WithSessionModelOverridePatch changes fields of the active override on
 // Sessions.Update.
 func WithSessionModelOverridePatch(patch AgentModelOverridePatch) option.RequestOption {
-	return option.WithJSONSet("bma_model_override", patch)
+	return option.WithJSONSet("model_override", patch)
 }
 
 // WithSessionModelOverrideRevoke revokes the active override on
-// Sessions.Update (bma_model_override: null).
+// Sessions.Update (model_override: null).
 func WithSessionModelOverrideRevoke() option.RequestOption {
-	return option.WithJSONSet("bma_model_override", nil)
+	return option.WithJSONSet("model_override", nil)
 }
 
-// WithHarness sets bma_harness on Agents.New/Update or Sessions.New.
+// WithHarness sets harness on Agents.New/Update or Sessions.New.
 func WithHarness(h Harness) option.RequestOption {
-	return option.WithJSONSet("bma_harness", h)
+	return option.WithJSONSet("harness", h)
 }
 
-// WithEnvironmentDesktop sets bma_desktop on Environments.New/Update.
+// WithEnvironmentDesktop sets desktop on Environments.New/Update.
 func WithEnvironmentDesktop(d EnvironmentDesktop) option.RequestOption {
-	return option.WithJSONSet("bma_desktop", d)
+	return option.WithJSONSet("desktop", d)
 }

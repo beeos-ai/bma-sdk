@@ -7,7 +7,7 @@ build the typed `extra_body` of a request to the official method:
         **session_options(model_override={"model": "m1"}, harness={"kind": "acp"}))
     session_extensions(session).model_override
 
-bma_model_override is declared by the contract (x-bma-extension-fields) and
+model_override is declared by the contract (x-bma-extension-fields) and
 uses its generated types; the other fields follow the facade's current JSON
 until the contract lists them.
 """
@@ -19,12 +19,12 @@ from typing import Any, Dict, Optional, Union
 from anthropic import BaseModel
 from typing_extensions import NotRequired, TypedDict
 
-from ._generated.models import AgentModelOverride, BmaSessionForkedFrom
+from ._generated.models import AgentModelOverride, SessionForkedFrom
 from ._generated.params import AgentModelOverrideInputParam, AgentModelOverridePatchParam
 
 
 class Harness(BaseModel):
-    """bma_harness: a non-default brain for an agent or a session."""
+    """harness: a non-default brain for an agent or a session."""
 
     kind: str
     agent: Optional[str] = None
@@ -42,7 +42,7 @@ class EnvironmentWallpaper(BaseModel):
 
 
 class EnvironmentDesktop(BaseModel):
-    """bma_desktop of an environment: the default wallpaper is a file of the Files API."""
+    """desktop of an environment: the default wallpaper is a file of the Files API."""
 
     wallpaper: Optional[EnvironmentWallpaper] = None
 
@@ -63,7 +63,7 @@ class EnvironmentMachineLease(BaseModel):
 
 
 class EnvironmentMachine(BaseModel):
-    """bma_machine: present on the environment BMA projects from a machine."""
+    """machine: present on the environment BMA projects from a machine."""
 
     machine_id: str
     source_kind: str
@@ -75,7 +75,7 @@ class SessionExt:
     model_override: Optional[AgentModelOverride]
     """The active model override (no key) or None."""
     harness: Optional[Harness]
-    forked_from: Optional[BmaSessionForkedFrom] = None
+    forked_from: Optional[SessionForkedFrom] = None
     """Set on a fork (client.beta.sessions.forks.create): its source and cut; a fork copies the conversation only, not files."""
 
 
@@ -112,21 +112,21 @@ def _model(cls: Any, value: Any) -> Any:
 def session_extensions(session: Any) -> SessionExt:
     """The BMA fields of a session returned by client.beta.sessions."""
     return SessionExt(
-        _model(AgentModelOverride, _raw(session, "bma_model_override")),
-        _model(Harness, _raw(session, "bma_harness")),
-        _model(BmaSessionForkedFrom, _raw(session, "bma_forked_from")),
+        _model(AgentModelOverride, _raw(session, "model_override")),
+        _model(Harness, _raw(session, "harness")),
+        _model(SessionForkedFrom, _raw(session, "forked_from")),
     )
 
 
 def agent_extensions(agent: Any) -> AgentExt:
     """The BMA fields of an agent returned by client.beta.agents."""
-    return AgentExt(_model(Harness, _raw(agent, "bma_harness")))
+    return AgentExt(_model(Harness, _raw(agent, "harness")))
 
 
 def environment_extensions(environment: Any) -> EnvironmentExt:
     """The BMA fields of an environment returned by client.beta.environments."""
-    desktop = _raw(environment, "bma_desktop")
-    machine = _raw(environment, "bma_machine")
+    desktop = _raw(environment, "desktop")
+    machine = _raw(environment, "machine")
     return EnvironmentExt(
         _model(EnvironmentDesktop, desktop) if desktop is None else EnvironmentDesktop.construct(
             wallpaper=_model(EnvironmentWallpaper, desktop.get("wallpaper"))
@@ -141,7 +141,7 @@ def environment_extensions(environment: Any) -> EnvironmentExt:
 
 def event_extensions(event: Any) -> EventExt:
     """The BMA fields of a session event: an item of client.beta.sessions.events.list or a frame of stream."""
-    return EventExt(_raw(event, "bma_sequence"), _raw(event, "bma_input_id"), _raw(event, "bma_error_code"))
+    return EventExt(_raw(event, "sequence"), _raw(event, "input_id"), _raw(event, "bma_error_code"))
 
 
 class ExtraBody(TypedDict):
@@ -167,17 +167,17 @@ def session_options(
     """
     body: Dict[str, object] = {}
     if model_override is not _UNSET:
-        body["bma_model_override"] = model_override
+        body["model_override"] = model_override
     if harness is not _UNSET:
-        body["bma_harness"] = harness
+        body["harness"] = harness
     return {"extra_body": body}
 
 
 def agent_options(*, harness: HarnessParam = _UNSET) -> ExtraBody:
-    """Typed bma_harness for agents.create / agents.update."""
-    return {"extra_body": {} if harness is _UNSET else {"bma_harness": harness}}
+    """Typed harness for agents.create / agents.update."""
+    return {"extra_body": {} if harness is _UNSET else {"harness": harness}}
 
 
 def environment_options(*, desktop: EnvironmentDesktopParam = _UNSET) -> ExtraBody:
-    """Typed bma_desktop for environments.create / environments.update."""
-    return {"extra_body": {} if desktop is _UNSET else {"bma_desktop": desktop}}
+    """Typed desktop for environments.create / environments.update."""
+    return {"extra_body": {} if desktop is _UNSET else {"desktop": desktop}}

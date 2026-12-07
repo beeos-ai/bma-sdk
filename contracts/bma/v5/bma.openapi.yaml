@@ -38,7 +38,7 @@ tags:
     description: "Skills and their versions in Anthropic's shape (BetaSkill, BetaSkillVersion). Every skill is `source.type`
       `custom`: Anthropic's own skills are not hosted, so listing another source is an empty page. `display_name` is the
       caller's free-form label (1-255 characters, not unique; the SKILL.md `name` when none is sent, which stays
-      `bma_name`) and `latest_version_id` its latest version."
+      `name`) and `latest_version_id` its latest version."
   - name: Model providers
     description: An organization's own model upstreams, their models and those models' workspace grants, for organizations
       on the new stack. Organization owners and admins write; keys are write-only. Calls naming such a model go to the
@@ -133,7 +133,7 @@ paths:
                   items:
                     $ref: "#/components/schemas/BetaManagedAgentsURLMCPServerParams"
                   description: "MCP servers the agent connects to. Each needs `type: url`, a `name` and an `https` URL with a host; BMA's
-                    `bma_auth` extension names the vault credential to call it with. A repeated name keeps the first
+                    `auth` extension names the vault credential to call it with. A repeated name keeps the first
                     entry. A server that no `mcp_toolset` in `tools` references is given one (every tool enabled,
                     `always_ask`); it is not rejected. Null is the same as omitting it."
                 metadata:
@@ -167,7 +167,7 @@ paths:
                       - $ref: "#/components/schemas/BetaManagedAgentsCustomToolParams"
                   description: "Tools of the agent: `agent_toolset_20260401` (built-in tools; `read`, `glob` and `grep` cannot be enabled,
                     files are read and searched through `bash`), `mcp_toolset` entries naming a server of `mcp_servers`,
-                    and `custom` tools run by the client. BMA also accepts `bma_image_generation_20261201`, which
+                    and `custom` tools run by the client. BMA also accepts `image_generation_20261201`, which
                     enables image generation. A later toolset of the same kind or server replaces an earlier one; a
                     repeated custom tool name keeps the first. Null is the same as omitting it."
               required:
@@ -276,13 +276,13 @@ paths:
         `auto` is stored as `always_ask`, an `agent_toolset_20260401` entry is expanded to all of its tools (`read`,
         `glob` and `grep` always disabled) and dropped when none of its tools is enabled, and an MCP server that no
         `mcp_toolset` references gets one with every tool enabled and `always_ask`. The model must be available to the
-        workspace (not checked for an agent whose `bma_harness` runs on an executor), and every skill must exist in the
+        workspace (not checked for an agent whose `harness` runs on an executor), and every skill must exist in the
         workspace. Creating an agent emits the `agent.created` webhook event. Send an `Idempotency-Key` header to make a
         retry safe: the same key with the same body replays the first answer for 24 hours, the same key with another
         body is 400 `idempotency_key_reused`, and a key whose first request still runs is 409 `idempotency_key_in_use`;
         a request rejected with 400, 401, 403, 404 or 413 frees the key. Without a key, an official SDK retry
         (`X-Stainless-Retry-Count` of 1 or more) is merged with the caller's first request of the same content. BMA also
-        accepts the `bma_harness` and `bma_requirements` extension members. Other validation errors (for example an MCP
+        accepts the `harness` and `requirements` extension members. Other validation errors (for example an MCP
         server URL that is not https, or `multiagent` that is not null) answer 400 `invalid_field`; the message names
         the problem.
 
@@ -558,8 +558,8 @@ paths:
         Archived agents are left out unless `include_archived=true`. Each item is the agent at its current version. The
         page holds `limit` agents (default 20, at most 100); `next_page` is the cursor of the next page and is null on
         the last one. Agents of other workspaces and organizations are never listed. When the platform knows what the
-        hosted harnesses accept, each item also carries the `bma_input_capabilities` extension and, for an agent that
-        may run on a platform-hosted harness, `bma_session_harness_capabilities`. A malformed `limit`, `page` or
+        hosted harnesses accept, each item also carries the `input_capabilities` extension and, for an agent that
+        may run on a platform-hosted harness, `harness_capabilities`. A malformed `limit`, `page` or
         `created_at[...]` value answers 400 `invalid_request_error` without an `error.code`.
 
 
@@ -703,8 +703,8 @@ paths:
       description: >-
         Returns one agent of the workspace: its current version, or the version named by `version`. Archived agents can
         be read. An agent of another workspace or organization is answered as if it did not exist (404). The current
-        version also carries the `bma_input_capabilities` extension and, for an agent that may run on a platform-hosted
-        harness, `bma_session_harness_capabilities`, when the platform knows what the hosted harnesses accept; an
+        version also carries the `input_capabilities` extension and, for an agent that may run on a platform-hosted
+        harness, `harness_capabilities`, when the platform knows what the hosted harnesses accept; an
         earlier version carries neither. An unknown agent read without `version` answers 404 `not_found_error` without
         an `error.code`; a `version` that is not an integer of at least 1 answers 400 `invalid_request_error` without an
         `error.code`.
@@ -937,7 +937,7 @@ paths:
         `model`, `execution_identity` and the arrays `tools`, `mcp_servers` and `skills` are replaced as a whole (null
         clears an array); `metadata` is merged by key (a null value deletes the key). When `model` keeps the same `id`
         and omits `effort`, the stored effort is kept. The result is validated and normalized as on create; the model is
-        checked only when `model` or `bma_harness` is sent, the skills only when `skills` is sent. A change stores a new
+        checked only when `model` or `harness` is sent, the skills only when `skills` is sent. A change stores a new
         version (current version plus one) and emits the `agent.updated` webhook event; an update that changes nothing
         returns the agent at its current version and stores nothing, so repeating an update is safe. Send `version` to
         update only from that version: another current version answers 409 `agent_version_conflict`. An archived agent
@@ -3768,7 +3768,7 @@ paths:
                 created_at: 2026-11-20T08:15:42Z
                 updated_at: 2026-11-20T08:15:42Z
                 archived_at: null
-                bma_machine_pool_id: env_agnlf5d4gf7cvhklh5vbzds3ea
+                machine_pool_id: env_agnlf5d4gf7cvhklh5vbzds3ea
         4XX:
           $ref: "#/components/responses/Error"
         5XX:
@@ -3776,14 +3776,14 @@ paths:
       description: >-
         Creates an environment in the workspace the request acts in and returns it. Without `config` it is a `cloud`
         environment with `unrestricted` networking and no packages. On deployments that provide cloud machines, a
-        `cloud` environment gets a machine pool of its own under the same ID (`bma_machine_pool_id`), from which each
+        `cloud` environment gets a machine pool of its own under the same ID (`machine_pool_id`), from which each
         session gets a fresh machine; a `self_hosted` environment gets none. No event is emitted. Unknown top-level
         members are rejected. Send an `Idempotency-Key` header to make the call safe to retry: within the workspace, the
         same key with the same request replays the first answer for 24 hours, the same key with a different request is
         refused (`idempotency_key_reused`), and a second request while the first still runs answers 409
         (`idempotency_key_in_use`); a request refused with 400, 401, 403, 404, 413 or 422, or that failed with a 5xx,
         frees its key. Without a key, an SDK retry (`X-Stainless-Retry-Count` of 1 or more) of the same request within
-        10 minutes gets the first answer instead of creating a second environment. An invalid `bma_placement` answers
+        10 minutes gets the first answer instead of creating a second environment. An invalid `placement` answers
         400 `invalid_request_error` without an `error.code`, and a workspace named in the header that the caller cannot
         use answers 404 without one.
 
@@ -3839,11 +3839,11 @@ paths:
         same request will keep failing. |
 
         | 400 | `invalid_request_error` | `invalid_request` | The body is not a JSON object or has a member of the wrong
-        type or one other than `name`, `description`, `config`, `metadata`, `scope`, `bma_desktop`, `bma_placement` and
-        `bma_harness`; `name` is missing, blank or too long; `description` or `metadata` exceed their limits; `scope` is
+        type or one other than `name`, `description`, `config`, `metadata`, `scope`, `desktop`, `placement` and
+        `harness`; `name` is missing, blank or too long; `description` or `metadata` exceed their limits; `scope` is
         `account`; `config` is invalid (a `type` other than `cloud` or `self_hosted`, an unknown member, `networking` or
         `packages` on `self_hosted`, other members on `unrestricted` networking, or non-empty `packages` under `limited`
-        networking without `allow_package_managers: true`); `bma_desktop` is not an object; or `bma_harness` is invalid.
+        networking without `allow_package_managers: true`); `desktop` is not an object; or `harness` is invalid.
         | Correct the request as the message describes and send it again; the same request will keep failing. |
 
         | 400 | `invalid_request_error` | `organization_required` | A user credential is used without
@@ -3886,11 +3886,11 @@ paths:
       x-bma-errors:
         - code: invalid_request
           when: "The body is not a JSON object or has a member of the wrong type or one other than `name`, `description`,
-            `config`, `metadata`, `scope`, `bma_desktop`, `bma_placement` and `bma_harness`; `name` is missing, blank or
+            `config`, `metadata`, `scope`, `desktop`, `placement` and `harness`; `name` is missing, blank or
             too long; `description` or `metadata` exceed their limits; `scope` is `account`; `config` is invalid (a
             `type` other than `cloud` or `self_hosted`, an unknown member, `networking` or `packages` on `self_hosted`,
             other members on `unrestricted` networking, or non-empty `packages` under `limited` networking without
-            `allow_package_managers: true`); `bma_desktop` is not an object; or `bma_harness` is invalid."
+            `allow_package_managers: true`); `desktop` is not an object; or `harness` is invalid."
         - code: invalid_allowed_host
           when: An entry of `config.networking.allowed_hosts` is not a bare hostname, an IPv4 address or a `*.` wildcard (it has a
             scheme, port or path, or is an IPv6 address).
@@ -3995,7 +3995,7 @@ paths:
                     created_at: 2026-11-20T08:15:42Z
                     updated_at: 2026-11-20T08:15:42Z
                     archived_at: null
-                    bma_machine_pool_id: env_agnlf5d4gf7cvhklh5vbzds3ea
+                    machine_pool_id: env_agnlf5d4gf7cvhklh5vbzds3ea
                   - type: environment
                     id: mch_agnj6er3ir6i3hqpugzmhvhf6y
                     name: laptop
@@ -4007,7 +4007,7 @@ paths:
                     created_at: 2026-11-18T10:02:11Z
                     updated_at: 2026-11-18T10:02:11Z
                     archived_at: null
-                    bma_machine:
+                    machine:
                       machine_id: mch_agnj6er3ir6i3hqpugzmhvhf6y
                       source_kind: byo
                       lease:
@@ -4024,7 +4024,7 @@ paths:
       description: >-
         Lists the environments of the workspace the request acts in. Environments created in the workspace come first,
         followed by the machines granted to it, each shown as a read-only `self_hosted` environment with the machine's
-        `mch_` ID and a `bma_machine` object; within each group items are newest first (by `created_at`, then ID) and
+        `mch_` ID and a `machine` object; within each group items are newest first (by `created_at`, then ID) and
         the order cannot be changed. Archived environments are left out unless `include_archived=true`. A page holds
         `limit` items (default 20, maximum 100); send the returned `next_page` as `page` to read the next page, and
         `next_page` is null on the last one. Environments of other workspaces and organizations never appear. A `limit`
@@ -4147,7 +4147,7 @@ paths:
                 created_at: 2026-11-20T08:15:42Z
                 updated_at: 2026-11-20T08:15:42Z
                 archived_at: null
-                bma_machine_pool_id: env_agnlf5d4gf7cvhklh5vbzds3ea
+                machine_pool_id: env_agnlf5d4gf7cvhklh5vbzds3ea
         4XX:
           $ref: "#/components/responses/Error"
         5XX:
@@ -4156,7 +4156,7 @@ paths:
         Returns one environment of the workspace the request acts in, archived or not. Besides an `env_` ID it accepts
         the `mpo_` ID of the environment's own machine pool, which names the same environment, and the `mch_` ID of a
         machine granted to the workspace, which returns the machine as a read-only `self_hosted` environment with a
-        `bma_machine` object. An ID that names nothing in this workspace, including an environment of another workspace
+        `machine` object. An ID that names nothing in this workspace, including an environment of another workspace
         or organization, answers 404 `not_found_error` without an `error.code`; so does a workspace named in the header
         that the caller cannot use.
 
@@ -4324,7 +4324,7 @@ paths:
                 created_at: 2026-11-20T08:15:42Z
                 updated_at: 2026-11-21T09:30:05Z
                 archived_at: null
-                bma_machine_pool_id: env_agnlf5d4gf7cvhklh5vbzds3ea
+                machine_pool_id: env_agnlf5d4gf7cvhklh5vbzds3ea
         4XX:
           $ref: "#/components/responses/Error"
         5XX:
@@ -4338,8 +4338,8 @@ paths:
         accepted only as `organization` and changes nothing. Every successful update sets `updated_at`; repeating the
         same update leaves the same environment. `Idempotency-Key` is not used. No event is emitted. An archived
         environment is read-only (`environment_archived`). A machine listed as an environment (`mch_` ID) cannot be
-        changed: it answers 404, or 400 without an `error.code` when the body sets `bma_placement` or `bma_harness`. An
-        invalid `bma_placement` answers 400 `invalid_request_error` without an `error.code`; an ID that names no
+        changed: it answers 404, or 400 without an `error.code` when the body sets `placement` or `harness`. An
+        invalid `placement` answers 400 `invalid_request_error` without an `error.code`; an ID that names no
         environment of this workspace, or a workspace named in the header that the caller cannot use, answers 404
         `not_found_error` without one.
 
@@ -4387,11 +4387,11 @@ paths:
         Correct the request as the message describes and send it again; the same request will keep failing. |
 
         | 400 | `invalid_request_error` | `invalid_request` | The body is not a JSON object or has a member of the wrong
-        type or one other than `name`, `description`, `config`, `metadata`, `scope`, `bma_desktop`, `bma_placement` and
-        `bma_harness`; `name` is blank or too long; `description` or the merged `metadata` exceed their limits; `scope`
+        type or one other than `name`, `description`, `config`, `metadata`, `scope`, `desktop`, `placement` and
+        `harness`; `name` is blank or too long; `description` or the merged `metadata` exceed their limits; `scope`
         is `account`; `config` is invalid (a `type` other than `cloud` or `self_hosted`, an unknown member, `networking`
         or `packages` on `self_hosted`, other members on `unrestricted` networking, or non-empty `packages` under
-        `limited` networking without `allow_package_managers: true`); `bma_desktop` is not an object; or `bma_harness`
+        `limited` networking without `allow_package_managers: true`); `desktop` is not an object; or `harness`
         is invalid. | Correct the request as the message describes and send it again; the same request will keep
         failing. |
 
@@ -4430,11 +4430,11 @@ paths:
       x-bma-errors:
         - code: invalid_request
           when: "The body is not a JSON object or has a member of the wrong type or one other than `name`, `description`,
-            `config`, `metadata`, `scope`, `bma_desktop`, `bma_placement` and `bma_harness`; `name` is blank or too
+            `config`, `metadata`, `scope`, `desktop`, `placement` and `harness`; `name` is blank or too
             long; `description` or the merged `metadata` exceed their limits; `scope` is `account`; `config` is invalid
             (a `type` other than `cloud` or `self_hosted`, an unknown member, `networking` or `packages` on
             `self_hosted`, other members on `unrestricted` networking, or non-empty `packages` under `limited`
-            networking without `allow_package_managers: true`); `bma_desktop` is not an object; or `bma_harness` is
+            networking without `allow_package_managers: true`); `desktop` is not an object; or `harness` is
             invalid."
         - code: invalid_allowed_host
           when: An entry of `config.networking.allowed_hosts` is not a bare hostname, an IPv4 address or a `*.` wildcard (it has a
@@ -4603,7 +4603,7 @@ paths:
                 created_at: 2026-11-20T08:15:42Z
                 updated_at: 2026-11-23T17:04:51Z
                 archived_at: 2026-11-23T17:04:51Z
-                bma_machine_pool_id: env_agnlf5d4gf7cvhklh5vbzds3ea
+                machine_pool_id: env_agnlf5d4gf7cvhklh5vbzds3ea
         4XX:
           $ref: "#/components/responses/Error"
         5XX:
@@ -4751,8 +4751,8 @@ paths:
                     downloadable: true
                     created_at: 2026-11-20T09:14:03.512417Z
                     expires_at: null
-                    bma_sha256: 50d858e0985ecc7f60418aaf0cc5ab587f42c2570a884095a9e8ccacd0f6545c
-                    bma_metadata:
+                    sha256: 50d858e0985ecc7f60418aaf0cc5ab587f42c2570a884095a9e8ccacd0f6545c
+                    metadata:
                       source: crm-export
                   - type: file
                     id: file_agq7jc6uvf5ihe5s3xfiq43ts4
@@ -4762,8 +4762,8 @@ paths:
                     downloadable: true
                     created_at: 2026-11-19T16:02:47.081203Z
                     expires_at: 2026-11-26T16:02:47.081203Z
-                    bma_sha256: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
-                    bma_metadata: {}
+                    sha256: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+                    metadata: {}
                 next_page: file_agq7jc6uvf5ihe5s3xfiq43ts4
         4XX:
           $ref: "#/components/responses/Error"
@@ -4777,7 +4777,7 @@ paths:
         after `expires_at`. Pagination: `limit` files per page (default 20, at most 1000); when more remain, `next_page`
         holds the ID of the last file of the page, which you send as `page` to get the next one. Besides the parameters
         below, BMA accepts `scope_id=<session ID>` (only the files of that session, each session output marked with
-        `bma_delivered`) and repeated `metadata=key:value` (only the files whose labels contain every pair). A read: it
+        `delivered`) and repeated `metadata=key:value` (only the files whose labels contain every pair). A read: it
         changes nothing and can be repeated freely.
 
 
@@ -4892,8 +4892,8 @@ paths:
                 downloadable: true
                 created_at: 2026-11-19T16:02:47.081203Z
                 expires_at: 2026-11-26T16:02:47.081203Z
-                bma_sha256: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
-                bma_metadata:
+                sha256: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+                metadata:
                   matter: acme-renewal
         4XX:
           $ref: "#/components/responses/Error"
@@ -4906,7 +4906,7 @@ paths:
         has none). The server decides `mime_type`: the type of the file extension, else the part's `Content-Type` unless
         it is `application/octet-stream`, else the type detected from the first 512 bytes. Uploaded files are
         downloadable with `GET /v1/files/{file_id}/content`. Optional labels are sent in the `X-Bma-File-Metadata`
-        header as a JSON object of string values and come back as `bma_metadata`. Form fields other than `file` and
+        header as a JSON object of string values and come back as `metadata`. Form fields other than `file` and
         `expires_in_seconds` are refused, except `scope_id`, which is accepted and ignored; a repeated field is refused.
         A refused or failed upload stores nothing. Idempotency: with an `Idempotency-Key` header, a repeat of the same
         upload (same file name, labels header and form fields sent before the file; the file bytes are not compared) in
@@ -5050,8 +5050,8 @@ paths:
                 downloadable: true
                 created_at: 2026-11-19T16:02:47.081203Z
                 expires_at: 2026-11-26T16:02:47.081203Z
-                bma_sha256: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
-                bma_metadata:
+                sha256: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+                metadata:
                   matter: acme-renewal
         4XX:
           $ref: "#/components/responses/Error"
@@ -8857,8 +8857,8 @@ paths:
                     expires_at: 2126-10-31T07:05:11.204Z
                     accepted_at: null
                     rbac_group_ids: []
-                    bma_organization_id: org_agray2nefbym7axe2fkjdnf44e
-                    bma_organization_name: Acme Robotics
+                    organization_id: org_agray2nefbym7axe2fkjdnf44e
+                    organization_name: Acme Robotics
                 has_more: false
                 first_id: invite_agray2nefbyrledxoyw4o7fo74
                 last_id: invite_agray2nefbyrledxoyw4o7fo74
@@ -8954,8 +8954,8 @@ paths:
                 expires_at: 2126-10-31T07:05:11.204Z
                 accepted_at: 2026-11-24T08:12:40.007Z
                 rbac_group_ids: []
-                bma_organization_id: org_agray2nefbym7axe2fkjdnf44e
-                bma_organization_name: Acme Robotics
+                organization_id: org_agray2nefbym7axe2fkjdnf44e
+                organization_name: Acme Robotics
         4XX:
           $ref: "#/components/responses/Error"
         5XX:
@@ -9043,8 +9043,8 @@ paths:
                 expires_at: 2126-10-31T07:05:11.204Z
                 accepted_at: null
                 rbac_group_ids: []
-                bma_organization_id: org_agray2nefbym7axe2fkjdnf44e
-                bma_organization_name: Acme Robotics
+                organization_id: org_agray2nefbym7axe2fkjdnf44e
+                organization_name: Acme Robotics
         4XX:
           $ref: "#/components/responses/Error"
         5XX:
@@ -13135,8 +13135,8 @@ paths:
         - organization.api_keys
       summary: Create an API key
       description: >-
-        `bma_role` `member` (the default) creates a key of `workspace_id`; `admin` an admin key of the organization
-        (omit `workspace_id`). The answer carries the key in `bma_value`, the only time it is returned. A member key
+        `role` `member` (the default) creates a key of `workspace_id`; `admin` an admin key of the organization
+        (omit `workspace_id`). The answer carries the key in `value`, the only time it is returned. A member key
         acts in its workspace with the `workspace_developer` role; an admin key acts in every workspace and may use the
         organization administration API. Keys created here never expire; archive one with `POST
         /v1/organizations/api_keys/{api_key_id}`. With an `Idempotency-Key`, a repeat of a completed create is refused
@@ -13187,7 +13187,7 @@ paths:
         | 400 | `invalid_request_error` | `invalid_name` | `name` is missing, empty or longer than 256 bytes. | Correct
         the request as the message describes and send it again; the same request will keep failing. |
 
-        | 400 | `invalid_request_error` | `invalid_role` | `bma_role` is neither `admin` nor `member`. | Correct the
+        | 400 | `invalid_request_error` | `invalid_role` | `role` is neither `admin` nor `member`. | Correct the
         request as the message describes and send it again; the same request will keep failing. |
 
         | 400 | `invalid_request_error` | `invalid_workspace_id` | A member key without a valid `workspace_id`
@@ -13231,7 +13231,7 @@ paths:
           when: The body is not one JSON object of the documented fields (for example it sets `expires_at`), or is larger than 64
             KiB.
         - code: invalid_role
-          when: "`bma_role` is neither `admin` nor `member`."
+          when: "`role` is neither `admin` nor `member`."
         - code: invalid_workspace_id
           when: A member key without a valid `workspace_id` (`proj_…`), or an admin key with one.
         - code: invalid_name
@@ -13285,9 +13285,9 @@ paths:
                   description: Name of the key, 1 to 256 bytes.
                 workspace_id:
                   type: string
-                  description: The workspace a member key acts in (`proj_…`). Required for `bma_role` `member`; must be omitted for
+                  description: The workspace a member key acts in (`proj_…`). Required for `role` `member`; must be omitted for
                     `admin`.
-                bma_role:
+                role:
                   type: string
                   enum:
                     - admin
@@ -13306,9 +13306,9 @@ paths:
                   - $ref: "#/components/schemas/APIKey"
                   - type: object
                     required:
-                      - bma_value
+                      - value
                     properties:
-                      bma_value:
+                      value:
                         type: string
                         description: "The key itself (`bma_org_v1_…`), returned only in this answer; send it as `x-api-key`. Store it safely: it
                           cannot be retrieved again."
@@ -13327,11 +13327,11 @@ paths:
                   type: workspace
                   workspace_id: proj_agray2nefbyoffalkjbebq62ei
                 status: active
-                bma_last_used_at: null
-                bma_role: member
-                bma_workspace_ids:
+                last_used_at: null
+                role: member
+                workspace_ids:
                   - proj_agray2nefbyoffalkjbebq62ei
-                bma_value: bma_org_v1_...
+                value: bma_org_v1_...
         4XX:
           $ref: "#/components/responses/Error"
         5XX:
@@ -13449,9 +13449,9 @@ paths:
                       type: workspace
                       workspace_id: proj_agray2nefbyoffalkjbebq62ei
                     status: active
-                    bma_last_used_at: 2026-11-24T06:58:40.112Z
-                    bma_role: member
-                    bma_workspace_ids:
+                    last_used_at: 2026-11-24T06:58:40.112Z
+                    role: member
+                    workspace_ids:
                       - proj_agray2nefbyoffalkjbebq62ei
                   - type: api_key
                     id: oak_agray2nefbysfila5ojrvfulcm
@@ -13466,9 +13466,9 @@ paths:
                     scope:
                       type: organization
                     status: archived
-                    bma_last_used_at: null
-                    bma_role: admin
-                    bma_workspace_ids: []
+                    last_used_at: null
+                    role: admin
+                    workspace_ids: []
                 has_more: false
                 first_id: oak_agray2nefbysdo2ig4evef747a
                 last_id: oak_agray2nefbysfila5ojrvfulcm
@@ -13602,9 +13602,9 @@ paths:
                   type: workspace
                   workspace_id: proj_agray2nefbyoffalkjbebq62ei
                 status: active
-                bma_last_used_at: 2026-11-24T06:58:40.112Z
-                bma_role: member
-                bma_workspace_ids:
+                last_used_at: 2026-11-24T06:58:40.112Z
+                role: member
+                workspace_ids:
                   - proj_agray2nefbyoffalkjbebq62ei
         4XX:
           $ref: "#/components/responses/Error"
@@ -13736,9 +13736,9 @@ paths:
                   type: workspace
                   workspace_id: proj_agray2nefbyoffalkjbebq62ei
                 status: archived
-                bma_last_used_at: 2026-11-24T06:58:40.112Z
-                bma_role: member
-                bma_workspace_ids:
+                last_used_at: 2026-11-24T06:58:40.112Z
+                role: member
+                workspace_ids:
                   - proj_agray2nefbyoffalkjbebq62ei
         4XX:
           $ref: "#/components/responses/Error"
@@ -17615,7 +17615,7 @@ paths:
 
         - Skills of the session (the agent's or the override's): at most 500.
 
-        - `bma_executor_config`: `cwd` at most 4,096 bytes, `thinking_level` at most 64, `model` at most 200.
+        - `executor_config`: `cwd` at most 4,096 bytes, `thinking_level` at most 64, `model` at most 200.
 
         - Rate limit: one request of the organization's write budget ([Rate
         limits](https://docs.beeos.ai/guides/limits)).
@@ -17633,7 +17633,7 @@ paths:
         sessions. | Correct the request as the message describes and send it again; the same request will keep failing.
         |
 
-        | 400 | `invalid_request_error` | `harness_unavailable` | The session's brain (`bma_harness`) cannot run in this
+        | 400 | `invalid_request_error` | `harness_unavailable` | The session's brain (`harness`) cannot run in this
         deployment or where the environment places it. | Correct the request as the message describes and send it again;
         the same request will keep failing. |
 
@@ -17644,7 +17644,7 @@ paths:
         | 400 | `invalid_request_error` | `invalid_field` | A member has the wrong type or form: `agent` missing or not
         an ID or agent object, `agent.version` below 1, `title` or `metadata` not strings, a malformed `resources` entry
         or `mount_path`, a memory store attached twice, two resources on one mount path, a repeated or empty vault ID, a
-        skill without `skill_id` or listed with two versions, or an invalid `bma_placement` or `bma_executor_config`. |
+        skill without `skill_id` or listed with two versions, or an invalid `placement` or `executor_config`. |
         Correct the request as the message describes and send it again; the same request will keep failing. |
 
         | 400 | `invalid_request_error` | `invalid_idempotency_key` | `Idempotency-Key` is not 1 to 255 visible ASCII
@@ -17658,7 +17658,7 @@ paths:
         or longer than 64 characters, or a value longer than 512 characters. | Correct the request as the message
         describes and send it again; the same request will keep failing. |
 
-        | 400 | `invalid_request_error` | `invalid_model_override` | `bma_model_override` (or the deprecated credential
+        | 400 | `invalid_request_error` | `invalid_model_override` | `model_override` (or the deprecated credential
         members of `agent.model`) is malformed. | Correct the request as the message describes and send it again; the
         same request will keep failing. |
 
@@ -17673,7 +17673,7 @@ paths:
         output limit. | Choose a model whose limits are known, or declare its limits, and send the request again. |
 
         | 400 | `invalid_request_error` | `model_not_available` | The brain on the session's machine does not offer the
-        model of `bma_executor_config`. | Correct the request as the message describes and send it again; the same
+        model of `executor_config`. | Correct the request as the message describes and send it again; the same
         request will keep failing. |
 
         | 400 | `invalid_request_error` | `model_override_key_rejected` | The model override's API key is too short or
@@ -17688,7 +17688,7 @@ paths:
         token, dashboard session) names no organization. | Name the organization with the `bma-organization-id` header.
         |
 
-        | 400 | `invalid_request_error` | `placement_unsatisfiable` | `bma_placement` names a machine outside the
+        | 400 | `invalid_request_error` | `placement_unsatisfiable` | `placement` names a machine outside the
         environment's candidates, or no candidate hosts the brain. | Correct the request as the message describes and
         send it again; the same request will keep failing. |
 
@@ -17703,11 +17703,11 @@ paths:
 
         | 400 | `invalid_request_error` | `unsupported_session_option` | The body sets a member BMA does not support for
         sessions (`budget`, `initial_events`, any unknown member), a resource type other than `file` and `memory_store`,
-        or a feature the deployment does not serve (vaults, resources, `bma_model_override`, `bma_placement`). | Correct
+        or a feature the deployment does not serve (vaults, resources, `model_override`, `placement`). | Correct
         the request as the message describes and send it again; the same request will keep failing. |
 
         | 400 | `invalid_request_error` | `unsupported_session_override` | `agent_with_overrides` sets `tools` or
-        `mcp_servers` to a non-empty list, or combines `bma_model_override` with the deprecated credential members of
+        `mcp_servers` to a non-empty list, or combines `model_override` with the deprecated credential members of
         `agent.model`. | Correct the request as the message describes and send it again; the same request will keep
         failing. |
 
@@ -17735,7 +17735,7 @@ paths:
         | 404 | `not_found_error` | `file_not_found` | The file of a `file` resource does not exist in the workspace. |
         Check the ID and the organization or workspace it belongs to; do not retry the same request. |
 
-        | 404 | `not_found_error` | `machine_not_found` | The machine of an `mch_` environment or of `bma_placement`
+        | 404 | `not_found_error` | `machine_not_found` | The machine of an `mch_` environment or of `placement`
         does not exist or may not be used by this agent. | Check the ID and the organization or workspace it belongs to;
         do not retry the same request. |
 
@@ -17774,7 +17774,7 @@ paths:
         - "`vault_ids`: at most 50 distinct vaults."
         - "`resources`: at most 100 entries; memory store `instructions` at most 4,096 characters."
         - "Skills of the session (the agent's or the override's): at most 500."
-        - "`bma_executor_config`: `cwd` at most 4,096 bytes, `thinking_level` at most 64, `model` at most 200."
+        - "`executor_config`: `cwd` at most 4,096 bytes, `thinking_level` at most 64, `model` at most 200."
       x-bma-errors:
         - code: invalid_json
           when: The body cannot be read or is not a JSON object.
@@ -17794,24 +17794,24 @@ paths:
           when: "A member has the wrong type or form: `agent` missing or not an ID or agent object, `agent.version` below 1,
             `title` or `metadata` not strings, a malformed `resources` entry or `mount_path`, a memory store attached
             twice, two resources on one mount path, a repeated or empty vault ID, a skill without `skill_id` or listed
-            with two versions, or an invalid `bma_placement` or `bma_executor_config`."
+            with two versions, or an invalid `placement` or `executor_config`."
         - code: unsupported_session_option
           when: The body sets a member BMA does not support for sessions (`budget`, `initial_events`, any unknown member), a
             resource type other than `file` and `memory_store`, or a feature the deployment does not serve (vaults,
-            resources, `bma_model_override`, `bma_placement`).
+            resources, `model_override`, `placement`).
         - code: unsupported_session_override
-          when: "`agent_with_overrides` sets `tools` or `mcp_servers` to a non-empty list, or combines `bma_model_override` with
+          when: "`agent_with_overrides` sets `tools` or `mcp_servers` to a non-empty list, or combines `model_override` with
             the deprecated credential members of `agent.model`."
         - code: unsupported
           when: A skill has `type` `anthropic`; only `custom` skills are hosted.
         - code: too_many_skills
           when: The session would have more than 500 skills.
         - code: harness_unavailable
-          when: The session's brain (`bma_harness`) cannot run in this deployment or where the environment places it.
+          when: The session's brain (`harness`) cannot run in this deployment or where the environment places it.
         - code: placement_unsatisfiable
-          when: "`bma_placement` names a machine outside the environment's candidates, or no candidate hosts the brain."
+          when: "`placement` names a machine outside the environment's candidates, or no candidate hosts the brain."
         - code: model_not_available
-          when: The brain on the session's machine does not offer the model of `bma_executor_config`.
+          when: The brain on the session's machine does not offer the model of `executor_config`.
         - code: remote_brain_not_allowed
           when: The brain would run on another machine and no hands machine's owner allows a remote brain.
         - code: mcp_server_host_not_allowed
@@ -17819,7 +17819,7 @@ paths:
         - code: environment_archived
           when: The environment is archived and takes no new sessions.
         - code: invalid_model_override
-          when: "`bma_model_override` (or the deprecated credential members of `agent.model`) is malformed."
+          when: "`model_override` (or the deprecated credential members of `agent.model`) is malformed."
         - code: invalid_model_override_url
           when: The model override's base URL is not an HTTPS origin.
         - code: model_override_key_rejected
@@ -17841,7 +17841,7 @@ paths:
         - code: environment_not_found
           when: "`environment_id` names no environment of the workspace."
         - code: machine_not_found
-          when: The machine of an `mch_` environment or of `bma_placement` does not exist or may not be used by this agent.
+          when: The machine of an `mch_` environment or of `placement` does not exist or may not be used by this agent.
         - code: vault_not_found
           when: A vault of `vault_ids` does not exist in the workspace.
         - code: file_not_found
@@ -18084,7 +18084,7 @@ paths:
         `metadata=key:value` (or `metadata[]=key:value`) exact key-value containment filters (only sessions whose
         `metadata` contains every pair). A page holds up to `limit` sessions; `next_page` is set when more sessions
         follow, `prev_page` on a page reached with a cursor, and either is passed back as `page` with the same `order`.
-        List items leave out the `bma_model_override` extension: retrieve a session to read it. Read-only.
+        List items leave out the `model_override` extension: retrieve a session to read it. Read-only.
 
 
         **Authorization:** Organization API key (`x-api-key: bma_org_v1_…`), personal access token (`Authorization:
@@ -18247,7 +18247,7 @@ paths:
           $ref: "#/components/responses/Error"
       description: >-
         Returns one session of the workspace with its agent snapshot, resources, usage and the BMA extension members
-        (such as `bma_model_override`, `bma_harness` and `bma_placement`), along with a strong `ETag` response header
+        (such as `model_override`, `harness` and `placement`), along with a strong `ETag` response header
         covering both the session and its model override for conditional updates with `If-Match`. An archived session is
         still returned, with status `terminated` and `archived_at` set. A deleted session, a session of another
         workspace and an unknown ID all answer 404 `not_found_error` without an `error.code`. Read-only.
@@ -18464,8 +18464,8 @@ paths:
         5XX:
           $ref: "#/components/responses/Error"
       description: >-
-        Changes a session's `title` and `metadata` (and the BMA extensions `bma_executor_config` and
-        `bma_model_override`) and returns the session with its updated `ETag` header. `title` replaces the title (an
+        Changes a session's `title` and `metadata` (and the BMA extensions `executor_config` and
+        `model_override`) and returns the session with its updated `ETag` header. `title` replaces the title (an
         empty string clears it, null leaves it unchanged); `metadata` is merged key by key, and a key set to null or to
         an empty string is deleted. A change of title or metadata is recorded as a `session.updated` event in the
         session's event list and stream; an update that changes nothing records none. Any other member (`agent`,
@@ -18473,7 +18473,7 @@ paths:
         while a turn runs; an archived session answers 409 `conflict_error` without an `error.code`. Send an `If-Match`
         header with the `ETag` from a prior create, retrieve or update to make the update conditional (RFC 9110): a
         stale `ETag` is refused with 412 `conflict_error` (`precondition_failed`) across both session fields and
-        `bma_model_override`.
+        `model_override`.
 
 
         **Authorization:** Organization API key (`x-api-key: bma_org_v1_…`), personal access token (`Authorization:
@@ -18490,7 +18490,7 @@ paths:
 
         - Request body: at most 4 MiB (4,194,304 bytes).
 
-        - `bma_executor_config`: `cwd` at most 4,096 bytes, `thinking_level` at most 64, `model` at most 200.
+        - `executor_config`: `cwd` at most 4,096 bytes, `thinking_level` at most 64, `model` at most 200.
 
         - Rate limit: one request of the organization's write budget ([Rate
         limits](https://docs.beeos.ai/guides/limits)).
@@ -18504,12 +18504,12 @@ paths:
 
         | --- | --- | --- | --- | --- |
 
-        | 400 | `invalid_request_error` | `harness_unavailable` | A new `bma_executor_config` cannot run on the
+        | 400 | `invalid_request_error` | `harness_unavailable` | A new `executor_config` cannot run on the
         session's brain. | Correct the request as the message describes and send it again; the same request will keep
         failing. |
 
         | 400 | `invalid_request_error` | `invalid_field` | `title` is not a string, `metadata` is not an object of
-        strings, `bma_executor_config` is invalid, or `If-Match` is malformed. | Correct the request as the message
+        strings, `executor_config` is invalid, or `If-Match` is malformed. | Correct the request as the message
         describes and send it again; the same request will keep failing. |
 
         | 400 | `invalid_request_error` | `invalid_json` | The body cannot be read or is not a JSON object. | Correct
@@ -18519,7 +18519,7 @@ paths:
         or longer than 64 characters, or a value longer than 512 characters. | Correct the request as the message
         describes and send it again; the same request will keep failing. |
 
-        | 400 | `invalid_request_error` | `invalid_model_override` | `bma_model_override` is malformed. | Correct the
+        | 400 | `invalid_request_error` | `invalid_model_override` | `model_override` is malformed. | Correct the
         request as the message describes and send it again; the same request will keep failing. |
 
         | 400 | `invalid_request_error` | `invalid_model_override_url` | The model override's base URL is not an HTTPS
@@ -18529,7 +18529,7 @@ paths:
         output limit. | Choose a model whose limits are known, or declare its limits, and send the request again. |
 
         | 400 | `invalid_request_error` | `model_not_available` | The brain on the session's machine does not offer the
-        model of the new `bma_executor_config`. | Correct the request as the message describes and send it again; the
+        model of the new `executor_config`. | Correct the request as the message describes and send it again; the
         same request will keep failing. |
 
         | 400 | `invalid_request_error` | `model_override_key_rejected` | The model override's API key is too short or
@@ -18544,7 +18544,7 @@ paths:
         token, dashboard session) names no organization. | Name the organization with the `bma-organization-id` header.
         |
 
-        | 400 | `invalid_request_error` | `placement_unsatisfiable` | A new `bma_executor_config` fits none of the
+        | 400 | `invalid_request_error` | `placement_unsatisfiable` | A new `executor_config` fits none of the
         session's placement candidates. | Correct the request as the message describes and send it again; the same
         request will keep failing. |
 
@@ -18555,12 +18555,12 @@ paths:
         session is created. | Correct the request as the message describes and send it again; the same request will keep
         failing. |
 
-        | 400 | `invalid_request_error` | `unsupported_session_option` | `bma_model_override` is sent and the deployment
+        | 400 | `invalid_request_error` | `unsupported_session_option` | `model_override` is sent and the deployment
         does not serve model overrides. | Correct the request as the message describes and send it again; the same
         request will keep failing. |
 
         | 400 | `invalid_request_error` | `unsupported_session_override` | The body sets a member other than `title`,
-        `metadata`, `bma_executor_config` and `bma_model_override` (for example `agent`, `budget` or `vault_ids`). |
+        `metadata`, `executor_config` and `model_override` (for example `agent`, `budget` or `vault_ids`). |
         Correct the request as the message describes and send it again; the same request will keep failing. |
 
         | 400 | `invalid_request_error` | `workspace_id_conflict` | `bma-workspace-id` and `anthropic-workspace-id` name
@@ -18576,13 +18576,13 @@ paths:
         the same credential will not help. |
 
         | 404 | `not_found_error` | `environment_not_found` | The session's environment no longer exists, checked when
-        `bma_executor_config` changes. | Check the ID and the organization or workspace it belongs to; do not retry the
+        `executor_config` changes. | Check the ID and the organization or workspace it belongs to; do not retry the
         same request. |
 
         | 404 | `not_found_error` | `machine_not_found` | A machine of the session's placement no longer exists or may
         not be used. | Check the ID and the organization or workspace it belongs to; do not retry the same request. |
 
-        | 404 | `not_found_error` | `model_override_not_found` | `bma_model_override` patches an override (an object
+        | 404 | `not_found_error` | `model_override_not_found` | `model_override` patches an override (an object
         without `model`) and the session has none. | Check the ID and the organization or workspace it belongs to; do
         not retry the same request. |
 
@@ -18600,14 +18600,14 @@ paths:
         owners and admins act as workspace admins in every workspace of their organization."
       x-bma-limits:
         - "Request body: at most 4 MiB (4,194,304 bytes)."
-        - "`bma_executor_config`: `cwd` at most 4,096 bytes, `thinking_level` at most 64, `model` at most 200."
+        - "`executor_config`: `cwd` at most 4,096 bytes, `thinking_level` at most 64, `model` at most 200."
       x-bma-errors:
         - code: invalid_json
           when: The body cannot be read or is not a JSON object.
         - code: request_too_large
           when: The body is larger than 4 MiB.
         - code: invalid_field
-          when: "`title` is not a string, `metadata` is not an object of strings, `bma_executor_config` is invalid, or `If-Match`
+          when: "`title` is not a string, `metadata` is not an object of strings, `executor_config` is invalid, or `If-Match`
             is malformed."
         - code: invalid_metadata
           when: The metadata has more than 16 pairs, a key that is empty or longer than 64 characters, or a value longer than 512
@@ -18615,14 +18615,14 @@ paths:
         - code: precondition_failed
           when: The `If-Match` header does not match the session's current `ETag`.
         - code: unsupported_session_override
-          when: The body sets a member other than `title`, `metadata`, `bma_executor_config` and `bma_model_override` (for example
+          when: The body sets a member other than `title`, `metadata`, `executor_config` and `model_override` (for example
             `agent`, `budget` or `vault_ids`).
         - code: unsupported
           when: The body sets `agent.skills`; skills are fixed when the session is created.
         - code: unsupported_session_option
-          when: "`bma_model_override` is sent and the deployment does not serve model overrides."
+          when: "`model_override` is sent and the deployment does not serve model overrides."
         - code: invalid_model_override
-          when: "`bma_model_override` is malformed."
+          when: "`model_override` is malformed."
         - code: invalid_model_override_url
           when: The model override's base URL is not an HTTPS origin.
         - code: model_override_key_rejected
@@ -18632,21 +18632,21 @@ paths:
         - code: model_limits_unknown
           when: The override's model has no known context window and output limit.
         - code: harness_unavailable
-          when: A new `bma_executor_config` cannot run on the session's brain.
+          when: A new `executor_config` cannot run on the session's brain.
         - code: placement_unsatisfiable
-          when: A new `bma_executor_config` fits none of the session's placement candidates.
+          when: A new `executor_config` fits none of the session's placement candidates.
         - code: model_not_available
-          when: The brain on the session's machine does not offer the model of the new `bma_executor_config`.
+          when: The brain on the session's machine does not offer the model of the new `executor_config`.
         - code: remote_brain_not_allowed
           when: The session's brain runs on another machine and no hands machine's owner allows a remote brain.
         - code: permission_denied
           when: The caller's workspace role is `viewer`, which may read sessions but not change them.
         - code: model_override_not_found
-          when: "`bma_model_override` patches an override (an object without `model`) and the session has none."
+          when: "`model_override` patches an override (an object without `model`) and the session has none."
         - code: machine_not_found
           when: A machine of the session's placement no longer exists or may not be used.
         - code: environment_not_found
-          when: The session's environment no longer exists, checked when `bma_executor_config` changes.
+          when: The session's environment no longer exists, checked when `executor_config` changes.
         - code: workspace_id_conflict
           when: "`bma-workspace-id` and `anthropic-workspace-id` name different workspaces."
         - code: project_required
@@ -18911,7 +18911,7 @@ paths:
         - code: organization_required
           when: A user credential (personal access token, OAuth token, dashboard session) names no organization.
           fix: Name the organization with the `bma-organization-id` header.
-  /v1/sessions/{session_id}/bma_executor_revocation:
+  /v1/sessions/{session_id}/executor_revocation:
     post:
       operationId: revokeSessionExecutor
       tags:
@@ -18922,7 +18922,7 @@ paths:
         stopped. The first call records a revocation request, which the platform delivers to the machine's executor in
         the background, retrying about every minute until the executor confirms its fence and stop. Until then the
         answer is 409 `executor_revocation_pending`; it is also the answer for a session that is not archived, that does
-        not run on a fixed machine, or whose `bma_placement` pins another machine. Once confirmed, every call answers
+        not run on a fixed machine, or whose `placement` pins another machine. Once confirmed, every call answers
         `revoked: true`. Idempotent: calling again never records a second request.
 
 
@@ -19048,7 +19048,7 @@ paths:
             type:
               - string
               - "null"
-          description: Cursor from the `next_page` of the previous page (a decimal `bma_sequence`). Pass it with the same `order`.
+          description: Cursor from the `next_page` of the previous page (a decimal `sequence`). Pass it with the same `order`.
             Omit for the first page; a value that is not a cursor is refused with 400.
           example: "42"
         - name: created_at[gt]
@@ -19078,7 +19078,7 @@ paths:
         - name: order
           in: query
           required: false
-          description: "`asc` (the default) lists the oldest events first, `desc` the newest first, by `bma_sequence`."
+          description: "`asc` (the default) lists the oldest events first, `desc` the newest first, by `sequence`."
           schema:
             type: string
             enum:
@@ -19123,19 +19123,19 @@ paths:
                       - type: text
                         text: Draft the Q3 revenue summary from data/q3.csv.
                     processed_at: 2026-11-24T07:13:10.204551Z
-                    bma_sequence: 1
-                    bma_input_id: ain_agray4o575y4la2ja6nv6pfacu
+                    sequence: 1
+                    input_id: ain_agray4o575y4la2ja6nv6pfacu
                   - type: session.status_running
                     id: sevt_agray4o575y33ovnpxhv275qa4
                     processed_at: 2026-11-24T07:13:10.204551Z
-                    bma_sequence: 2
+                    sequence: 2
                   - type: agent.message
                     id: sevt_agray4o575y4dmtchnooay7dnm
                     content:
                       - type: text
                         text: Q3 revenue grew 12% quarter over quarter, led by the EMEA region.
                     processed_at: 2026-11-24T07:13:42.981305Z
-                    bma_sequence: 3
+                    sequence: 3
                 next_page: "3"
         4XX:
           $ref: "#/components/responses/Error"
@@ -19144,10 +19144,10 @@ paths:
       description: >-
         Lists the events of a session's log in chronological order (`order=desc` for newest first): the events sent to
         it, the agent's output, status changes, errors, spans and the `session.updated` entries of title and metadata
-        changes. Every event except `session.updated` carries the BMA extension `bma_sequence`, and several events can
+        changes. Every event except `session.updated` carries the BMA extension `sequence`, and several events can
         share one sequence. `limit` counts sequences, not events: the events of one sequence are never split across
         pages, so a page can hold more than `limit` events. `next_page` is the cursor of the next page, null on the
-        last. `types` keeps only the named types; BMA's own extension event types (such as `session.bma_placement`) are
+        last. `types` keeps only the named types; BMA's own extension event types (such as `session.placement`) are
         returned only when `types` names them. The `created_at` bounds keep the events created within them (an event's
         `processed_at` for `session.updated`); `include_archived` is ignored. Archived sessions can be listed.
         Read-only.
@@ -19234,7 +19234,7 @@ paths:
                   items:
                     $ref: "#/components/schemas/BetaManagedAgentsEventParams"
                   description: "The events to send, at least one, processed in order: `user.message`, `user.interrupt`,
-                    `user.tool_confirmation`, `user.custom_tool_result` and BMA's `user.bma_controlled_message`. A
+                    `user.tool_confirmation`, `user.custom_tool_result` and BMA's `user.controlled_message`. A
                     `user.message` needs a non-empty `content` of `text` and `image` blocks. `user.define_outcome`,
                     `user.tool_result` and `system.message` are refused with 400."
               required:
@@ -19259,17 +19259,17 @@ paths:
                     content:
                       - type: text
                         text: Draft the Q3 revenue summary from data/q3.csv.
-                    bma_sequence: 1
-                    bma_input_id: ain_agray4o575y4la2ja6nv6pfacu
+                    sequence: 1
+                    input_id: ain_agray4o575y4la2ja6nv6pfacu
         4XX:
           $ref: "#/components/responses/Error"
         5XX:
           $ref: "#/components/responses/Error"
       description: >-
         Sends events to a session and returns them as stored, in order. A `user.message` starts a turn (queued behind an
-        open one, or handed to the running turn when it asks for steering with BMA's `bma_delivery_mode`); a
+        open one, or handed to the running turn when it asks for steering with BMA's `delivery_mode`); a
         `user.interrupt` cancels the open turn and is marked processed when that turn has ended (with no open turn it is
-        recorded with `bma_interrupt_outcome: no_active_turn`); `user.tool_confirmation` and `user.custom_tool_result`
+        recorded with `interrupt_outcome: no_active_turn`); `user.tool_confirmation` and `user.custom_tool_result`
         answer a call the turn waits for, and the last answer resumes it. Turns run asynchronously: follow them with the
         event stream or list. `user.define_outcome`, `user.tool_result` and `system.message` are refused with 400.
         Repeating an answer that was already accepted returns it again without a second effect. Send an
@@ -19297,7 +19297,7 @@ paths:
 
         - A steering `user.message`: content at most 40 KiB.
 
-        - A `user.bma_controlled_message`: at most 10 selected skills, each SKILL.md at most 64 KiB, 256 KiB in total.
+        - A `user.controlled_message`: at most 10 selected skills, each SKILL.md at most 64 KiB, 256 KiB in total.
 
         - Rate limit: one request of the organization's write budget ([Rate
         limits](https://docs.beeos.ai/guides/limits)).
@@ -19337,12 +19337,12 @@ paths:
         sessions but not change them. | Use a credential with the required role or access; retrying with the same
         credential will not help. |
 
-        | 404 | `not_found_error` | `skill_not_found` | A skill selected by a `user.bma_controlled_message` is no longer
+        | 404 | `not_found_error` | `skill_not_found` | A skill selected by a `user.controlled_message` is no longer
         readable by the workspace. | Check the ID and the organization or workspace it belongs to; do not retry the same
         request. |
 
         | 404 | `not_found_error` | `skill_version_not_found` | A skill revision selected by a
-        `user.bma_controlled_message` no longer exists. | Check the ID and the organization or workspace it belongs to;
+        `user.controlled_message` no longer exists. | Check the ID and the organization or workspace it belongs to;
         do not retry the same request. |
 
         | 409 | `conflict_error` | `confirmation_closed` | The `user.tool_confirmation` answers a prompt whose turn
@@ -19372,7 +19372,7 @@ paths:
         - "`Idempotency-Key`: 1 to 255 visible ASCII characters; a completed key replays its answer for 24 hours; a key
           whose request is still running blocks the key for at most 10 minutes."
         - "A steering `user.message`: content at most 40 KiB."
-        - "A `user.bma_controlled_message`: at most 10 selected skills, each SKILL.md at most 64 KiB, 256 KiB in total."
+        - "A `user.controlled_message`: at most 10 selected skills, each SKILL.md at most 64 KiB, 256 KiB in total."
       x-bma-errors:
         - code: invalid_json
           when: The body cannot be read or is not a JSON object.
@@ -19394,9 +19394,9 @@ paths:
         - code: interaction_withdrawn
           when: The executor withdrew the interaction of this `tool_use_id`.
         - code: skill_not_found
-          when: A skill selected by a `user.bma_controlled_message` is no longer readable by the workspace.
+          when: A skill selected by a `user.controlled_message` is no longer readable by the workspace.
         - code: skill_version_not_found
-          when: A skill revision selected by a `user.bma_controlled_message` no longer exists.
+          when: A skill revision selected by a `user.controlled_message` no longer exists.
         - code: workspace_id_conflict
           when: "`bma-workspace-id` and `anthropic-workspace-id` name different workspaces."
         - code: project_required
@@ -19447,7 +19447,7 @@ paths:
         Opens a Server-Sent Events stream of a session's events. Without a `Last-Event-ID` header the stream starts at
         the current end of the log and delivers only what happens after it opens; with `Last-Event-ID` set to the SSE
         `id` of a received event it resumes right after that event, and a numeric value resumes after that
-        `bma_sequence` (an ID that is no event of the session is refused with 400). Each frame is `event: <type>`, `id:
+        `sequence` (an ID that is no event of the session is refused with 400). Each frame is `event: <type>`, `id:
         <event id>` and `data: <event JSON>`; `session.updated` frames carry no `id`. The stream opens with a `: ok`
         comment and sends a `: keepalive` comment while idle. With `event_deltas` it also sends best-effort
         `event_start` and `event_delta` previews, which have no `id` and are never stored. BMA's own extension event
@@ -19534,16 +19534,16 @@ paths:
         Copied, in log order and each under a new event ID: the conversation events a brain rebuilds its context from
         (`user.message`, `agent.message`, `agent.tool_use`, `agent.tool_result`, `agent.custom_tool_use`,
         `user.custom_tool_result`, `agent.mcp_tool_use`, `agent.mcp_tool_result`); platform notices are left out. Every
-        copied `user.message` gets a new `bma_input_id`, and the members that name a copied event or input
-        (`tool_use_id`, `mcp_tool_use_id`, `custom_tool_use_id`, `bma_steering_target_input_id`) are rewritten to the
-        new IDs. `bma_sequence` restarts at 1; `occurred_at` and `processed_at` keep the source's values. The fork's own
+        copied `user.message` gets a new `input_id`, and the members that name a copied event or input
+        (`tool_use_id`, `mcp_tool_use_id`, `custom_tool_use_id`, `steering_target_input_id`) are rewritten to the
+        new IDs. `sequence` restarts at 1; `occurred_at` and `processed_at` keep the source's values. The fork's own
         events follow the copies, and its first turn rebuilds the brain's context from them without a runtime notice.
 
 
         Inherited from the source: the frozen agent snapshot (agent version, session overrides, frozen skills),
-        `bma_harness`, `environment_id`, the `bma_placement` request, `resources` (the same files at the same mount
-        paths under new resource IDs, the same memory stores), `bma_executor_config` and, unless the body names others,
-        `vault_ids`. Not inherited: `metadata`, `bma_model_override` (null on the fork), usage, session tool grants,
+        `harness`, `environment_id`, the `placement` request, `resources` (the same files at the same mount
+        paths under new resource IDs, the same memory stores), `executor_config` and, unless the body names others,
+        `vault_ids`. Not inherited: `metadata`, `model_override` (null on the fork), usage, session tool grants,
         queued or running inputs, and the source's executor binding. A fork copies the conversation only: no file is
         copied, snapshotted or rolled back. The fork gets its machine from the same environment by the usual rules: on a
         persistent or bring-your-own machine it works in that machine's workspace as it is now; a pool machine is a new,
@@ -19554,7 +19554,7 @@ paths:
         `agent.history_rebuild`) can be forked; a session whose brain runs on its machine must have run on one. The
         source may be archived. A source that is deleted, unknown or in another workspace is 404 (without an
         `error.code`). The fork and its source have independent lifecycles: archiving or deleting either leaves the
-        other unchanged. The answer carries `bma_forked_from` with the source and the cut. No webhook is delivered for
+        other unchanged. The answer carries `forked_from` with the source and the cut. No webhook is delivered for
         the new session.
 
 
@@ -19596,9 +19596,9 @@ paths:
         | --- | --- | --- | --- | --- |
 
         | 400 | `invalid_request_error` | `fork_point_invalid` | Both `through_input_id` and `before_input_id` are
-        given; the named ID is unknown or is not the `bma_input_id` of the `user.message` that opened a turn of the
+        given; the named ID is unknown or is not the `input_id` of the `user.message` that opened a turn of the
         source (a steering message, for example); or a turn before the cut has not ended (for `through_input_id`, the
-        named turn too). | Name the bma_input_id of a turn's opening user.message whose earlier turns have ended
+        named turn too). | Name the input_id of a turn's opening user.message whose earlier turns have ended
         (through_input_id needs that turn ended too), or wait for the running turn to end. |
 
         | 400 | `invalid_request_error` | `fork_too_large` | The conversation before the cut has more than 10000 events
@@ -19694,7 +19694,7 @@ paths:
           when: The body has a member that is not one of `through_input_id`, `before_input_id`, `title`, `metadata` and
             `vault_ids`, or one of them has the wrong type (the message names it).
         - code: fork_point_invalid
-          when: Both `through_input_id` and `before_input_id` are given; the named ID is unknown or is not the `bma_input_id` of
+          when: Both `through_input_id` and `before_input_id` are given; the named ID is unknown or is not the `input_id` of
             the `user.message` that opened a turn of the source (a steering message, for example); or a turn before the
             cut has not ended (for `through_input_id`, the named turn too).
         - code: fork_unsupported
@@ -19754,7 +19754,7 @@ paths:
                 experiment: shorter-summary
       responses:
         "200":
-          description: The new session (idle), the same shape as the answer of POST /v1/sessions, with `bma_forked_from`.
+          description: The new session (idle), the same shape as the answer of POST /v1/sessions, with `forked_from`.
           content:
             application/json:
               schema:
@@ -19809,11 +19809,11 @@ paths:
                 created_at: 2026-11-24T06:12:40.512345Z
                 updated_at: 2026-11-24T06:12:40.512345Z
                 archived_at: null
-                bma_harness:
+                harness:
                   kind: embedded
                   agent: go
-                bma_model_override: null
-                bma_forked_from:
+                model_override: null
+                forked_from:
                   session_id: ses_agrayjfnmb7flboqsiyvw37baa
                   through_input_id: null
                   before_input_id: ain_agrayj3mqb4mjnn5r3bv5rbg2a
@@ -20486,10 +20486,10 @@ paths:
       summary: List a session's tool grants
       description: >-
         Lists the tool grants of a session. A grant is made when a user answers a permission request with a
-        `user.tool_confirmation` event whose `result` is `allow` and `bma_scope` is `session`. While a grant is active,
+        `user.tool_confirmation` event whose `result` is `allow` and `scope` is `session`. While a grant is active,
         the platform itself answers allow to every later permission request of the same session that the grant covers
-        (see `tool_name` and `input_pattern`): that `user.tool_confirmation` carries `bma_responder: "platform"` and the
-        grant's ID in `bma_tool_grant_id`, and the turn does not stop at `requires_action`. Revoked grants stay in the
+        (see `tool_name` and `input_pattern`): that `user.tool_confirmation` carries `responder: "platform"` and the
+        grant's ID in `tool_grant_id`, and the turn does not stop at `requires_action`. Revoked grants stay in the
         list with `revoked_at` set. The answer holds every grant of the session in one page, oldest first (by
         `granted_at`, then `id`); the endpoint takes no `limit` or cursor parameter and `next_page` is always null. An
         archived session's grants are listed as well. Read-only: it changes nothing and is naturally idempotent. A
@@ -20730,7 +20730,7 @@ paths:
       summary: List skills
       description: >-
         Lists the live skills of the request workspace, newest first (by creation time, then ID), each with the metadata
-        of its latest version. List items omit `bma_skill_md` and `bma_files`; retrieve a skill for them. Pagination is
+        of its latest version. List items omit `skill_md` and `files`; retrieve a skill for them. Pagination is
         cursor based: `limit` defaults to 100 and is at most 100, and a non-null `next_page` is sent back as `page` for
         the following page (null on the last page). The order cannot be changed, and `order`, `include_archived` and
         `created_at[...]` are ignored. Only skills of the request workspace are listed: deleted skills and skills of
@@ -20857,7 +20857,7 @@ paths:
         - name: owner_project_id
           in: query
           required: false
-          description: "Owning workspace to list, as its `proj_` ID or the `bma_owner.project_id` a skill shows: the request
+          description: "Owning workspace to list, as its `proj_` ID or the `owner.project_id` a skill shows: the request
             workspace lists its skills, another workspace answers an empty page (select a workspace with the
             `bma-workspace-id` header). A value that is neither is a 400."
           schema:
@@ -20879,10 +20879,10 @@ paths:
                       type: custom
                     created_at: 2026-11-20T09:14:03.530412Z
                     updated_at: 2026-11-22T16:40:11.231877Z
-                    bma_name: pdf-tools
-                    bma_revision: 2
-                    bma_description: Extract text and tables from PDF files with the bundled scripts.
-                    bma_owner:
+                    name: pdf-tools
+                    revision: 2
+                    description: Extract text and tables from PDF files with the bundled scripts.
+                    owner:
                       kind: project
                       project_id: 01a0fba0-9400-7c9e-8f41-0d2b7a6c3e18
                   - type: skill
@@ -20893,10 +20893,10 @@ paths:
                       type: custom
                     created_at: 2026-11-18T11:02:45.334208Z
                     updated_at: 2026-11-18T11:02:45.334208Z
-                    bma_name: release-notes
-                    bma_revision: 1
-                    bma_description: Draft release notes from merged pull requests and the changelog.
-                    bma_owner:
+                    name: release-notes
+                    revision: 1
+                    description: Draft release notes from merged pull requests and the changelog.
+                    owner:
                       kind: project
                       project_id: 01a0fba0-9400-7c9e-8f41-0d2b7a6c3e18
                 next_page: null
@@ -20912,11 +20912,11 @@ paths:
       summary: Create a skill
       description: >-
         Creates a skill in the request workspace from a `multipart/form-data` upload (`files` parts, or one zip
-        `archive`) and stores the upload as its first version (`bma_revision` 1). The SKILL.md frontmatter `name`
-        becomes the skill's immutable `bma_name` and must equal the name of the upload's top-level directory (an upload
+        `archive`) and stores the upload as its first version (`revision` 1). The SKILL.md frontmatter `name`
+        becomes the skill's immutable `name` and must equal the name of the upload's top-level directory (an upload
         with SKILL.md at its root is stored under a directory of that name). Names are not unique: uploading the same
         name again creates another skill; add a version to an existing skill with Create a skill version. The answer is
-        the skill as retrieve shows it, including `bma_skill_md` and `bma_files`. Send `Idempotency-Key` to make retries
+        the skill as retrieve shows it, including `skill_md` and `files`. Send `Idempotency-Key` to make retries
         safe: for 24 hours the same key with the same upload (path, display name, owner and every file) replays the
         first answer, the same key with a different upload is a 400, and one sent while the first is still running is a
         409. A request refused before it ran (400, 403, 404, 413) or a 5xx frees the key. Without a key, an SDK retry
@@ -21061,13 +21061,13 @@ paths:
                   type: custom
                 created_at: 2026-11-20T09:14:03.530412Z
                 updated_at: 2026-11-20T09:14:03.530412Z
-                bma_name: pdf-tools
-                bma_revision: 1
-                bma_description: Extract text and tables from PDF files with the bundled scripts.
-                bma_owner:
+                name: pdf-tools
+                revision: 1
+                description: Extract text and tables from PDF files with the bundled scripts.
+                owner:
                   kind: project
                   project_id: 01a0fba0-9400-7c9e-8f41-0d2b7a6c3e18
-                bma_skill_md: |
+                skill_md: |
                   ---
                   name: pdf-tools
                   description: Extract text and tables from PDF files with the bundled scripts.
@@ -21075,7 +21075,7 @@ paths:
                   # PDF tools
 
                   Run `scripts/extract.py <file.pdf>` to print the text of every page.
-                bma_files:
+                files:
                   - path: SKILL.md
                     size: 184
                   - path: scripts/extract.py
@@ -21093,7 +21093,7 @@ paths:
       summary: Retrieve a skill
       description: >-
         Retrieves one live skill of the request workspace with the metadata of its latest version, the text of that
-        version's SKILL.md (`bma_skill_md`) and its file list (`bma_files`). Reading has no side effects. A skill that
+        version's SKILL.md (`skill_md`) and its file list (`files`). Reading has no side effects. A skill that
         was deleted, belongs to another workspace or organization, or does not exist is the same 404, so the answer
         never reveals skills outside the request workspace.
 
@@ -21179,13 +21179,13 @@ paths:
                   type: custom
                 created_at: 2026-11-20T09:14:03.530412Z
                 updated_at: 2026-11-22T16:40:11.231877Z
-                bma_name: pdf-tools
-                bma_revision: 2
-                bma_description: Extract text and tables from PDF files with the bundled scripts.
-                bma_owner:
+                name: pdf-tools
+                revision: 2
+                description: Extract text and tables from PDF files with the bundled scripts.
+                owner:
                   kind: project
                   project_id: 01a0fba0-9400-7c9e-8f41-0d2b7a6c3e18
-                bma_skill_md: |
+                skill_md: |
                   ---
                   name: pdf-tools
                   description: Extract text and tables from PDF files with the bundled scripts.
@@ -21194,7 +21194,7 @@ paths:
 
                   Run `scripts/extract.py <file.pdf>` to print the text of every page.
                   Run `scripts/tables.py <file.pdf>` to export its tables as CSV.
-                bma_files:
+                files:
                   - path: SKILL.md
                     size: 248
                   - path: scripts/extract.py
@@ -21311,9 +21311,9 @@ paths:
         - Skills
       summary: List skill versions
       description: >-
-        Lists the live versions of a skill of the request workspace, newest first (highest `bma_revision` first);
+        Lists the live versions of a skill of the request workspace, newest first (highest `revision` first);
         deleted versions are not listed. Pagination is cursor based: `limit` defaults to 20 and is at most 1,000, and a
-        non-null `next_page` (the `bma_revision` of the page's last version, as a decimal string) is sent back as `page`
+        non-null `next_page` (the `revision` of the page's last version, as a decimal string) is sent back as `page`
         for the following page; it is null on the last page. The order cannot be changed, and `order` and
         `include_archived` are ignored. A skill that was deleted, belongs to another workspace or does not exist is a
         404.
@@ -21418,14 +21418,14 @@ paths:
                     name: pdf-tools
                     description: Extract text and tables from PDF files with the bundled scripts.
                     created_at: 2026-11-22T16:40:11.207593Z
-                    bma_revision: 2
+                    revision: 2
                   - type: skill_version
                     id: skr_agq7qo75rj5bddb6f6owwsq6ku
                     skill_id: skl_agq7qo75pb6s5gqqjnxy4li4a4
                     name: pdf-tools
                     description: Extract text and tables from PDF files with the bundled scripts.
                     created_at: 2026-11-20T09:14:03.530412Z
-                    bma_revision: 1
+                    revision: 1
                 next_page: null
         4XX:
           $ref: "#/components/responses/Error"
@@ -21439,9 +21439,9 @@ paths:
       summary: Create a skill version
       description: >-
         Uploads a new version of an existing skill of the request workspace as `multipart/form-data` `files` parts (the
-        `archive`, `display_name` and `bma_owner` parts of create are not accepted here). The SKILL.md frontmatter
-        `name` must equal the skill's name (`bma_name`); the top-level directory itself is not checked against it. The
-        new version gets the next `bma_revision` (revisions of deleted versions are never reused) and becomes the
+        `archive`, `display_name` and `owner` parts of create are not accepted here). The SKILL.md frontmatter
+        `name` must equal the skill's name (`name`); the top-level directory itself is not checked against it. The
+        new version gets the next `revision` (revisions of deleted versions are never reused) and becomes the
         skill's `latest_version_id`; the skill's `updated_at` changes and its `display_name` stays. `Idempotency-Key` is
         honored as on create: for 24 hours the same key with the same files replays the first answer, with different
         files it is a 400, and while the first is still running a 409; a request refused before it ran or a 5xx frees
@@ -21601,7 +21601,7 @@ paths:
                 name: pdf-tools
                 description: Extract text and tables from PDF files with the bundled scripts.
                 created_at: 2026-11-22T16:40:11.207593Z
-                bma_revision: 2
+                revision: 2
         4XX:
           $ref: "#/components/responses/Error"
         5XX:
@@ -21615,7 +21615,7 @@ paths:
       summary: Retrieve a skill version
       description: >-
         Retrieves one live version of a skill of the request workspace, by its `skr_` ID or as `latest` (the live
-        version with the highest `bma_revision`). Reading has no side effects. A deleted, unknown or malformed version
+        version with the highest `revision`). Reading has no side effects. A deleted, unknown or malformed version
         is a 404 without an `error.code`; a skill that was deleted, belongs to another workspace or does not exist is a
         404 `not_found`.
 
@@ -21689,7 +21689,7 @@ paths:
           in: path
           required: true
           description: "The version: its ID (`skr_` followed by 26 lowercase base32 characters), or `latest` for the live version
-            with the highest `bma_revision`."
+            with the highest `revision`."
           example: skr_agraiijgy55wfjpqnqpd3czpsa
           schema:
             type: string
@@ -21707,7 +21707,7 @@ paths:
                 name: pdf-tools
                 description: Extract text and tables from PDF files with the bundled scripts.
                 created_at: 2026-11-22T16:40:11.207593Z
-                bma_revision: 2
+                revision: 2
         4XX:
           $ref: "#/components/responses/Error"
         5XX:
@@ -21721,7 +21721,7 @@ paths:
       description: >-
         Deletes one version of a skill of the request workspace, by its `skr_` ID or as `latest`, and removes its stored
         archive. Any version may go while another remains; when the deleted one was the latest, the newest remaining
-        version becomes the skill's `latest_version_id`, and the skill's `updated_at` changes. Its `bma_revision` is
+        version becomes the skill's `latest_version_id`, and the skill's `updated_at` changes. Its `revision` is
         never given to a later version. The only remaining version cannot be deleted (400 without an `error.code`):
         upload a replacement first, or delete the skill. Deleting is not idempotent: a version that is already deleted,
         unknown or malformed is a 404 without an `error.code`.
@@ -21801,7 +21801,7 @@ paths:
           in: path
           required: true
           description: "The version to delete: its ID (`skr_` followed by 26 lowercase base32 characters), or `latest` for the
-            live version with the highest `bma_revision`."
+            live version with the highest `revision`."
           example: skr_agraiijgy55wfjpqnqpd3czpsa
           schema:
             type: string
@@ -21831,7 +21831,7 @@ paths:
         `application/octet-stream`. The archive holds the version's files under one top-level directory (for example
         `pdf-tools/SKILL.md` and `pdf-tools/scripts/extract.py`); an upload made with SKILL.md at its root is stored,
         and downloaded, under a directory named after the skill. `latest` downloads the live version with the highest
-        `bma_revision`. A deleted, unknown or malformed version is a 404 without an `error.code`; a skill that was
+        `revision`. A deleted, unknown or malformed version is a 404 without an `error.code`; a skill that was
         deleted, belongs to another workspace or does not exist is a 404 `not_found`.
 
 
@@ -21905,7 +21905,7 @@ paths:
           in: path
           required: true
           description: "The version to download: its ID (`skr_` followed by 26 lowercase base32 characters), or `latest` for the
-            live version with the highest `bma_revision`."
+            live version with the highest `revision`."
           example: latest
           schema:
             type: string
@@ -25500,8 +25500,8 @@ components:
         - updated_at
         - archived_at
       type: object
-      description: The agent as it was at one version. Version items carry no `bma_input_capabilities` or
-        `bma_session_harness_capabilities`.
+      description: The agent as it was at one version. Version items carry no `input_capabilities` or
+        `harness_capabilities`.
       required:
         - id
         - type
@@ -25546,7 +25546,7 @@ components:
             - "null"
         tools:
           description: Tools at this version in normalized form (`agent_toolset_20260401` with every built-in tool listed, an
-            `mcp_toolset` per MCP server, `custom` tools and, when set, the `bma_image_generation_20261201` extension
+            `mcp_toolset` per MCP server, `custom` tools and, when set, the `image_generation_20261201` extension
             entry); `[]` for none.
           type: array
           items:
@@ -25558,7 +25558,7 @@ components:
           items:
             type: object
         mcp_servers:
-          description: MCP servers at this version, each with `type` `url`, `name`, `url` and, when set, `bma_auth`; `[]` for none.
+          description: MCP servers at this version, each with `type` `url`, `name`, `url` and, when set, `auth`; `[]` for none.
           type: array
           items:
             type: object
@@ -25589,11 +25589,11 @@ components:
             - string
             - "null"
           format: date-time
-        bma_harness:
+        harness:
           description: "BMA extension, present only when set: where the agent's brain runs. `kind` is `embedded`, `acp` or
             `executor`; `executor` also names the executor in `agent` (lowercase, 1 to 64 characters)."
           type: object
-        bma_requirements:
+        requirements:
           description: "BMA extension, present only when set: what a machine must offer to run the agent's sessions. `hands.os`
             lists acceptable systems (any of `linux`, `macos`, `windows`) and `hands.capabilities` the capabilities all
             required (`shell`, `files`, `terminal`, `display`, `computer_use`, `session_files`, `chrome`)."
@@ -25654,7 +25654,7 @@ components:
             - $ref: "#/components/schemas/APIKeyOrganizationScope"
             - $ref: "#/components/schemas/APIKeyWorkspaceScope"
           description: '`{"type": "workspace", "workspace_id": "proj_…"}` for a key that acts in exactly one workspace; `{"type":
-            "organization"}` for an admin key, and for a key of several workspaces (see `bma_workspace_ids`).'
+            "organization"}` for an admin key, and for a key of several workspaces (see `workspace_ids`).'
         status:
           type: string
           enum:
@@ -25683,9 +25683,9 @@ components:
         - status
         - type
       description: "An organization API key's metadata; the secret is returned only once, by the create call. Besides the
-        official fields BMA returns `bma_role` (`admin`: acts in every workspace; `member`: acts in the workspaces of
-        `bma_workspace_ids`), `bma_workspace_ids` (the `proj_…` IDs the key acts in; empty for an admin key) and
-        `bma_last_used_at` (when the key last authenticated a request, at most about a minute stale; null when never)."
+        official fields BMA returns `role` (`admin`: acts in every workspace; `member`: acts in the workspaces of
+        `workspace_ids`), `workspace_ids` (the `proj_…` IDs the key acts in; empty for an admin key) and
+        `last_used_at` (when the key last authenticated a request, at most about a minute stale; null when never)."
     APIKeyCreatedBy:
       type: object
       properties:
@@ -25867,7 +25867,7 @@ components:
         - updated_at
       description: "An environment: the configuration sessions run in, with its name, description and metadata, owned by one
         workspace. A machine granted to the workspace is also listed as an environment (`self_hosted`, with the
-        machine's `mch_` ID and a `bma_machine` object)."
+        machine's `mch_` ID and a `machine` object)."
     BetaEnvironmentDeleteResponse:
       type: object
       properties:
@@ -25999,7 +25999,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/BetaManagedAgentsMCPServerURLDefinition"
-          description: MCP servers the agent connects to, each with `type`, `name` and `url` (and `bma_auth` when set); `[]` for
+          description: MCP servers the agent connects to, each with `type`, `name` and `url` (and `auth` when set); `[]` for
             none.
         metadata:
           type: object
@@ -26040,7 +26040,7 @@ components:
               - $ref: "#/components/schemas/BetaManagedAgentsCustomTool"
           description: "Tools of the agent in normalized form: an `agent_toolset_20260401` lists every built-in tool with its
             resolved setting, and every MCP server has an `mcp_toolset`. BMA may also return its
-            `bma_image_generation_20261201` entry. `[]` for none."
+            `image_generation_20261201` entry. `[]` for none."
         type:
           type: string
           const: agent
@@ -26070,8 +26070,8 @@ components:
         - updated_at
         - version
       description: "An agent: a named, versioned definition (model, system prompt, tools, MCP servers, skills) that sessions
-        run. BMA also returns the `bma_harness` and `bma_requirements` extension members when they are set, and on list
-        and retrieve of the current version `bma_input_capabilities` and `bma_session_harness_capabilities`."
+        run. BMA also returns the `harness` and `requirements` extension members when they are set, and on list
+        and retrieve of the current version `input_capabilities` and `harness_capabilities`."
     BetaManagedAgentsAgentAutoEvaluatedPermission:
       anyOf:
         - $ref: "#/components/schemas/BetaManagedAgentsAgentAutoEvaluatedPermissionAllow"
@@ -29011,8 +29011,8 @@ components:
               - $ref: "#/components/schemas/BetaManagedAgentsUserDefineOutcomeEvent"
               - $ref: "#/components/schemas/BetaManagedAgentsUserToolResultEvent"
               - $ref: "#/components/schemas/BetaManagedAgentsSystemMessageEvent"
-          description: The events of the request as stored, in order, each with its `id`, `bma_sequence` and (for a
-            `user.message`) `bma_input_id`; `processed_at` is absent until the event is processed.
+          description: The events of the request as stored, in order, each with its `id`, `sequence` and (for a
+            `user.message`) `input_id`; `processed_at` is absent until the event is processed.
       description: Events that were successfully sent to the session.
     BetaManagedAgentsServerToolUsage:
       type: object
@@ -31784,9 +31784,9 @@ components:
         - type
       description: "Network policy without outbound restrictions: the environment's machines may reach any host. The policy of
         a new `cloud` environment unless the request sets another."
-    BmaAgentHarness:
+    AgentHarness:
       type: object
-      description: The brain of an agent (`bma_harness`), written on create and update and read back. `default` (or null) is
+      description: The brain of an agent (`harness`), written on create and update and read back. `default` (or null) is
         the platform's default brain and reads back as an omitted field.
       required:
         - kind
@@ -31808,17 +31808,17 @@ components:
           description: The embedded or ACP agent, or an external executor id declared in the machine agent capability; not allowed
             for kind `default`.
       additionalProperties: false
-    BmaAgentRequirements:
+    AgentRequirements:
       type: object
-      description: "What an agent requires of the machine that is its hands (`bma_requirements`): a constraint, not a
-        location. Where the brain and hands run is decided by the environment (`bma_placement`) and the scheduler
+      description: "What an agent requires of the machine that is its hands (`requirements`): a constraint, not a
+        location. Where the brain and hands run is decided by the environment (`placement`) and the scheduler
         matches these requirements against the environment's candidates. Changing it creates a new agent version.
         Omitted or null means no requirement (the current behavior)."
       properties:
         hands:
-          $ref: "#/components/schemas/BmaHandsRequirements"
+          $ref: "#/components/schemas/HandsRequirements"
       additionalProperties: false
-    BmaEnvironmentBrainPlacement:
+    EnvironmentBrainPlacement:
       type: object
       description: Where the environment runs the brain.
       properties:
@@ -31833,37 +31833,37 @@ components:
             brain. Omitted: derived from the environment and the agent's brain. A brain that does not fit the location
             is 400 `invalid_request_error` with `bma_error_code` `harness_unavailable` when a session is created."
         machines:
-          $ref: "#/components/schemas/BmaPlacementMachineSelector"
+          $ref: "#/components/schemas/PlacementMachineSelector"
         prefer:
           type: array
           items:
-            $ref: "#/components/schemas/BmaPlacementPreference"
+            $ref: "#/components/schemas/PlacementPreference"
       additionalProperties: false
-    BmaEnvironmentDesktop:
+    EnvironmentDesktop:
       type: object
-      description: Desktop defaults of an environment (`bma_desktop`).
+      description: Desktop defaults of an environment (`desktop`).
       properties:
         wallpaper:
           anyOf:
-            - $ref: "#/components/schemas/BmaEnvironmentWallpaper"
+            - $ref: "#/components/schemas/EnvironmentWallpaper"
             - type: "null"
       additionalProperties: false
-    BmaEnvironmentHandsPlacement:
+    EnvironmentHandsPlacement:
       type: object
       description: Where the hands (the machine tools run on) come from.
       properties:
         machines:
-          $ref: "#/components/schemas/BmaPlacementMachineSelector"
+          $ref: "#/components/schemas/PlacementMachineSelector"
         prefer:
           type: array
           items:
-            $ref: "#/components/schemas/BmaPlacementPreference"
+            $ref: "#/components/schemas/PlacementPreference"
       additionalProperties: false
-    BmaEnvironmentHarness:
+    EnvironmentHarness:
       type: object
-      description: "The brain of an environment (`bma_harness`): it runs the environment's sessions whose session and agent
+      description: "The brain of an environment (`harness`): it runs the environment's sessions whose session and agent
         name no brain. Same shape and values as the agent's, without `executor`. A session's brain is resolved when it
-        is created: the session's `bma_harness`, else the agent's, else the environment's, else the platform default; an
+        is created: the session's `harness`, else the agent's, else the environment's, else the platform default; an
         omitted, null or `default` value names none (it inherits) and is never stored as a brain."
       required:
         - kind
@@ -31882,9 +31882,9 @@ components:
           type: string
           description: The embedded or ACP agent; not allowed for kind `default`.
       additionalProperties: false
-    BmaEnvironmentMachine:
+    EnvironmentMachine:
       type: object
-      description: The machine an environment is projected from (`bma_machine`); read-only.
+      description: The machine an environment is projected from (`machine`); read-only.
       required:
         - machine_id
         - source_kind
@@ -31895,7 +31895,7 @@ components:
         source_kind:
           $ref: "#/components/schemas/MachineSourceKind"
         lease:
-          $ref: "#/components/schemas/BmaEnvironmentMachineLease"
+          $ref: "#/components/schemas/EnvironmentMachineLease"
         harnesses:
           type: array
           description: Ids of the hosted agents the machine's executor declared (for example `dsh`, `claude-code`), so a client
@@ -31912,7 +31912,7 @@ components:
           description: Read-back of the owner's switch "allow a remote brain to use this machine" (executor capability
             `remote_brain`); it can only be changed in the executor's local configuration. False when absent.
       additionalProperties: false
-    BmaEnvironmentMachineLease:
+    EnvironmentMachineLease:
       type: object
       description: Who runs on a persistent machine; sessions borrowing it run their turns one at a time and the rest wait.
       required:
@@ -31927,22 +31927,22 @@ components:
           type: integer
           minimum: 0
       additionalProperties: false
-    BmaEnvironmentPlacement:
+    EnvironmentPlacement:
       type: object
       description: Where an environment puts the brain and where the hands come from, and how the scheduler waits
-        (`bma_placement` on an environment). A change only affects sessions bound after it; a bound session keeps its
-        machines. Not accepted (400 `invalid_request_error`) on an environment projected from a machine (`bma_machine`),
+        (`placement` on an environment). A change only affects sessions bound after it; a bound session keeps its
+        machines. Not accepted (400 `invalid_request_error`) on an environment projected from a machine (`machine`),
         whose placement is derived. A `self_hosted` environment needs `hands.machines`; a `cloud` environment without it
         uses its own pool. Mixing cloud and BYO hands is 400.
       properties:
         brain:
-          $ref: "#/components/schemas/BmaEnvironmentBrainPlacement"
+          $ref: "#/components/schemas/EnvironmentBrainPlacement"
         hands:
-          $ref: "#/components/schemas/BmaEnvironmentHandsPlacement"
+          $ref: "#/components/schemas/EnvironmentHandsPlacement"
         scheduling:
-          $ref: "#/components/schemas/BmaEnvironmentScheduling"
+          $ref: "#/components/schemas/EnvironmentScheduling"
       additionalProperties: false
-    BmaEnvironmentScheduling:
+    EnvironmentScheduling:
       type: object
       description: How the scheduler waits when a choice is blocked by something that can change (a machine offline, draining,
         full or leased by another session). A choice that no declared machine can ever satisfy is rejected when the
@@ -31968,7 +31968,7 @@ components:
             disconnect. Applies to `machine` and `colocated` brains; a platform-hosted brain is moved to another host
             instead. Default 600.
       additionalProperties: false
-    BmaEnvironmentWallpaper:
+    EnvironmentWallpaper:
       type: object
       required:
         - file_id
@@ -31977,12 +31977,12 @@ components:
           type: string
           description: A file of the Files API shown as the default wallpaper of new desktops.
       additionalProperties: false
-    BmaFileLabels:
+    FileLabels:
       description: A file's caller-defined string labels (native File.metadata).
       type: object
       additionalProperties:
         type: string
-    BmaHandsRequirements:
+    HandsRequirements:
       type: object
       description: Requirements of the hands machine. Every listed value must hold (AND across `os` as one set and across all
         `capabilities`); an omitted or empty list adds no requirement.
@@ -32014,9 +32014,9 @@ components:
               - session_files
               - chrome
       additionalProperties: false
-    BmaMCPServerAuth:
+    MCPServerAuth:
       type: object
-      description: The project secret an MCP server authenticates with (`bma_auth`); reads never return the secret.
+      description: The project secret an MCP server authenticates with (`auth`); reads never return the secret.
       required:
         - type
         - secret_id
@@ -32036,7 +32036,7 @@ components:
           type: string
           description: Required with `sigv4`, rejected otherwise.
       additionalProperties: false
-    BmaPlacementMachineSelector:
+    PlacementMachineSelector:
       type: object
       description: Which machines a role may use; give exactly one of `ids` and `labels`. Machines must exist and be granted
         to the project (404 `not_found_error` otherwise). Labels are what the machine's executor reports about itself
@@ -32060,7 +32060,7 @@ components:
             type: string
             maxLength: 69
       additionalProperties: false
-    BmaPlacementPreference:
+    PlacementPreference:
       type: object
       description: A soft preference used when scoring candidates; never excludes a machine.
       required:
@@ -32079,9 +32079,9 @@ components:
           minimum: 1
           maximum: 100
       additionalProperties: false
-    BmaSessionExecutorConfig:
+    SessionExecutorConfig:
       type: object
-      description: Turn settings of a session whose brain runs in an executor (`bma_executor_config`). Every turn's
+      description: Turn settings of a session whose brain runs in an executor (`executor_config`). Every turn's
         `turn.start` config carries them as they are; the platform checks only type and length, and the executor decides
         whether a directory is allowed or a level exists (a value it refuses fails the turn). No Managed Agents
         equivalent; the closest is the per-query options of the Claude Agent SDK (`cwd`, `effort`).
@@ -32128,7 +32128,7 @@ components:
               - type: number
               - type: boolean
       additionalProperties: false
-    BmaSessionForkedFrom:
+    SessionForkedFrom:
       type: object
       description: The session this one was forked from and where its conversation was cut (read-only). At most one of
         `through_input_id` and `before_input_id` is set; both null when the source had no ended turn. The input ids are
@@ -32153,12 +32153,12 @@ components:
         inherited_through_sequence:
           type: integer
           minimum: 0
-          description: The `bma_sequence` of the last copied event in this session (0 for none); events up to it were inherited, a
+          description: The `sequence` of the last copied event in this session (0 for none); events up to it were inherited, a
             client draws its "forked here" divider after it.
       additionalProperties: false
-    BmaSessionHarness:
+    SessionHarness:
       type: object
-      description: The session's brain (`bma_harness`). On create it overrides the agent's brain for this session (same values
+      description: The session's brain (`harness`). On create it overrides the agent's brain for this session (same values
         as the agent's; `placement` is not accepted); on read it adds where the environment runs the brain.
       required:
         - kind
@@ -32177,20 +32177,20 @@ components:
           description: Where the environment runs an `acp` brain, derived from the environment and read only; `sandbox` for a
             cloud environment. An `embedded` brain always runs on the server and has none.
       additionalProperties: false
-    BmaSessionPlacement:
+    SessionPlacement:
       type: object
-      description: "Read-only placement of a session (`bma_placement` on a session response): what the scheduler bound, read
+      description: "Read-only placement of a session (`placement` on a session response): what the scheduler bound, read
         from the session's binding, brain and hands apart. Each change of it is also reported as a
-        `session.bma_placement` event."
+        `session.placement` event."
       required:
         - brain
         - hands
         - status
       properties:
         brain:
-          $ref: "#/components/schemas/BmaSessionPlacementRole"
+          $ref: "#/components/schemas/SessionPlacementRole"
         hands:
-          $ref: "#/components/schemas/BmaSessionPlacementRole"
+          $ref: "#/components/schemas/SessionPlacementRole"
         status:
           type: string
           enum:
@@ -32199,10 +32199,10 @@ components:
             - unbound
             - failed
           description: "The worst of the two roles: `failed`, else `queued` (waiting for something that can change; see the latest
-            `session.bma_placement` event), else `unbound` (a machine has not been claimed yet: pool hands are claimed
+            `session.placement` event), else `unbound` (a machine has not been claimed yet: pool hands are claimed
             at the first machine tool), else `bound`."
       additionalProperties: false
-    BmaSessionPlacementMachine:
+    SessionPlacementMachine:
       type: object
       required:
         - machine_id
@@ -32210,23 +32210,23 @@ components:
         machine_id:
           $ref: "#/components/schemas/MachineID"
       additionalProperties: false
-    BmaSessionPlacementRequest:
+    SessionPlacementRequest:
       type: object
-      description: "Per-session choice of machines (`bma_placement` on session create). Each machine must be among the
+      description: "Per-session choice of machines (`placement` on session create). Each machine must be among the
         environment's candidates, else 400 `invalid_request_error` with `bma_error_code` `placement_unsatisfiable`; an
         unknown or ungranted machine is 404 `not_found_error`. Omitted: the scheduler chooses. A BYO hands machine whose
         owner has not allowed a remote brain, with the brain on another machine, is 403 `permission_error` with
         `bma_error_code` `remote_brain_not_allowed` (a platform-hosted brain is not restricted by that switch)."
       properties:
         brain:
-          $ref: "#/components/schemas/BmaSessionPlacementMachine"
+          $ref: "#/components/schemas/SessionPlacementMachine"
         hands:
-          $ref: "#/components/schemas/BmaSessionPlacementMachine"
+          $ref: "#/components/schemas/SessionPlacementMachine"
       additionalProperties: false
-    BmaSessionPlacementRole:
+    SessionPlacementRole:
       type: object
       description: Where one role of the session is bound, and the role's own status. The values are those of the role's
-        `session.bma_placement` events.
+        `session.placement` events.
       required:
         - machine_id
         - status
@@ -32266,9 +32266,9 @@ components:
           type: string
           description: "Brain only, when not `bound`: `offline` for `queued`, `brain_unavailable` for `failed`."
       additionalProperties: false
-    BmaSessionWaiting:
+    SessionWaiting:
       type: object
-      description: "What a session's turn waits for (`bma_waiting` on a session response): `desktop_in_use` is the desktop of
+      description: "What a session's turn waits for (`waiting` on a session response): `desktop_in_use` is the desktop of
         `machine_id`, held by another session's turn."
       required:
         - reason
@@ -32292,9 +32292,9 @@ components:
           format: date-time
           description: When the session started waiting.
       additionalProperties: false
-    BmaToolResultFile:
+    ToolResultFile:
       type: object
-      description: A session file a tool call created (`agent.tool_result.bma_files`), for example an image of the platform
+      description: A session file a tool call created (`agent.tool_result.files`), for example an image of the platform
         tool `generate_image`. Read it with `GET /v1/files/{file_id}/content`.
       required:
         - file_id
@@ -34268,7 +34268,7 @@ components:
         - size_bytes
         - type
       description: "A file of a workspace: one uploaded with `POST /v1/files` or produced by an agent in a session. BMA also
-        returns the extension fields `bma_sha256` (content digest) and `bma_metadata` (labels), and `bma_delivered` on
+        returns the extension fields `sha256` (content digest) and `metadata` (labels), and `delivered` on
         session outputs listed with `scope_id`."
     ForkSessionRequest:
       type: object
@@ -34280,12 +34280,12 @@ components:
       properties:
         through_input_id:
           type: string
-          description: The `bma_input_id` (`ain_…`) of the `user.message` that opened a turn of the source; the fork includes that
+          description: The `input_id` (`ain_…`) of the `user.message` that opened a turn of the source; the fork includes that
             whole turn (its steering messages and every agent event of it). That turn and every earlier turn must have
             ended. Not combinable with `before_input_id`.
         before_input_id:
           type: string
-          description: The `bma_input_id` (`ain_…`) of the `user.message` that opened a turn of the source; the fork ends just
+          description: The `input_id` (`ain_…`) of the `user.message` that opened a turn of the source; the fork ends just
             before that turn, to ask again from there. The named turn may be queued, running or ended; every earlier
             turn must have ended. Not combinable with `through_input_id`.
         title:
@@ -34504,7 +34504,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Skill"
-          description: The skills of this page, newest first, without `bma_skill_md` and `bma_files`.
+          description: The skills of this page, newest first, without `skill_md` and `files`.
         next_page:
           type:
             - string
@@ -34522,12 +34522,12 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SkillVersion"
-          description: The live versions of this page, highest `bma_revision` first.
+          description: The live versions of this page, highest `revision` first.
         next_page:
           type:
             - string
             - "null"
-          description: Cursor of the next page, the `bma_revision` of this page's last version as a decimal string; send it as
+          description: Cursor of the next page, the `revision` of this page's last version as a decimal string; send it as
             `page` to continue. null on the last page.
       additionalProperties: false
     ListTerminalSession:
@@ -36481,14 +36481,14 @@ components:
         - $ref: "#/components/schemas/OrganizationInvite"
         - type: object
           required:
-            - bma_organization_id
-            - bma_organization_name
+            - organization_id
+            - organization_name
           properties:
-            bma_organization_id:
+            organization_id:
               type: string
               description: ID of the inviting organization (`org_…`), the value to send as `bma-organization-id` once the invite is
                 accepted.
-            bma_organization_name:
+            organization_name:
               type: string
               description: Display name of the inviting organization.
     NewWebhookEndpoint:
@@ -36847,8 +36847,8 @@ components:
     SessionBmaPlacementEvent:
       type: object
       x-bma-event: true
-      description: "Session event `session.bma_placement`: a scheduling decision for one role of the session. It only reports;
-        it triggers no action. Official clients ignore event types they do not know. Carries `bma_sequence` like every
+      description: "Session event `session.placement`: a scheduling decision for one role of the session. It only reports;
+        it triggers no action. Official clients ignore event types they do not know. Carries `sequence` like every
         other session event."
       required:
         - type
@@ -36858,8 +36858,8 @@ components:
         type:
           type: string
           enum:
-            - session.bma_placement
-          description: Always `session.bma_placement`.
+            - session.placement
+          description: Always `session.placement`.
         id:
           type: string
         processed_at:
@@ -36939,10 +36939,10 @@ components:
         - source
         - created_at
         - updated_at
-        - bma_name
-        - bma_revision
-        - bma_description
-        - bma_owner
+        - name
+        - revision
+        - description
+        - owner
       properties:
         id:
           type: string
@@ -36957,7 +36957,7 @@ components:
             unique, and unchanged when versions are added.
         latest_version_id:
           type: string
-          description: ID (`skr_...`) of the skill's latest live version, the one with the highest `bma_revision`. When the latest
+          description: ID (`skr_...`) of the skill's latest live version, the one with the highest `revision`. When the latest
             version is deleted it becomes the newest remaining one.
         source:
           $ref: "#/components/schemas/SkillSource"
@@ -36970,23 +36970,23 @@ components:
           type: string
           format: date-time
           description: When the skill last changed (RFC 3339, UTC); a version upload or version delete sets it.
-        bma_name:
+        name:
           type: string
           description: The machine-readable skill name from the SKILL.md frontmatter `name`, fixed at creation; every later
             version must carry the same name (`display_name` is the human label).
-        bma_revision:
+        revision:
           type: integer
           minimum: 1
-          description: The `bma_revision` of the latest live version.
-        bma_description:
+          description: The `revision` of the latest live version.
+        description:
           type: string
           description: The SKILL.md frontmatter `description` of the latest live version.
-        bma_owner:
+        owner:
           $ref: "#/components/schemas/SkillOwner"
-        bma_skill_md:
+        skill_md:
           type: string
           description: The full SKILL.md text of the latest live version. Returned by retrieve and create; omitted from list items.
-        bma_files:
+        files:
           type: array
           items:
             $ref: "#/components/schemas/SkillFile"
@@ -37099,7 +37099,7 @@ components:
           minLength: 1
           maxLength: 255
           description: Human-readable label, one line of 1-255 characters; not unique. Defaults to the SKILL.md `name`.
-        bma_owner:
+        owner:
           type: string
           description: 'BMA extension. The owner as JSON text, for example
             `{"kind":"project","project_id":"proj_agqpxieuab6j5d2bbuvxu3b6da"}`. Text that is not JSON, or a `project`
@@ -37124,7 +37124,7 @@ components:
         - name
         - description
         - created_at
-        - bma_revision
+        - revision
       properties:
         id:
           type: string
@@ -37139,7 +37139,7 @@ components:
           description: ID (`skl_...`) of the skill the version belongs to.
         name:
           type: string
-          description: The SKILL.md frontmatter `name` of the version; always the skill's name (`bma_name`).
+          description: The SKILL.md frontmatter `name` of the version; always the skill's name (`name`).
         description:
           type: string
           description: The SKILL.md frontmatter `description` of the version (at most 1,024 bytes).
@@ -37147,7 +37147,7 @@ components:
           type: string
           format: date-time
           description: When the version was uploaded (RFC 3339, UTC, up to microsecond precision).
-        bma_revision:
+        revision:
           type: integer
           description: The version's number within its skill. 1 for the first version and one more for each later upload; the
             number of a deleted version is never reused.
@@ -37462,7 +37462,7 @@ components:
     ToolGrant:
       type: object
       description: 'A standing allow of one tool rule for the rest of a session, made by a `user.tool_confirmation` with
-        `result: "allow"` and `bma_scope: "session"`. While `revoked_at` is null, the platform answers allow to every
+        `result: "allow"` and `scope: "session"`. While `revoked_at` is null, the platform answers allow to every
         permission request of the session whose call matches `tool_name` and `input_pattern`.'
       required:
         - type
@@ -38752,7 +38752,7 @@ components:
 x-bma-extension-fields:
   - operation: POST /v1/sessions, POST /v1/sessions/{session_id}
     direction: request
-    field: bma_model_override
+    field: model_override
     description: The one shape of a session model override. On create it needs `model` and lasts for the session
       (`expires_with_session` defaults to true unless `ttl_seconds` is sent); it replaces the deprecated
       `agent.model.api_url/api_key/api_format/context_window_tokens/max_output_tokens/auto_compact_window_tokens`, which
@@ -38766,7 +38766,7 @@ x-bma-extension-fields:
         - type: "null"
   - operation: GET /v1/sessions/{session_id}, POST /v1/sessions, POST /v1/sessions/{session_id}
     direction: response
-    field: bma_model_override
+    field: model_override
     description: The active override metadata (without the key) or null; omitted by list and by deployments that cannot read
       overrides.
     schema:
@@ -38775,201 +38775,201 @@ x-bma-extension-fields:
         - type: "null"
   - operation: POST /v1/sessions, POST /v1/sessions/{session_id}
     direction: request
-    field: bma_executor_config
+    field: executor_config
     description: The session's executor turn settings (`cwd`, `thinking_level`, BYO-only `model`), passed as they are in the
       `config` of every turn of a brain that runs in an executor. Omitted keeps them on update, an object replaces them
       as a whole, null clears them.
     schema:
       oneOf:
-        - $ref: "#/components/schemas/BmaSessionExecutorConfig"
+        - $ref: "#/components/schemas/SessionExecutorConfig"
         - type: "null"
   - operation: GET /v1/sessions, GET /v1/sessions/{session_id}, POST /v1/sessions, POST /v1/sessions/{session_id}
     direction: response
-    field: bma_executor_config
+    field: executor_config
     description: The session's executor turn settings; omitted when it has none.
     schema:
       oneOf:
-        - $ref: "#/components/schemas/BmaSessionExecutorConfig"
+        - $ref: "#/components/schemas/SessionExecutorConfig"
         - type: "null"
   - operation: POST /v1/agents, POST /v1/agents/{agent_id}
     direction: request
-    field: bma_harness
+    field: harness
     description: The brain for the agent. Omitted keeps the current one on update; changing it creates a new agent version.
     schema:
       oneOf:
-        - $ref: "#/components/schemas/BmaAgentHarness"
+        - $ref: "#/components/schemas/AgentHarness"
         - type: "null"
   - operation: GET /v1/agents, GET /v1/agents/{agent_id}, POST /v1/agents, POST /v1/agents/{agent_id}
     direction: response
-    field: bma_harness
+    field: harness
     description: The agent's non-default brain; omitted for the platform brain.
     schema:
       oneOf:
-        - $ref: "#/components/schemas/BmaAgentHarness"
+        - $ref: "#/components/schemas/AgentHarness"
         - type: "null"
   - operation: POST /v1/sessions
     direction: request
-    field: bma_harness
+    field: harness
     description: Overrides the brain for this session; omitted, null or kind `default` inherits (the agent's, else the
       environment's, else the platform default). `placement` is derived from the environment and is not accepted.
     schema:
       oneOf:
-        - $ref: "#/components/schemas/BmaSessionHarness"
+        - $ref: "#/components/schemas/SessionHarness"
         - type: "null"
   - operation: GET /v1/sessions, GET /v1/sessions/{session_id}, POST /v1/sessions, POST /v1/sessions/{session_id}
     direction: response
-    field: bma_harness
+    field: harness
     description: The session's non-default brain with where its environment runs it; omitted for the platform brain.
     schema:
       oneOf:
-        - $ref: "#/components/schemas/BmaSessionHarness"
+        - $ref: "#/components/schemas/SessionHarness"
         - type: "null"
   - operation: POST /v1/environments, POST /v1/environments/{environment_id}
     direction: request
-    field: bma_desktop
+    field: desktop
     description: Desktop defaults of the environment, such as the wallpaper of new desktops.
     schema:
       oneOf:
-        - $ref: "#/components/schemas/BmaEnvironmentDesktop"
+        - $ref: "#/components/schemas/EnvironmentDesktop"
         - type: "null"
   - operation: GET /v1/environments, GET /v1/environments/{environment_id}, POST /v1/environments, POST
       /v1/environments/{environment_id}
     direction: response
-    field: bma_desktop
+    field: desktop
     description: Desktop defaults of the environment.
     schema:
       oneOf:
-        - $ref: "#/components/schemas/BmaEnvironmentDesktop"
+        - $ref: "#/components/schemas/EnvironmentDesktop"
         - type: "null"
   - operation: GET /v1/environments, GET /v1/environments/{environment_id}, POST /v1/environments, POST
       /v1/environments/{environment_id}
     direction: response
-    field: bma_machine_pool_id
+    field: machine_pool_id
     description: The machine pool behind a cloud environment (read-only). On the legacy stack an environment is its pool, so
       it equals the environment `id`; use it as `{machine_pool_id}` of `/v1/machine_pools/{machine_pool_id}`. Absent on
-      an environment projected from a machine (`bma_machine`).
+      an environment projected from a machine (`machine`).
     schema:
       $ref: "#/components/schemas/MachinePoolID"
   - operation: POST /v1/agents, POST /v1/agents/{agent_id}
     direction: request
-    field: bma_requirements
+    field: requirements
     description: What the agent requires of its hands machine (`hands.os`, `hands.capabilities`), checked against the
       environment's candidates when a session is created. A constraint, never a location. Omitted keeps the current
       value on update, null clears it; a change creates a new agent version.
     schema:
       oneOf:
-        - $ref: "#/components/schemas/BmaAgentRequirements"
+        - $ref: "#/components/schemas/AgentRequirements"
         - type: "null"
   - operation: GET /v1/agents, GET /v1/agents/{agent_id}, POST /v1/agents, POST /v1/agents/{agent_id}
     direction: response
-    field: bma_requirements
+    field: requirements
     description: The agent's hands requirements; omitted when there are none.
     schema:
       oneOf:
-        - $ref: "#/components/schemas/BmaAgentRequirements"
+        - $ref: "#/components/schemas/AgentRequirements"
         - type: "null"
   - operation: POST /v1/environments, POST /v1/environments/{environment_id}
     direction: request
-    field: bma_harness
+    field: harness
     description: The brain of the environment's sessions whose session and agent name none. Omitted keeps the current value
       on update; null or kind `default` clears it (the platform default applies); rejected on an environment projected
       from a machine. A change only affects sessions created after it.
     schema:
       oneOf:
-        - $ref: "#/components/schemas/BmaEnvironmentHarness"
+        - $ref: "#/components/schemas/EnvironmentHarness"
         - type: "null"
   - operation: GET /v1/environments, GET /v1/environments/{environment_id}, POST /v1/environments, POST
       /v1/environments/{environment_id}
     direction: response
-    field: bma_harness
+    field: harness
     description: The environment's brain; omitted when it uses the platform default.
     schema:
       oneOf:
-        - $ref: "#/components/schemas/BmaEnvironmentHarness"
+        - $ref: "#/components/schemas/EnvironmentHarness"
         - type: "null"
   - operation: POST /v1/environments, POST /v1/environments/{environment_id}
     direction: request
-    field: bma_placement
+    field: placement
     description: Where the environment puts the brain and where the hands come from, and the scheduling timeouts. Omitted
       keeps the current value on update, null clears it (the brain location is then derived again); rejected on an
       environment projected from a machine.
     schema:
       oneOf:
-        - $ref: "#/components/schemas/BmaEnvironmentPlacement"
+        - $ref: "#/components/schemas/EnvironmentPlacement"
         - type: "null"
   - operation: GET /v1/environments, GET /v1/environments/{environment_id}, POST /v1/environments, POST
       /v1/environments/{environment_id}
     direction: response
-    field: bma_placement
+    field: placement
     description: The placement the environment declares; omitted when it declares none.
     schema:
       oneOf:
-        - $ref: "#/components/schemas/BmaEnvironmentPlacement"
+        - $ref: "#/components/schemas/EnvironmentPlacement"
         - type: "null"
   - operation: POST /v1/sessions
     direction: request
-    field: bma_placement
+    field: placement
     description: Chooses the brain and hands machine for this session among the environment's candidates; omitted lets the
       scheduler choose.
     schema:
       oneOf:
-        - $ref: "#/components/schemas/BmaSessionPlacementRequest"
+        - $ref: "#/components/schemas/SessionPlacementRequest"
         - type: "null"
   - operation: GET /v1/sessions, GET /v1/sessions/{session_id}, POST /v1/sessions, POST /v1/sessions/{session_id}
     direction: response
-    field: bma_placement
+    field: placement
     description: Where the session's brain and hands are bound and whether each is waiting; omitted for a session created
       without a placement.
     schema:
       oneOf:
-        - $ref: "#/components/schemas/BmaSessionPlacement"
+        - $ref: "#/components/schemas/SessionPlacement"
         - type: "null"
   - operation: GET /v1/sessions, GET /v1/sessions/{session_id}, POST /v1/sessions/{session_id}, POST
       /v1/sessions/{session_id}/archive, POST /v1/sessions/{session_id}/fork
     direction: response
-    field: bma_forked_from
+    field: forked_from
     description: Present on a session created by POST /v1/sessions/{session_id}/fork (read-only); omitted otherwise. A fork
       copies the conversation only, never files.
     schema:
-      $ref: "#/components/schemas/BmaSessionForkedFrom"
+      $ref: "#/components/schemas/SessionForkedFrom"
   - operation: GET /v1/sessions, GET /v1/sessions/{session_id}, POST /v1/sessions, POST /v1/sessions/{session_id}
     direction: response
-    field: bma_waiting
+    field: waiting
     description: Present while the session's turn waits for the desktop of a machine (its status stays running). Sessions on
       one machine run concurrently; a machine's desktop is used by one turn at a time, taken at the turn's first
       computer use call and held until that turn ends. Omitted when the session does not wait.
     schema:
-      $ref: "#/components/schemas/BmaSessionWaiting"
+      $ref: "#/components/schemas/SessionWaiting"
   - operation: GET /v1/environments, GET /v1/environments/{environment_id}
     direction: response
-    field: bma_machine
+    field: machine
     description: Present on an environment projected from a machine (read-only, no writes); absent on a cloud environment.
     schema:
       oneOf:
-        - $ref: "#/components/schemas/BmaEnvironmentMachine"
+        - $ref: "#/components/schemas/EnvironmentMachine"
         - type: "null"
   - operation: POST /v1/agents, POST /v1/agents/{agent_id}
     direction: request
-    field: bma_auth
+    field: auth
     description: Property of an entry of `mcp_servers[]`. The project secret the MCP server authenticates with.
     schema:
       oneOf:
-        - $ref: "#/components/schemas/BmaMCPServerAuth"
+        - $ref: "#/components/schemas/MCPServerAuth"
         - type: "null"
   - operation: GET /v1/agents, GET /v1/agents/{agent_id}, POST /v1/agents, POST /v1/agents/{agent_id}
     direction: response
-    field: bma_auth
+    field: auth
     description: Property of an entry of `mcp_servers[]`; the secret reference, never the secret.
     schema:
       oneOf:
-        - $ref: "#/components/schemas/BmaMCPServerAuth"
+        - $ref: "#/components/schemas/MCPServerAuth"
         - type: "null"
   - operation: GET /v1/sessions/{session_id}/events, GET /v1/sessions/{session_id}/events/stream, POST
       /v1/sessions/{session_id}/events
     direction: response
-    field: bma_sequence
+    field: sequence
     description: "Durable position of the BMA event an event is projected from. One BMA event can project to several events
-      (frames) that share its `bma_sequence`, so it is a cursor between BMA events, not a unique frame id.
+      (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id.
       `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame
       of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on
       events that are not projected from a durable event (for example a stream `error`). On the `user.message` send
@@ -38980,12 +38980,12 @@ x-bma-extension-fields:
           minimum: 1
   - operation: POST /v1/sessions/{session_id}/events
     direction: response
-    field: bma_resume_cursor
+    field: resume_cursor
     description: "On a `user.message` send response only: the `Last-Event-ID` to stream from to receive this message's
       `user.message` and everything after it. It is the session's last event sequence before the send (0 for an empty
       session, still sent), because a queued input has no event of its own until it is admitted. For an idempotent
       replay whose input already has its event it is that event's sequence minus 1. Absent when no safe cursor is known;
-      the caller then locates the turn on the stream by `bma_input_id`. The official send response has no cursor; send
+      the caller then locates the turn on the stream by `input_id`. The official send response has no cursor; send
       first, then subscribe from this cursor."
     schema:
       oneOf:
@@ -38994,20 +38994,20 @@ x-bma-extension-fields:
   - operation: GET /v1/sessions/{session_id}/events, GET /v1/sessions/{session_id}/events/stream, POST
       /v1/sessions/{session_id}/events
     direction: response
-    field: bma_input_id
+    field: input_id
     description: The BMA input a `user.message` was accepted as.
     schema:
       oneOf:
         - type: string
   - operation: POST /v1/sessions/{session_id}/events
     direction: request
-    field: bma_delivery_mode
+    field: delivery_mode
     description: "On a `user.message` (new stack): how it joins a session whose turn is running. `queued` (the default, the
       official behavior): it waits with `processed_at` null and runs as its own turn after the running one. `steering`:
       it joins the running turn, which reads it at its next step boundary (after the results of its current tool calls,
       before its next model request); it starts no turn of its own and is processed when the turn takes it. One that
       cannot join the running turn is re-filed as queued and runs as its own turn after it; its event then shows
-      `bma_delivery_mode` `queued` and `bma_delivery_reason`. With no turn running it starts a turn as any message. The
+      `delivery_mode` `queued` and `delivery_reason`. With no turn running it starts a turn as any message. The
       content of a steering message is at most 40 KiB. Echoed on the event."
     schema:
       type: string
@@ -39017,11 +39017,11 @@ x-bma-extension-fields:
   - operation: GET /v1/sessions/{session_id}/events, GET /v1/sessions/{session_id}/events/stream, POST
       /v1/sessions/{session_id}/events
     direction: response
-    field: bma_delivery_mode
+    field: delivery_mode
     description: How a `user.message` was delivered; absent when it was sent without one (queued). `steering` while it waits
       for or has joined the running turn; `queued` when sent queued, or when a steering message could not join the
       running turn, or any message was sent while a turn waits for the user (requires_action), and runs as a turn of its
-      own (then with `bma_delivery_reason`).
+      own (then with `delivery_reason`).
     schema:
       type: string
       enum:
@@ -39030,14 +39030,14 @@ x-bma-extension-fields:
   - operation: GET /v1/sessions/{session_id}/events, GET /v1/sessions/{session_id}/events/stream, POST
       /v1/sessions/{session_id}/events
     direction: response
-    field: bma_delivery_reason
-    description: "On a `user.message` that runs as a turn of its own other than as sent (`bma_delivery_mode` is then
+    field: delivery_reason
+    description: "On a `user.message` that runs as a turn of its own other than as sent (`delivery_mode` is then
       `queued`): `harness_no_steering` (sent `steering`; the brain running the turn takes no message mid-turn),
       `turn_ended` (sent `steering`; the turn ended before its next step boundary) or `awaiting_action` (sent while a
       turn of the session waits for the user at `requires_action`, with any delivery mode: it runs after that turn;
       official Managed Agents answers 400 there, set on acceptance). For expired target-only steering, `turn_ended`
       means the target is no longer running and `runtime_rejected` means the runtime refused or cannot steer.
-      `interrupted` (with `bma_steering_outcome` `expired`): a `user.interrupt` ended the turn before it took the
+      `interrupted` (with `steering_outcome` `expired`): a `user.interrupt` ended the turn before it took the
       steering message, so the stop covers it and it starts no turn of its own."
     schema:
       type: string
@@ -39049,20 +39049,20 @@ x-bma-extension-fields:
         - interrupted
   - operation: POST /v1/sessions/{session_id}/events
     direction: request
-    field: bma_steering_target_input_id
-    description: "Optional on `user.message` with `bma_delivery_mode: steering` (new stack). Only deliver to the running
-      turn opened by this `bma_input_id`. If that turn is no longer running, ends before taking the input, or cannot
+    field: steering_target_input_id
+    description: "Optional on `user.message` with `delivery_mode: steering` (new stack). Only deliver to the running
+      turn opened by this `input_id`. If that turn is no longer running, ends before taking the input, or cannot
       accept steering, the input expires and does not start its own turn."
     schema:
       type: string
   - operation: GET /v1/sessions/{session_id}/events, GET /v1/sessions/{session_id}/events/stream, POST
       /v1/sessions/{session_id}/events
     direction: response
-    field: bma_steering_outcome
+    field: steering_outcome
     description: "On a target-only steering `user.message`: `pending` while delivery is unresolved, `adopted` after the
       runtime acknowledges delivery to the target turn, or `expired` when it will not be delivered. Expired events keep
-      their input identity and carry `bma_delivery_reason` (`turn_ended` or `runtime_rejected`). Any steering
-      `user.message` a `user.interrupt` ends its turn before taking also gets `expired`, with `bma_delivery_reason`
+      their input identity and carry `delivery_reason` (`turn_ended` or `runtime_rejected`). Any steering
+      `user.message` a `user.interrupt` ends its turn before taking also gets `expired`, with `delivery_reason`
       `interrupted`. An idempotent POST replay returns the original acceptance with the same input ID. Read the events
       list for the final result even if the original response or stream frame was pending."
     schema:
@@ -39111,46 +39111,46 @@ x-bma-extension-fields:
         - type: string
   - operation: GET /v1/skills, GET /v1/skills/{skill_id}, POST /v1/skills
     direction: response
-    field: bma_name
+    field: name
     description: The machine-readable skill name from SKILL.md (`display_name` is the human title).
     schema:
       type: string
   - operation: GET /v1/skills, GET /v1/skills/{skill_id}, POST /v1/skills, GET /v1/skills/{skill_id}/versions, POST
       /v1/skills/{skill_id}/versions, GET /v1/skills/{skill_id}/versions/{version}
     direction: response
-    field: bma_revision
+    field: revision
     description: The BMA revision number of the skill, or of the skill version on a skill version.
     schema:
       type: integer
       minimum: 1
   - operation: GET /v1/skills, GET /v1/skills/{skill_id}, POST /v1/skills
     direction: response
-    field: bma_description
+    field: description
     description: The skill description from SKILL.md.
     schema:
       type: string
   - operation: GET /v1/skills, GET /v1/skills/{skill_id}, POST /v1/skills
     direction: response
-    field: bma_owner
+    field: owner
     description: The project or organization that owns the skill.
     schema:
       $ref: "#/components/schemas/SkillOwner"
   - operation: POST /v1/skills
     direction: request
-    field: bma_owner
+    field: owner
     description: The owner as JSON text in the multipart upload; a `project` owner must name the request workspace. The
       skill is always owned by the request workspace.
     schema:
       type: string
   - operation: GET /v1/skills/{skill_id}
     direction: response
-    field: bma_skill_md
+    field: skill_md
     description: The SKILL.md text of the latest version. Not in list items.
     schema:
       type: string
   - operation: GET /v1/skills/{skill_id}
     direction: response
-    field: bma_files
+    field: files
     description: The files of the latest version. Not in list items.
     schema:
       type: array
@@ -39158,7 +39158,7 @@ x-bma-extension-fields:
         $ref: "#/components/schemas/SkillFile"
   - operation: GET /v1/agents, GET /v1/agents/{agent_id}
     direction: response
-    field: bma_session_harness_capabilities
+    field: harness_capabilities
     description: Separately advertises input controls available when a NEW session explicitly overrides the default kernel
       with embedded:dsh. This is not the current profile default or an existing session capability, and never authorizes
       input acceptance or dispatch. A client must freeze the chosen override at creation.
@@ -39166,7 +39166,7 @@ x-bma-extension-fields:
       $ref: "#/components/schemas/InputSessionHarnessCapabilities"
   - operation: GET /v1/agents, GET /v1/agents/{agent_id}
     direction: response
-    field: bma_input_capabilities
+    field: input_capabilities
     description: The input controls a session of this agent's own harness accepts (only the hosted embedded:dsh accepts
       any). Served for the current version only, not for retrieve with an earlier version or the versions list.
     schema:
@@ -39174,13 +39174,13 @@ x-bma-extension-fields:
   - operation: GET /v1/sessions/{session_id}, POST /v1/sessions, POST /v1/sessions/{session_id}, POST
       /v1/sessions/{session_id}/archive
     direction: response
-    field: bma_input_capabilities
+    field: input_capabilities
     description: The input controls this session's executor accepts (only the hosted embedded:dsh accepts any). Not on list items.
     schema:
       $ref: "#/components/schemas/InputExecutionCapabilities"
   - operation: GET /v1/files
     direction: response
-    field: bma_delivered
+    field: delivered
     description: "On the session outputs of a list with scope_id: true when the final reply of a turn that ended after the
       output was written names it by its path or file name, false otherwise. Omitted on other files and on lists without
       scope_id."
@@ -39188,7 +39188,7 @@ x-bma-extension-fields:
       type: boolean
   - operation: GET /v1/files, GET /v1/files/{file_id}, POST /v1/files
     direction: response
-    field: bma_sha256
+    field: sha256
     description: Lowercase hex SHA-256 of the file content, when known. Replaces the unprefixed `sha256` (removed 11-12; the
       official FileMetadata has no digest).
     schema:
@@ -39196,17 +39196,17 @@ x-bma-extension-fields:
       pattern: ^[0-9a-f]{64}$
   - operation: GET /v1/files, GET /v1/files/{file_id}, POST /v1/files
     direction: response
-    field: bma_metadata
+    field: metadata
     description: The file's labels (set with the X-Bma-File-Metadata upload header, filtered with the `metadata` list
       parameter); `{}` when unlabeled. Replaces the unprefixed `metadata` (removed 11-12).
     schema:
-      $ref: "#/components/schemas/BmaFileLabels"
+      $ref: "#/components/schemas/FileLabels"
   - operation: GET /v1/sessions/{session_id}/events, GET /v1/sessions/{session_id}/events/stream
     direction: response
-    field: bma_files
+    field: files
     description: Property of an `agent.tool_result` event. The session files the call created (the images of the platform
       tool `generate_image`), so a client shows them with the call. Absent when it created none.
     schema:
       type: array
       items:
-        $ref: "#/components/schemas/BmaToolResultFile"
+        $ref: "#/components/schemas/ToolResultFile"

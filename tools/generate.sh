@@ -61,6 +61,8 @@ doc = yaml.safe_load(open(sys.argv[1]))
 # Preserve the public Go value field while the current source makes it optional.
 # Empty SecretID is invalid on the wire; omitempty represents absence.
 doc["components"]["schemas"]["CreateMachinePoolRequestBase"]["properties"]["provider_auth_secret_id"]["x-go-type-skip-optional-pointer"] = True
+# A nil wallpaper is sent as null: Environments.Update with WithEnvironmentDesktop clears it.
+doc["components"]["schemas"]["EnvironmentDesktop"]["properties"]["wallpaper"]["x-omitempty"] = False
 for key in ("parameters", "responses"):
     doc["components"].pop(key, None)
 doc["paths"] = {}

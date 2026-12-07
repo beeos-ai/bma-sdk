@@ -43,34 +43,12 @@ __all__ = [
     "APIKeyServiceAccountActorParam",
     "APIKeyUserActorParam",
     "APIKeyWorkspaceScopeParam",
+    "AgentHarnessParam",
     "AgentModelOverrideInputParam",
     "AgentModelOverrideParam",
     "AgentModelOverridePatchParam",
     "AgentModelOverrideProviderParam",
-    "BmaAgentHarnessParam",
-    "BmaAgentRequirementsParam",
-    "BmaEnvironmentBrainPlacementParam",
-    "BmaEnvironmentDesktopParam",
-    "BmaEnvironmentHandsPlacementParam",
-    "BmaEnvironmentHarnessParam",
-    "BmaEnvironmentMachineLeaseParam",
-    "BmaEnvironmentMachineParam",
-    "BmaEnvironmentPlacementParam",
-    "BmaEnvironmentSchedulingParam",
-    "BmaEnvironmentWallpaperParam",
-    "BmaHandsRequirementsParam",
-    "BmaMCPServerAuthParam",
-    "BmaPlacementMachineSelectorParam",
-    "BmaPlacementPreferenceParam",
-    "BmaSessionExecutorConfigParam",
-    "BmaSessionForkedFromParam",
-    "BmaSessionHarnessParam",
-    "BmaSessionPlacementMachineParam",
-    "BmaSessionPlacementParam",
-    "BmaSessionPlacementRequestParam",
-    "BmaSessionPlacementRoleParam",
-    "BmaSessionWaitingParam",
-    "BmaToolResultFileParam",
+    "AgentRequirementsParam",
     "CompleteMCPOAuthAuthorizationRequestParam",
     "CreateDesktopSessionExtensionRequestParam",
     "CreateDesktopTicketRequestParam",
@@ -108,10 +86,20 @@ __all__ = [
     "EmbeddedDesktopControlStatusParam",
     "EmbeddedMachineCapabilitiesParam",
     "EmbeddedMachinePoolParam",
+    "EnvironmentBrainPlacementParam",
+    "EnvironmentDesktopParam",
+    "EnvironmentHandsPlacementParam",
+    "EnvironmentHarnessParam",
+    "EnvironmentMachineLeaseParam",
+    "EnvironmentMachineParam",
+    "EnvironmentPlacementParam",
+    "EnvironmentSchedulingParam",
+    "EnvironmentWallpaperParam",
     "ErrorErrorParam",
     "ErrorParam",
     "ExecutorTokenParam",
     "ForkSessionRequestParam",
+    "HandsRequirementsParam",
     "InputExecutionCapabilitiesParam",
     "ListExecutorTokenParam",
     "ListMachineBackupsResponseParam",
@@ -126,6 +114,7 @@ __all__ = [
     "ListSessionToolGrantsResponseParam",
     "ListTerminalSessionParam",
     "MCPOAuthAuthorizationParam",
+    "MCPServerAuthParam",
     "MachineBackupParam",
     "MachineCapabilitiesParam",
     "MachineDaemonTokenParam",
@@ -156,9 +145,19 @@ __all__ = [
     "MyInviteParam",
     "OrganizationInviteParam",
     "PersonalAccessTokenParam",
+    "PlacementMachineSelectorParam",
+    "PlacementPreferenceParam",
     "ProjectMachineGrantParam",
     "RestoreMachineRequestParam",
+    "SessionExecutorConfigParam",
     "SessionExecutorRevocationParam",
+    "SessionForkedFromParam",
+    "SessionHarnessParam",
+    "SessionPlacementMachineParam",
+    "SessionPlacementParam",
+    "SessionPlacementRequestParam",
+    "SessionPlacementRoleParam",
+    "SessionWaitingParam",
     "SkillFileParam",
     "SkillOwnerVariant0Param",
     "SkillOwnerVariant1Param",
@@ -167,6 +166,7 @@ __all__ = [
     "TicketFieldsParam",
     "TicketParam",
     "ToolGrantParam",
+    "ToolResultFileParam",
     "UpdateMachinePoolRequestParam",
     "UpdateMachineRequestParam",
     "WebFetchParam",
@@ -198,7 +198,7 @@ class APIKeyOrganizationScopeParam(TypedDict, total=False):
 
 
 class APIKeyParam(TypedDict, total=False):
-    """An organization API key's metadata; the secret is returned only once, by the create call. Besides the official fields BMA returns `bma_role` (`admin`: acts in every workspace; `member`: acts in the workspaces of `bma_workspace_ids`), `bma_workspace_ids` (the `proj_…` IDs the key acts in; empty for an admin key) and `bma_last_used_at` (when the key last authenticated a request, at most about a minute stale; null when never)."""
+    """An organization API key's metadata; the secret is returned only once, by the create call. Besides the official fields BMA returns `role` (`admin`: acts in every workspace; `member`: acts in the workspaces of `workspace_ids`), `workspace_ids` (the `proj_…` IDs the key acts in; empty for an admin key) and `last_used_at` (when the key last authenticated a request, at most about a minute stale; null when never)."""
 
     id: Required[str]
     """ID of the key (`oak_…`; keys imported from earlier BMA versions keep their original opaque ID)."""
@@ -222,7 +222,7 @@ class APIKeyParam(TypedDict, total=False):
     """Always null; BMA API keys are not bound to a user or service account."""
 
     scope: Required[Union[APIKeyOrganizationScopeParam, APIKeyWorkspaceScopeParam]]
-    """`{"type": "workspace", "workspace_id": "proj_…"}` for a key that acts in exactly one workspace; `{"type": "organization"}` for an admin key, and for a key of several workspaces (see `bma_workspace_ids`)."""
+    """`{"type": "workspace", "workspace_id": "proj_…"}` for a key that acts in exactly one workspace; `{"type": "organization"}` for an admin key, and for a key of several workspaces (see `workspace_ids`)."""
 
     status: Required[Literal["active", "archived", "expired", "inactive"]]
     """`active`, `archived` (revoked for good) or `expired` (past `expires_at`). `inactive` is never returned: BMA keys cannot be made inactive."""
@@ -262,6 +262,16 @@ class APIKeyWorkspaceScopeParam(TypedDict, total=False):
 
     workspace_id: Required[str]
     """ID of the workspace the key acts in (`proj_…`)."""
+
+
+class AgentHarnessParam(TypedDict, total=False):
+    """The brain of an agent (`harness`), written on create and update and read back. `default` (or null) is the platform's default brain and reads back as an omitted field."""
+
+    kind: Required[Literal["default", "embedded", "acp", "executor"]]
+    """`default` is the BMA kernel; `embedded` a brain the platform hosts itself (agent `dsh` or `go`); `acp` an agent the session's machine runs (agent `claude-code` or `dsh`); `executor` an external full agent declared by one explicit machine. Only a brain the platform has brought online and can host is accepted: otherwise 400 `invalid_request_error` with `bma_error_code` `harness_unavailable`, on agent create/update (embedded) and session create (acp, when the environment's executor does not declare the agent)."""
+
+    agent: str
+    """The embedded or ACP agent, or an external executor id declared in the machine agent capability; not allowed for kind `default`."""
 
 
 class AgentModelOverrideInputParam(TypedDict, total=False):
@@ -347,269 +357,10 @@ class AgentModelOverrideProviderParam(TypedDict, total=False):
     endpoint_path: str
 
 
-class BmaAgentHarnessParam(TypedDict, total=False):
-    """The brain of an agent (`bma_harness`), written on create and update and read back. `default` (or null) is the platform's default brain and reads back as an omitted field."""
+class AgentRequirementsParam(TypedDict, total=False):
+    """What an agent requires of the machine that is its hands (`requirements`): a constraint, not a location. Where the brain and hands run is decided by the environment (`placement`) and the scheduler matches these requirements against the environment's candidates. Changing it creates a new agent version. Omitted or null means no requirement (the current behavior)."""
 
-    kind: Required[Literal["default", "embedded", "acp", "executor"]]
-    """`default` is the BMA kernel; `embedded` a brain the platform hosts itself (agent `dsh` or `go`); `acp` an agent the session's machine runs (agent `claude-code` or `dsh`); `executor` an external full agent declared by one explicit machine. Only a brain the platform has brought online and can host is accepted: otherwise 400 `invalid_request_error` with `bma_error_code` `harness_unavailable`, on agent create/update (embedded) and session create (acp, when the environment's executor does not declare the agent)."""
-
-    agent: str
-    """The embedded or ACP agent, or an external executor id declared in the machine agent capability; not allowed for kind `default`."""
-
-
-class BmaAgentRequirementsParam(TypedDict, total=False):
-    """What an agent requires of the machine that is its hands (`bma_requirements`): a constraint, not a location. Where the brain and hands run is decided by the environment (`bma_placement`) and the scheduler matches these requirements against the environment's candidates. Changing it creates a new agent version. Omitted or null means no requirement (the current behavior)."""
-
-    hands: BmaHandsRequirementsParam
-
-
-class BmaEnvironmentBrainPlacementParam(TypedDict, total=False):
-    """Where the environment runs the brain."""
-
-    location: Literal["server", "colocated", "machine"]
-    """`server` runs the brain on the platform and fits only a `default` or `embedded` brain; `colocated` runs it on the machine that is the hands and `machine` on a machine chosen with `machines`; both fit only an `acp` brain. Omitted: derived from the environment and the agent's brain. A brain that does not fit the location is 400 `invalid_request_error` with `bma_error_code` `harness_unavailable` when a session is created."""
-
-    machines: BmaPlacementMachineSelectorParam
-
-    prefer: List[BmaPlacementPreferenceParam]
-
-
-class BmaEnvironmentDesktopParam(TypedDict, total=False):
-    """Desktop defaults of an environment (`bma_desktop`)."""
-
-    wallpaper: Optional[BmaEnvironmentWallpaperParam]
-
-
-class BmaEnvironmentHandsPlacementParam(TypedDict, total=False):
-    """Where the hands (the machine tools run on) come from."""
-
-    machines: BmaPlacementMachineSelectorParam
-
-    prefer: List[BmaPlacementPreferenceParam]
-
-
-class BmaEnvironmentHarnessParam(TypedDict, total=False):
-    """The brain of an environment (`bma_harness`): it runs the environment's sessions whose session and agent name no brain. Same shape and values as the agent's, without `executor`. A session's brain is resolved when it is created: the session's `bma_harness`, else the agent's, else the environment's, else the platform default; an omitted, null or `default` value names none (it inherits) and is never stored as a brain."""
-
-    kind: Required[Literal["default", "embedded", "acp"]]
-    """`default` (or null) clears it: the platform default applies. `embedded` agent `go` or `dsh`; `acp` agent `claude-code` or `dsh`, which the session's machine must declare when a session is created (400 `harness_unavailable` otherwise, as for an agent). An embedded brain the platform does not host is 400 `harness_unavailable`."""
-
-    agent: str
-    """The embedded or ACP agent; not allowed for kind `default`."""
-
-
-class BmaEnvironmentMachineLeaseParam(TypedDict, total=False):
-    """Who runs on a persistent machine; sessions borrowing it run their turns one at a time and the rest wait."""
-
-    session_id: Required[Optional[str]]
-
-    queued_sessions: Required[int]
-
-
-class BmaEnvironmentMachineParam(TypedDict, total=False):
-    """The machine an environment is projected from (`bma_machine`); read-only."""
-
-    machine_id: Required[MachineID]
-
-    source_kind: Required[MachineSourceKind]
-
-    lease: Required[BmaEnvironmentMachineLeaseParam]
-
-    harnesses: List[str]
-    """Ids of the hosted agents the machine's executor declared (for example `dsh`, `claude-code`), so a client can choose a machine for an `acp` brain. Omitted when the executor declared none."""
-
-    labels: List[str]
-    """Labels the executor reported about itself plus the platform's `os:<os>` and `arch:<arch>`."""
-
-    remote_brain_allowed: bool
-    """Read-back of the owner's switch "allow a remote brain to use this machine" (executor capability `remote_brain`); it can only be changed in the executor's local configuration. False when absent."""
-
-
-class BmaEnvironmentPlacementParam(TypedDict, total=False):
-    """Where an environment puts the brain and where the hands come from, and how the scheduler waits (`bma_placement` on an environment). A change only affects sessions bound after it; a bound session keeps its machines. Not accepted (400 `invalid_request_error`) on an environment projected from a machine (`bma_machine`), whose placement is derived. A `self_hosted` environment needs `hands.machines`; a `cloud` environment without it uses its own pool. Mixing cloud and BYO hands is 400."""
-
-    brain: BmaEnvironmentBrainPlacementParam
-
-    hands: BmaEnvironmentHandsPlacementParam
-
-    scheduling: BmaEnvironmentSchedulingParam
-
-
-class BmaEnvironmentSchedulingParam(TypedDict, total=False):
-    """How the scheduler waits when a choice is blocked by something that can change (a machine offline, draining, full or leased by another session). A choice that no declared machine can ever satisfy is rejected when the session is created, never queued."""
-
-    queue_timeout_seconds: Optional[int]
-    """How long a turn may wait to be bound before it ends with `session.error` `bma_error_code` `scheduling_timeout` and the session goes idle (the session stays open and the next input is scheduled again). Null or omitted: the platform default (a pool machine 5 minutes, a BYO machine no deadline)."""
-
-    brain_offline_timeout_seconds: int
-    """How long a turn waits for a brain that runs on a machine and lost its connection before the turn ends with `session.error` `bma_error_code` `brain_unavailable`. A machine brain is not moved to another host (its state lives on that machine); processes already running on the hands machine are not killed by the disconnect. Applies to `machine` and `colocated` brains; a platform-hosted brain is moved to another host instead. Default 600."""
-
-
-class BmaEnvironmentWallpaperParam(TypedDict, total=False):
-    file_id: Required[str]
-    """A file of the Files API shown as the default wallpaper of new desktops."""
-
-
-class BmaHandsRequirementsParam(TypedDict, total=False):
-    """Requirements of the hands machine. Every listed value must hold (AND across `os` as one set and across all `capabilities`); an omitted or empty list adds no requirement."""
-
-    os: List[Literal["linux", "macos", "windows"]]
-    """The hands machine runs one of these operating systems. A machine reports its own value (`darwin` is matched as `macos`); a pool machine is matched by its template's specification."""
-
-    capabilities: List[Literal["shell", "files", "terminal", "display", "computer_use", "session_files", "chrome"]]
-    """Capabilities the hands machine must declare (`display` is the desktop). Unknown names are 400 `invalid_request_error`."""
-
-
-class BmaMCPServerAuthParam(TypedDict, total=False):
-    """The project secret an MCP server authenticates with (`bma_auth`); reads never return the secret."""
-
-    type: Required[Literal["bearer", "oauth", "sigv4"]]
-
-    secret_id: Required[SecretID]
-
-    service: str
-    """Required with `sigv4`, rejected otherwise."""
-
-    region: str
-    """Required with `sigv4`, rejected otherwise."""
-
-
-class BmaPlacementMachineSelectorParam(TypedDict, total=False):
-    """Which machines a role may use; give exactly one of `ids` and `labels`. Machines must exist and be granted to the project (404 `not_found_error` otherwise). Labels are what the machine's executor reports about itself plus `os:<os>` and `arch:<arch>`; they only narrow a choice among machines the project is already authorized to use, and no authorization or security decision depends on them."""
-
-    ids: List[MachineID]
-    """Specific machines (or a group of machines); the scheduler picks among them."""
-
-    labels: List[str]
-    """Machines that carry all of these labels (each 1-64 characters of `a-z0-9._-`, or an automatic `os:` / `arch:` label)."""
-
-
-class BmaPlacementPreferenceParam(TypedDict, total=False):
-    """A soft preference used when scoring candidates; never excludes a machine."""
-
-    labels: Required[List[str]]
-    """Candidates carrying all of these labels score `weight`; the weights of the matching preferences add up."""
-
-    weight: Required[int]
-
-
-class BmaSessionExecutorConfigParam(TypedDict, total=False):
-    """Turn settings of a session whose brain runs in an executor (`bma_executor_config`). Every turn's `turn.start` config carries them as they are; the platform checks only type and length, and the executor decides whether a directory is allowed or a level exists (a value it refuses fails the turn). No Managed Agents equivalent; the closest is the per-query options of the Claude Agent SDK (`cwd`, `effort`)."""
-
-    permission: Literal["ask", "read_only", "workspace", "full_access"]
-    """Explicit session permission for tools on a BYO executor; ignored for pools or remote hands. Executor ceilings and platform tool denials still apply."""
-
-    model: str
-    """Model name for a BYO executor using its own model credentials. The executor validates it against its declared model catalog. Ignored on managed pool machines and executors declaring harness_model, whose platform-issued credentials remain bound to the session model. For a brain on its machine owner's own credentials (harness `model_credentials` `owner`, for example Claude Code) it is the only model the brain runs (the agent's model is never sent; omitted runs the owner's default) and, with `thinking_level`, must be one the machine's brain offers, else the create or update is 400 `bma_error_code` `model_not_available` naming the offered models."""
-
-    cwd: str
-    """Working directory of the brain on its machine (ACP `session/new.cwd`), at most 4096 bytes."""
-
-    thinking_level: str
-    """Thinking or reasoning-effort level, one of the levels the executor declares for the model (for example `none`, `low`, `medium`, `high`), at most 64 bytes."""
-
-    options: Dict[str, Union[str, float, bool]]
-    """Non-secret executor-specific scalar preferences, at most 4096 encoded bytes. Forwarded only as turn metadata executor_options; cannot replace platform credentials."""
-
-
-class BmaSessionForkedFromParam(TypedDict, total=False):
-    """The session this one was forked from and where its conversation was cut (read-only). At most one of `through_input_id` and `before_input_id` is set; both null when the source had no ended turn. The input ids are the source's."""
-
-    session_id: Required[str]
-    """The source session."""
-
-    through_input_id: Required[Optional[str]]
-
-    before_input_id: Required[Optional[str]]
-
-    inherited_through_sequence: Required[int]
-    """The `bma_sequence` of the last copied event in this session (0 for none); events up to it were inherited, a client draws its "forked here" divider after it."""
-
-
-class BmaSessionHarnessParam(TypedDict, total=False):
-    """The session's brain (`bma_harness`). On create it overrides the agent's brain for this session (same values as the agent's; `placement` is not accepted); on read it adds where the environment runs the brain."""
-
-    kind: Required[Literal["default", "embedded", "acp", "executor"]]
-
-    agent: str
-
-    placement: str
-    """Where the environment runs an `acp` brain, derived from the environment and read only; `sandbox` for a cloud environment. An `embedded` brain always runs on the server and has none."""
-
-
-class BmaSessionPlacementMachineParam(TypedDict, total=False):
-    machine_id: Required[MachineID]
-
-
-class BmaSessionPlacementParam(TypedDict, total=False):
-    """Read-only placement of a session (`bma_placement` on a session response): what the scheduler bound, read from the session's binding, brain and hands apart. Each change of it is also reported as a `session.bma_placement` event."""
-
-    brain: Required[BmaSessionPlacementRoleParam]
-
-    hands: Required[BmaSessionPlacementRoleParam]
-
-    status: Required[Literal["bound", "queued", "unbound", "failed"]]
-    """The worst of the two roles: `failed`, else `queued` (waiting for something that can change; see the latest `session.bma_placement` event), else `unbound` (a machine has not been claimed yet: pool hands are claimed at the first machine tool), else `bound`."""
-
-
-class BmaSessionPlacementRequestParam(TypedDict, total=False):
-    """Per-session choice of machines (`bma_placement` on session create). Each machine must be among the environment's candidates, else 400 `invalid_request_error` with `bma_error_code` `placement_unsatisfiable`; an unknown or ungranted machine is 404 `not_found_error`. Omitted: the scheduler chooses. A BYO hands machine whose owner has not allowed a remote brain, with the brain on another machine, is 403 `permission_error` with `bma_error_code` `remote_brain_not_allowed` (a platform-hosted brain is not restricted by that switch)."""
-
-    brain: BmaSessionPlacementMachineParam
-
-    hands: BmaSessionPlacementMachineParam
-
-
-class BmaSessionPlacementRoleParam(TypedDict, total=False):
-    """Where one role of the session is bound, and the role's own status. The values are those of the role's `session.bma_placement` events."""
-
-    machine_id: Required[Optional[str]]
-    """The bound machine. Null for a platform-hosted brain (the platform's own service identity is not exposed), for a brain that is `queued`, and for pool hands (and a brain colocated with them) that no machine has been claimed for yet."""
-
-    location: Literal["server", "colocated", "machine"]
-    """Brain only: where the brain runs."""
-
-    source: Literal["machine", "pool"]
-    """Hands only: `machine` is a BYO or persistent machine named by the placement or the session; `pool` is a machine claimed from the environment's pool at the first machine tool."""
-
-    status: Required[Literal["bound", "queued", "unbound", "failed"]]
-    """`bound`: bound to `machine_id` (a platform-hosted brain is always bound). `queued` (brain): no candidate machine was online; the first to come online gets it. `unbound`: waiting for a machine to be claimed (pool hands, and a brain colocated with them). `failed` (brain): the machine is gone for good."""
-
-    reason: str
-    """Brain only, when not `bound`: `offline` for `queued`, `brain_unavailable` for `failed`."""
-
-
-class BmaSessionWaitingParam(TypedDict, total=False):
-    """What a session's turn waits for (`bma_waiting` on a session response): `desktop_in_use` is the desktop of `machine_id`, held by another session's turn."""
-
-    reason: Required[Literal["desktop_in_use"]]
-
-    machine_id: Required[str]
-
-    holder_session_id: Required[Optional[str]]
-    """The session whose turn holds the desktop; null while it is handed to the next waiter."""
-
-    started_at: Required[Union[str, datetime]]
-    """When the session started waiting."""
-
-
-class BmaToolResultFileParam(TypedDict, total=False):
-    """A session file a tool call created (`agent.tool_result.bma_files`), for example an image of the platform tool `generate_image`. Read it with `GET /v1/files/{file_id}/content`."""
-
-    file_id: Required[str]
-
-    filename: Required[str]
-
-    media_type: Required[str]
-
-    size_bytes: Required[int]
-
-    width: int
-
-    height: int
-
-    model: str
-    """The model that generated the file (generated files only)."""
+    hands: HandsRequirementsParam
 
 
 class CompleteMCPOAuthAuthorizationRequestParam(TypedDict, total=False):
@@ -945,9 +696,9 @@ class CreateOrganizationAPIKeyRequestParam(TypedDict, total=False):
     """Name of the key, 1 to 256 bytes."""
 
     workspace_id: str
-    """The workspace a member key acts in (`proj_…`). Required for `bma_role` `member`; must be omitted for `admin`."""
+    """The workspace a member key acts in (`proj_…`). Required for `role` `member`; must be omitted for `admin`."""
 
-    bma_role: Literal["admin", "member"]
+    role: Literal["admin", "member"]
     """`member` (the default): a key of one workspace; `admin`: a key of the whole organization."""
 
 
@@ -974,7 +725,7 @@ class CreateOrganizationAPIKeyResponseParam(TypedDict, total=False):
     """Always null; BMA API keys are not bound to a user or service account."""
 
     scope: Required[Union[APIKeyOrganizationScopeParam, APIKeyWorkspaceScopeParam]]
-    """`{"type": "workspace", "workspace_id": "proj_…"}` for a key that acts in exactly one workspace; `{"type": "organization"}` for an admin key, and for a key of several workspaces (see `bma_workspace_ids`)."""
+    """`{"type": "workspace", "workspace_id": "proj_…"}` for a key that acts in exactly one workspace; `{"type": "organization"}` for an admin key, and for a key of several workspaces (see `workspace_ids`)."""
 
     status: Required[Literal["active", "archived", "expired", "inactive"]]
     """`active`, `archived` (revoked for good) or `expired` (past `expires_at`). `inactive` is never returned: BMA keys cannot be made inactive."""
@@ -985,7 +736,7 @@ class CreateOrganizationAPIKeyResponseParam(TypedDict, total=False):
     For API Keys, this is always `"api_key"`.
     """
 
-    bma_value: Required[str]
+    value: Required[str]
     """The key itself (`bma_org_v1_…`), returned only in this answer; send it as `x-api-key`. Store it safely: it cannot be retrieved again."""
 
 
@@ -1525,6 +1276,93 @@ class EmbeddedMachinePoolParam(TypedDict, total=False):
     """What the pool's machines use."""
 
 
+class EnvironmentBrainPlacementParam(TypedDict, total=False):
+    """Where the environment runs the brain."""
+
+    location: Literal["server", "colocated", "machine"]
+    """`server` runs the brain on the platform and fits only a `default` or `embedded` brain; `colocated` runs it on the machine that is the hands and `machine` on a machine chosen with `machines`; both fit only an `acp` brain. Omitted: derived from the environment and the agent's brain. A brain that does not fit the location is 400 `invalid_request_error` with `bma_error_code` `harness_unavailable` when a session is created."""
+
+    machines: PlacementMachineSelectorParam
+
+    prefer: List[PlacementPreferenceParam]
+
+
+class EnvironmentDesktopParam(TypedDict, total=False):
+    """Desktop defaults of an environment (`desktop`)."""
+
+    wallpaper: Optional[EnvironmentWallpaperParam]
+
+
+class EnvironmentHandsPlacementParam(TypedDict, total=False):
+    """Where the hands (the machine tools run on) come from."""
+
+    machines: PlacementMachineSelectorParam
+
+    prefer: List[PlacementPreferenceParam]
+
+
+class EnvironmentHarnessParam(TypedDict, total=False):
+    """The brain of an environment (`harness`): it runs the environment's sessions whose session and agent name no brain. Same shape and values as the agent's, without `executor`. A session's brain is resolved when it is created: the session's `harness`, else the agent's, else the environment's, else the platform default; an omitted, null or `default` value names none (it inherits) and is never stored as a brain."""
+
+    kind: Required[Literal["default", "embedded", "acp"]]
+    """`default` (or null) clears it: the platform default applies. `embedded` agent `go` or `dsh`; `acp` agent `claude-code` or `dsh`, which the session's machine must declare when a session is created (400 `harness_unavailable` otherwise, as for an agent). An embedded brain the platform does not host is 400 `harness_unavailable`."""
+
+    agent: str
+    """The embedded or ACP agent; not allowed for kind `default`."""
+
+
+class EnvironmentMachineLeaseParam(TypedDict, total=False):
+    """Who runs on a persistent machine; sessions borrowing it run their turns one at a time and the rest wait."""
+
+    session_id: Required[Optional[str]]
+
+    queued_sessions: Required[int]
+
+
+class EnvironmentMachineParam(TypedDict, total=False):
+    """The machine an environment is projected from (`machine`); read-only."""
+
+    machine_id: Required[MachineID]
+
+    source_kind: Required[MachineSourceKind]
+
+    lease: Required[EnvironmentMachineLeaseParam]
+
+    harnesses: List[str]
+    """Ids of the hosted agents the machine's executor declared (for example `dsh`, `claude-code`), so a client can choose a machine for an `acp` brain. Omitted when the executor declared none."""
+
+    labels: List[str]
+    """Labels the executor reported about itself plus the platform's `os:<os>` and `arch:<arch>`."""
+
+    remote_brain_allowed: bool
+    """Read-back of the owner's switch "allow a remote brain to use this machine" (executor capability `remote_brain`); it can only be changed in the executor's local configuration. False when absent."""
+
+
+class EnvironmentPlacementParam(TypedDict, total=False):
+    """Where an environment puts the brain and where the hands come from, and how the scheduler waits (`placement` on an environment). A change only affects sessions bound after it; a bound session keeps its machines. Not accepted (400 `invalid_request_error`) on an environment projected from a machine (`machine`), whose placement is derived. A `self_hosted` environment needs `hands.machines`; a `cloud` environment without it uses its own pool. Mixing cloud and BYO hands is 400."""
+
+    brain: EnvironmentBrainPlacementParam
+
+    hands: EnvironmentHandsPlacementParam
+
+    scheduling: EnvironmentSchedulingParam
+
+
+class EnvironmentSchedulingParam(TypedDict, total=False):
+    """How the scheduler waits when a choice is blocked by something that can change (a machine offline, draining, full or leased by another session). A choice that no declared machine can ever satisfy is rejected when the session is created, never queued."""
+
+    queue_timeout_seconds: Optional[int]
+    """How long a turn may wait to be bound before it ends with `session.error` `bma_error_code` `scheduling_timeout` and the session goes idle (the session stays open and the next input is scheduled again). Null or omitted: the platform default (a pool machine 5 minutes, a BYO machine no deadline)."""
+
+    brain_offline_timeout_seconds: int
+    """How long a turn waits for a brain that runs on a machine and lost its connection before the turn ends with `session.error` `bma_error_code` `brain_unavailable`. A machine brain is not moved to another host (its state lives on that machine); processes already running on the hands machine are not killed by the disconnect. Applies to `machine` and `colocated` brains; a platform-hosted brain is moved to another host instead. Default 600."""
+
+
+class EnvironmentWallpaperParam(TypedDict, total=False):
+    file_id: Required[str]
+    """A file of the Files API shown as the default wallpaper of new desktops."""
+
+
 class ErrorErrorParam(TypedDict, total=False):
     """What went wrong."""
 
@@ -1589,10 +1427,10 @@ class ForkSessionRequestParam(TypedDict, total=False):
     """Where to cut the source's conversation, and the fork's own title, metadata and vaults. Every member is optional; an empty body is `{}`, and any other member is refused (400 `invalid_field`). At most one of `through_input_id` and `before_input_id`. With neither, the fork takes the conversation through the last ended turn that has no unfinished turn before it (an empty conversation when the source has no turn or its first turn has not ended). A turn has ended when it completed, failed or was canceled."""
 
     through_input_id: str
-    """The `bma_input_id` (`ain_…`) of the `user.message` that opened a turn of the source; the fork includes that whole turn (its steering messages and every agent event of it). That turn and every earlier turn must have ended. Not combinable with `before_input_id`."""
+    """The `input_id` (`ain_…`) of the `user.message` that opened a turn of the source; the fork includes that whole turn (its steering messages and every agent event of it). That turn and every earlier turn must have ended. Not combinable with `before_input_id`."""
 
     before_input_id: str
-    """The `bma_input_id` (`ain_…`) of the `user.message` that opened a turn of the source; the fork ends just before that turn, to ask again from there. The named turn may be queued, running or ended; every earlier turn must have ended. Not combinable with `through_input_id`."""
+    """The `input_id` (`ain_…`) of the `user.message` that opened a turn of the source; the fork ends just before that turn, to ask again from there. The named turn may be queued, running or ended; every earlier turn must have ended. Not combinable with `through_input_id`."""
 
     title: str
     """The fork's title. Omitted or null, it is the source's title followed by " (fork)", or no title when the source has none; an empty string gives no title."""
@@ -1602,6 +1440,16 @@ class ForkSessionRequestParam(TypedDict, total=False):
 
     vault_ids: List[str]
     """The vaults (`vlt_…`) the fork may use. Omitted or null, the source's vaults; `[]` attaches none. Every vault, given or inherited, is checked for the caller as on create; an unknown vault or one outside the workspace is 404 `vault_not_found`, an archived one 400."""
+
+
+class HandsRequirementsParam(TypedDict, total=False):
+    """Requirements of the hands machine. Every listed value must hold (AND across `os` as one set and across all `capabilities`); an omitted or empty list adds no requirement."""
+
+    os: List[Literal["linux", "macos", "windows"]]
+    """The hands machine runs one of these operating systems. A machine reports its own value (`darwin` is matched as `macos`); a pool machine is matched by its template's specification."""
+
+    capabilities: List[Literal["shell", "files", "terminal", "display", "computer_use", "session_files", "chrome"]]
+    """Capabilities the hands machine must declare (`display` is the desktop). Unknown names are 400 `invalid_request_error`."""
 
 
 class InputExecutionCapabilitiesParam(TypedDict, total=False):
@@ -1753,6 +1601,20 @@ class MCPOAuthAuthorizationParam(TypedDict, total=False):
 
     error_code: str
     """Why the flow failed; present once failed. One of `initiator_mismatch` (another user or workspace sent the callback), `invalid_callback` (no code), `issuer_missing`, `issuer_mismatch`, `token_exchange_failed` (the token endpoint gave no access token), `credential_not_stored` (the vault could not take the credential: archived, deleted, full, key taken or an invalid display name), or the authorization server's own `error` value such as `access_denied` (`authorization_failed` when that value is not a short lowercase code)."""
+
+
+class MCPServerAuthParam(TypedDict, total=False):
+    """The project secret an MCP server authenticates with (`auth`); reads never return the secret."""
+
+    type: Required[Literal["bearer", "oauth", "sigv4"]]
+
+    secret_id: Required[SecretID]
+
+    service: str
+    """Required with `sigv4`, rejected otherwise."""
+
+    region: str
+    """Required with `sigv4`, rejected otherwise."""
 
 
 class MachineBackupParam(TypedDict, total=False):
@@ -2454,10 +2316,10 @@ class MyInviteParam(TypedDict, total=False):
     For Invites, this is always `"invite"`.
     """
 
-    bma_organization_id: Required[str]
+    organization_id: Required[str]
     """ID of the inviting organization (`org_…`), the value to send as `bma-organization-id` once the invite is accepted."""
 
-    bma_organization_name: Required[str]
+    organization_name: Required[str]
     """Display name of the inviting organization."""
 
 
@@ -2520,6 +2382,25 @@ class PersonalAccessTokenParam(TypedDict, total=False):
     """`active`, `expired` (past `expires_at`) or `archived` (revoked for good)."""
 
 
+class PlacementMachineSelectorParam(TypedDict, total=False):
+    """Which machines a role may use; give exactly one of `ids` and `labels`. Machines must exist and be granted to the project (404 `not_found_error` otherwise). Labels are what the machine's executor reports about itself plus `os:<os>` and `arch:<arch>`; they only narrow a choice among machines the project is already authorized to use, and no authorization or security decision depends on them."""
+
+    ids: List[MachineID]
+    """Specific machines (or a group of machines); the scheduler picks among them."""
+
+    labels: List[str]
+    """Machines that carry all of these labels (each 1-64 characters of `a-z0-9._-`, or an automatic `os:` / `arch:` label)."""
+
+
+class PlacementPreferenceParam(TypedDict, total=False):
+    """A soft preference used when scoring candidates; never excludes a machine."""
+
+    labels: Required[List[str]]
+    """Candidates carrying all of these labels score `weight`; the weights of the matching preferences add up."""
+
+    weight: Required[int]
+
+
 class ProjectMachineGrantParam(TypedDict, total=False):
     """A workspace's grant of a machine, as a BYO create answers it."""
 
@@ -2553,6 +2434,25 @@ class RestoreMachineRequestParam(TypedDict, total=False):
     """The machine backup to restore (`mbk_…`), a ready backup of this machine. Omitted, the newest ready backup. A value that is not an `mbk_` ID is a 400 `invalid_request_error` without a code; a backup of another machine is 404."""
 
 
+class SessionExecutorConfigParam(TypedDict, total=False):
+    """Turn settings of a session whose brain runs in an executor (`executor_config`). Every turn's `turn.start` config carries them as they are; the platform checks only type and length, and the executor decides whether a directory is allowed or a level exists (a value it refuses fails the turn). No Managed Agents equivalent; the closest is the per-query options of the Claude Agent SDK (`cwd`, `effort`)."""
+
+    permission: Literal["ask", "read_only", "workspace", "full_access"]
+    """Explicit session permission for tools on a BYO executor; ignored for pools or remote hands. Executor ceilings and platform tool denials still apply."""
+
+    model: str
+    """Model name for a BYO executor using its own model credentials. The executor validates it against its declared model catalog. Ignored on managed pool machines and executors declaring harness_model, whose platform-issued credentials remain bound to the session model. For a brain on its machine owner's own credentials (harness `model_credentials` `owner`, for example Claude Code) it is the only model the brain runs (the agent's model is never sent; omitted runs the owner's default) and, with `thinking_level`, must be one the machine's brain offers, else the create or update is 400 `bma_error_code` `model_not_available` naming the offered models."""
+
+    cwd: str
+    """Working directory of the brain on its machine (ACP `session/new.cwd`), at most 4096 bytes."""
+
+    thinking_level: str
+    """Thinking or reasoning-effort level, one of the levels the executor declares for the model (for example `none`, `low`, `medium`, `high`), at most 64 bytes."""
+
+    options: Dict[str, Union[str, float, bool]]
+    """Non-secret executor-specific scalar preferences, at most 4096 encoded bytes. Forwarded only as turn metadata executor_options; cannot replace platform credentials."""
+
+
 class SessionExecutorRevocationParam(TypedDict, total=False):
     """Receipt that the executor of an archived session confirmed its stop."""
 
@@ -2561,6 +2461,87 @@ class SessionExecutorRevocationParam(TypedDict, total=False):
 
     revoked: Required[bool]
     """Always true; until the executor confirms, the endpoint answers 409 instead."""
+
+
+class SessionForkedFromParam(TypedDict, total=False):
+    """The session this one was forked from and where its conversation was cut (read-only). At most one of `through_input_id` and `before_input_id` is set; both null when the source had no ended turn. The input ids are the source's."""
+
+    session_id: Required[str]
+    """The source session."""
+
+    through_input_id: Required[Optional[str]]
+
+    before_input_id: Required[Optional[str]]
+
+    inherited_through_sequence: Required[int]
+    """The `sequence` of the last copied event in this session (0 for none); events up to it were inherited, a client draws its "forked here" divider after it."""
+
+
+class SessionHarnessParam(TypedDict, total=False):
+    """The session's brain (`harness`). On create it overrides the agent's brain for this session (same values as the agent's; `placement` is not accepted); on read it adds where the environment runs the brain."""
+
+    kind: Required[Literal["default", "embedded", "acp", "executor"]]
+
+    agent: str
+
+    placement: str
+    """Where the environment runs an `acp` brain, derived from the environment and read only; `sandbox` for a cloud environment. An `embedded` brain always runs on the server and has none."""
+
+
+class SessionPlacementMachineParam(TypedDict, total=False):
+    machine_id: Required[MachineID]
+
+
+class SessionPlacementParam(TypedDict, total=False):
+    """Read-only placement of a session (`placement` on a session response): what the scheduler bound, read from the session's binding, brain and hands apart. Each change of it is also reported as a `session.placement` event."""
+
+    brain: Required[SessionPlacementRoleParam]
+
+    hands: Required[SessionPlacementRoleParam]
+
+    status: Required[Literal["bound", "queued", "unbound", "failed"]]
+    """The worst of the two roles: `failed`, else `queued` (waiting for something that can change; see the latest `session.placement` event), else `unbound` (a machine has not been claimed yet: pool hands are claimed at the first machine tool), else `bound`."""
+
+
+class SessionPlacementRequestParam(TypedDict, total=False):
+    """Per-session choice of machines (`placement` on session create). Each machine must be among the environment's candidates, else 400 `invalid_request_error` with `bma_error_code` `placement_unsatisfiable`; an unknown or ungranted machine is 404 `not_found_error`. Omitted: the scheduler chooses. A BYO hands machine whose owner has not allowed a remote brain, with the brain on another machine, is 403 `permission_error` with `bma_error_code` `remote_brain_not_allowed` (a platform-hosted brain is not restricted by that switch)."""
+
+    brain: SessionPlacementMachineParam
+
+    hands: SessionPlacementMachineParam
+
+
+class SessionPlacementRoleParam(TypedDict, total=False):
+    """Where one role of the session is bound, and the role's own status. The values are those of the role's `session.placement` events."""
+
+    machine_id: Required[Optional[str]]
+    """The bound machine. Null for a platform-hosted brain (the platform's own service identity is not exposed), for a brain that is `queued`, and for pool hands (and a brain colocated with them) that no machine has been claimed for yet."""
+
+    location: Literal["server", "colocated", "machine"]
+    """Brain only: where the brain runs."""
+
+    source: Literal["machine", "pool"]
+    """Hands only: `machine` is a BYO or persistent machine named by the placement or the session; `pool` is a machine claimed from the environment's pool at the first machine tool."""
+
+    status: Required[Literal["bound", "queued", "unbound", "failed"]]
+    """`bound`: bound to `machine_id` (a platform-hosted brain is always bound). `queued` (brain): no candidate machine was online; the first to come online gets it. `unbound`: waiting for a machine to be claimed (pool hands, and a brain colocated with them). `failed` (brain): the machine is gone for good."""
+
+    reason: str
+    """Brain only, when not `bound`: `offline` for `queued`, `brain_unavailable` for `failed`."""
+
+
+class SessionWaitingParam(TypedDict, total=False):
+    """What a session's turn waits for (`waiting` on a session response): `desktop_in_use` is the desktop of `machine_id`, held by another session's turn."""
+
+    reason: Required[Literal["desktop_in_use"]]
+
+    machine_id: Required[str]
+
+    holder_session_id: Required[Optional[str]]
+    """The session whose turn holds the desktop; null while it is handed to the next waiter."""
+
+    started_at: Required[Union[str, datetime]]
+    """When the session started waiting."""
 
 
 class SkillFileParam(TypedDict, total=False):
@@ -2733,7 +2714,7 @@ class TicketParam(TypedDict, total=False):
 
 
 class ToolGrantParam(TypedDict, total=False):
-    """A standing allow of one tool rule for the rest of a session, made by a `user.tool_confirmation` with `result: "allow"` and `bma_scope: "session"`. While `revoked_at` is null, the platform answers allow to every permission request of the session whose call matches `tool_name` and `input_pattern`."""
+    """A standing allow of one tool rule for the rest of a session, made by a `user.tool_confirmation` with `result: "allow"` and `scope: "session"`. While `revoked_at` is null, the platform answers allow to every permission request of the session whose call matches `tool_name` and `input_pattern`."""
 
     type: Required[Literal["tool_grant"]]
     """Always `tool_grant`."""
@@ -2764,6 +2745,25 @@ class ToolGrantParam(TypedDict, total=False):
 
     revoked_by: Required[Optional[str]]
     """The ID of the user or organization API key that revoked the grant; null while it is active."""
+
+
+class ToolResultFileParam(TypedDict, total=False):
+    """A session file a tool call created (`agent.tool_result.files`), for example an image of the platform tool `generate_image`. Read it with `GET /v1/files/{file_id}/content`."""
+
+    file_id: Required[str]
+
+    filename: Required[str]
+
+    media_type: Required[str]
+
+    size_bytes: Required[int]
+
+    width: int
+
+    height: int
+
+    model: str
+    """The model that generated the file (generated files only)."""
 
 
 class UpdateMachinePoolRequestParam(TypedDict, total=False):

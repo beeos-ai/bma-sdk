@@ -40,13 +40,13 @@ class SentStream:
     """Starts at the cursor read before the send: its first frames are the sent
     `user.message` and its turn."""
     replayed: bool
-    """True when the server gave no `bma_resume_cursor` for a `user.message`: the
+    """True when the server gave no `resume_cursor` for a `user.message`: the
     stream replays from `Last-Event-ID: 0`, so it can carry events that precede
-    the send; pick this one's turn by `bma_input_id`."""
+    the send; pick this one's turn by `input_id`."""
 
 
 _SEND_AND_STREAM_DOC = """Send events, then open the resuming stream at the cursor the send returned
-        (`bma_resume_cursor`: the session's last sequence before the send), so a
+        (`resume_cursor`: the session's last sequence before the send), so a
         frame an executor wrote before the stream opened is not lost. The
         official pattern, a stream opened before the send, needs no cursor; this
         one is for a caller that sends first. Without a cursor for a
@@ -73,7 +73,7 @@ class BmaEvents(Events):
     ) -> Stream[BetaManagedAgentsStreamSessionEvents]:
         """Stream Events. Same signature and frames as the official method. When
         the connection drops or the server ends the stream, it reconnects with
-        `Last-Event-ID` set to the `bma_sequence` before the one of the last
+        `Last-Event-ID` set to the `sequence` before the one of the last
         frame and returns every event once. The official, non-resuming stream is
         `Events.stream(client.beta.sessions.events, ...)`."""
 

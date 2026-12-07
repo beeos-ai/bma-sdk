@@ -130,6 +130,30 @@ func (e APIKeyWorkspaceScopeType) Valid() bool {
 	}
 }
 
+// Defines values for AgentHarnessKind.
+const (
+	AgentHarnessKindAcp      AgentHarnessKind = "acp"
+	AgentHarnessKindDefault  AgentHarnessKind = "default"
+	AgentHarnessKindEmbedded AgentHarnessKind = "embedded"
+	AgentHarnessKindExecutor AgentHarnessKind = "executor"
+)
+
+// Valid indicates whether the value is a known member of the AgentHarnessKind enum.
+func (e AgentHarnessKind) Valid() bool {
+	switch e {
+	case AgentHarnessKindAcp:
+		return true
+	case AgentHarnessKindDefault:
+		return true
+	case AgentHarnessKindEmbedded:
+		return true
+	case AgentHarnessKindExecutor:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AgentMachineKind.
 const (
 	Ephemeral  AgentMachineKind = "ephemeral"
@@ -202,297 +226,6 @@ func (e AgentModelOverrideProviderAPIVariant) Valid() bool {
 	case AgentModelOverrideProviderAPIVariantDefault:
 		return true
 	case AgentModelOverrideProviderAPIVariantOpenrouter:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for BmaAgentHarnessKind.
-const (
-	BmaAgentHarnessKindAcp      BmaAgentHarnessKind = "acp"
-	BmaAgentHarnessKindDefault  BmaAgentHarnessKind = "default"
-	BmaAgentHarnessKindEmbedded BmaAgentHarnessKind = "embedded"
-	BmaAgentHarnessKindExecutor BmaAgentHarnessKind = "executor"
-)
-
-// Valid indicates whether the value is a known member of the BmaAgentHarnessKind enum.
-func (e BmaAgentHarnessKind) Valid() bool {
-	switch e {
-	case BmaAgentHarnessKindAcp:
-		return true
-	case BmaAgentHarnessKindDefault:
-		return true
-	case BmaAgentHarnessKindEmbedded:
-		return true
-	case BmaAgentHarnessKindExecutor:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for BmaEnvironmentBrainPlacementLocation.
-const (
-	BmaEnvironmentBrainPlacementLocationColocated BmaEnvironmentBrainPlacementLocation = "colocated"
-	BmaEnvironmentBrainPlacementLocationMachine   BmaEnvironmentBrainPlacementLocation = "machine"
-	BmaEnvironmentBrainPlacementLocationServer    BmaEnvironmentBrainPlacementLocation = "server"
-)
-
-// Valid indicates whether the value is a known member of the BmaEnvironmentBrainPlacementLocation enum.
-func (e BmaEnvironmentBrainPlacementLocation) Valid() bool {
-	switch e {
-	case BmaEnvironmentBrainPlacementLocationColocated:
-		return true
-	case BmaEnvironmentBrainPlacementLocationMachine:
-		return true
-	case BmaEnvironmentBrainPlacementLocationServer:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for BmaEnvironmentHarnessKind.
-const (
-	BmaEnvironmentHarnessKindAcp      BmaEnvironmentHarnessKind = "acp"
-	BmaEnvironmentHarnessKindDefault  BmaEnvironmentHarnessKind = "default"
-	BmaEnvironmentHarnessKindEmbedded BmaEnvironmentHarnessKind = "embedded"
-)
-
-// Valid indicates whether the value is a known member of the BmaEnvironmentHarnessKind enum.
-func (e BmaEnvironmentHarnessKind) Valid() bool {
-	switch e {
-	case BmaEnvironmentHarnessKindAcp:
-		return true
-	case BmaEnvironmentHarnessKindDefault:
-		return true
-	case BmaEnvironmentHarnessKindEmbedded:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for BmaHandsRequirementsCapabilities.
-const (
-	Chrome       BmaHandsRequirementsCapabilities = "chrome"
-	ComputerUse  BmaHandsRequirementsCapabilities = "computer_use"
-	Display      BmaHandsRequirementsCapabilities = "display"
-	Files        BmaHandsRequirementsCapabilities = "files"
-	SessionFiles BmaHandsRequirementsCapabilities = "session_files"
-	Shell        BmaHandsRequirementsCapabilities = "shell"
-	Terminal     BmaHandsRequirementsCapabilities = "terminal"
-)
-
-// Valid indicates whether the value is a known member of the BmaHandsRequirementsCapabilities enum.
-func (e BmaHandsRequirementsCapabilities) Valid() bool {
-	switch e {
-	case Chrome:
-		return true
-	case ComputerUse:
-		return true
-	case Display:
-		return true
-	case Files:
-		return true
-	case SessionFiles:
-		return true
-	case Shell:
-		return true
-	case Terminal:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for BmaHandsRequirementsOs.
-const (
-	Linux   BmaHandsRequirementsOs = "linux"
-	Macos   BmaHandsRequirementsOs = "macos"
-	Windows BmaHandsRequirementsOs = "windows"
-)
-
-// Valid indicates whether the value is a known member of the BmaHandsRequirementsOs enum.
-func (e BmaHandsRequirementsOs) Valid() bool {
-	switch e {
-	case Linux:
-		return true
-	case Macos:
-		return true
-	case Windows:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for BmaMCPServerAuthType.
-const (
-	Bearer BmaMCPServerAuthType = "bearer"
-	Oauth  BmaMCPServerAuthType = "oauth"
-	Sigv4  BmaMCPServerAuthType = "sigv4"
-)
-
-// Valid indicates whether the value is a known member of the BmaMCPServerAuthType enum.
-func (e BmaMCPServerAuthType) Valid() bool {
-	switch e {
-	case Bearer:
-		return true
-	case Oauth:
-		return true
-	case Sigv4:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for BmaSessionExecutorConfigPermission.
-const (
-	BmaSessionExecutorConfigPermissionAsk        BmaSessionExecutorConfigPermission = "ask"
-	BmaSessionExecutorConfigPermissionFullAccess BmaSessionExecutorConfigPermission = "full_access"
-	BmaSessionExecutorConfigPermissionReadOnly   BmaSessionExecutorConfigPermission = "read_only"
-	BmaSessionExecutorConfigPermissionWorkspace  BmaSessionExecutorConfigPermission = "workspace"
-)
-
-// Valid indicates whether the value is a known member of the BmaSessionExecutorConfigPermission enum.
-func (e BmaSessionExecutorConfigPermission) Valid() bool {
-	switch e {
-	case BmaSessionExecutorConfigPermissionAsk:
-		return true
-	case BmaSessionExecutorConfigPermissionFullAccess:
-		return true
-	case BmaSessionExecutorConfigPermissionReadOnly:
-		return true
-	case BmaSessionExecutorConfigPermissionWorkspace:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for BmaSessionHarnessKind.
-const (
-	BmaSessionHarnessKindAcp      BmaSessionHarnessKind = "acp"
-	BmaSessionHarnessKindDefault  BmaSessionHarnessKind = "default"
-	BmaSessionHarnessKindEmbedded BmaSessionHarnessKind = "embedded"
-	BmaSessionHarnessKindExecutor BmaSessionHarnessKind = "executor"
-)
-
-// Valid indicates whether the value is a known member of the BmaSessionHarnessKind enum.
-func (e BmaSessionHarnessKind) Valid() bool {
-	switch e {
-	case BmaSessionHarnessKindAcp:
-		return true
-	case BmaSessionHarnessKindDefault:
-		return true
-	case BmaSessionHarnessKindEmbedded:
-		return true
-	case BmaSessionHarnessKindExecutor:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for BmaSessionPlacementStatus.
-const (
-	BmaSessionPlacementStatusBound   BmaSessionPlacementStatus = "bound"
-	BmaSessionPlacementStatusFailed  BmaSessionPlacementStatus = "failed"
-	BmaSessionPlacementStatusQueued  BmaSessionPlacementStatus = "queued"
-	BmaSessionPlacementStatusUnbound BmaSessionPlacementStatus = "unbound"
-)
-
-// Valid indicates whether the value is a known member of the BmaSessionPlacementStatus enum.
-func (e BmaSessionPlacementStatus) Valid() bool {
-	switch e {
-	case BmaSessionPlacementStatusBound:
-		return true
-	case BmaSessionPlacementStatusFailed:
-		return true
-	case BmaSessionPlacementStatusQueued:
-		return true
-	case BmaSessionPlacementStatusUnbound:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for BmaSessionPlacementRoleLocation.
-const (
-	BmaSessionPlacementRoleLocationColocated BmaSessionPlacementRoleLocation = "colocated"
-	BmaSessionPlacementRoleLocationMachine   BmaSessionPlacementRoleLocation = "machine"
-	BmaSessionPlacementRoleLocationServer    BmaSessionPlacementRoleLocation = "server"
-)
-
-// Valid indicates whether the value is a known member of the BmaSessionPlacementRoleLocation enum.
-func (e BmaSessionPlacementRoleLocation) Valid() bool {
-	switch e {
-	case BmaSessionPlacementRoleLocationColocated:
-		return true
-	case BmaSessionPlacementRoleLocationMachine:
-		return true
-	case BmaSessionPlacementRoleLocationServer:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for BmaSessionPlacementRoleSource.
-const (
-	BmaSessionPlacementRoleSourceMachine BmaSessionPlacementRoleSource = "machine"
-	BmaSessionPlacementRoleSourcePool    BmaSessionPlacementRoleSource = "pool"
-)
-
-// Valid indicates whether the value is a known member of the BmaSessionPlacementRoleSource enum.
-func (e BmaSessionPlacementRoleSource) Valid() bool {
-	switch e {
-	case BmaSessionPlacementRoleSourceMachine:
-		return true
-	case BmaSessionPlacementRoleSourcePool:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for BmaSessionPlacementRoleStatus.
-const (
-	BmaSessionPlacementRoleStatusBound   BmaSessionPlacementRoleStatus = "bound"
-	BmaSessionPlacementRoleStatusFailed  BmaSessionPlacementRoleStatus = "failed"
-	BmaSessionPlacementRoleStatusQueued  BmaSessionPlacementRoleStatus = "queued"
-	BmaSessionPlacementRoleStatusUnbound BmaSessionPlacementRoleStatus = "unbound"
-)
-
-// Valid indicates whether the value is a known member of the BmaSessionPlacementRoleStatus enum.
-func (e BmaSessionPlacementRoleStatus) Valid() bool {
-	switch e {
-	case BmaSessionPlacementRoleStatusBound:
-		return true
-	case BmaSessionPlacementRoleStatusFailed:
-		return true
-	case BmaSessionPlacementRoleStatusQueued:
-		return true
-	case BmaSessionPlacementRoleStatusUnbound:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for BmaSessionWaitingReason.
-const (
-	DesktopInUse BmaSessionWaitingReason = "desktop_in_use"
-)
-
-// Valid indicates whether the value is a known member of the BmaSessionWaitingReason enum.
-func (e BmaSessionWaitingReason) Valid() bool {
-	switch e {
-	case DesktopInUse:
 		return true
 	default:
 		return false
@@ -643,14 +376,14 @@ func (e CreateMachinePoolRequest2Provider) Valid() bool {
 	}
 }
 
-// Defines values for CreateOrganizationAPIKeyRequestBmaRole.
+// Defines values for CreateOrganizationAPIKeyRequestRole.
 const (
-	Admin  CreateOrganizationAPIKeyRequestBmaRole = "admin"
-	Member CreateOrganizationAPIKeyRequestBmaRole = "member"
+	Admin  CreateOrganizationAPIKeyRequestRole = "admin"
+	Member CreateOrganizationAPIKeyRequestRole = "member"
 )
 
-// Valid indicates whether the value is a known member of the CreateOrganizationAPIKeyRequestBmaRole enum.
-func (e CreateOrganizationAPIKeyRequestBmaRole) Valid() bool {
+// Valid indicates whether the value is a known member of the CreateOrganizationAPIKeyRequestRole enum.
+func (e CreateOrganizationAPIKeyRequestRole) Valid() bool {
 	switch e {
 	case Admin:
 		return true
@@ -1078,6 +811,48 @@ func (e EmbeddedDesktopControlStatusMode) Valid() bool {
 	}
 }
 
+// Defines values for EnvironmentBrainPlacementLocation.
+const (
+	EnvironmentBrainPlacementLocationColocated EnvironmentBrainPlacementLocation = "colocated"
+	EnvironmentBrainPlacementLocationMachine   EnvironmentBrainPlacementLocation = "machine"
+	EnvironmentBrainPlacementLocationServer    EnvironmentBrainPlacementLocation = "server"
+)
+
+// Valid indicates whether the value is a known member of the EnvironmentBrainPlacementLocation enum.
+func (e EnvironmentBrainPlacementLocation) Valid() bool {
+	switch e {
+	case EnvironmentBrainPlacementLocationColocated:
+		return true
+	case EnvironmentBrainPlacementLocationMachine:
+		return true
+	case EnvironmentBrainPlacementLocationServer:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for EnvironmentHarnessKind.
+const (
+	EnvironmentHarnessKindAcp      EnvironmentHarnessKind = "acp"
+	EnvironmentHarnessKindDefault  EnvironmentHarnessKind = "default"
+	EnvironmentHarnessKindEmbedded EnvironmentHarnessKind = "embedded"
+)
+
+// Valid indicates whether the value is a known member of the EnvironmentHarnessKind enum.
+func (e EnvironmentHarnessKind) Valid() bool {
+	switch e {
+	case EnvironmentHarnessKindAcp:
+		return true
+	case EnvironmentHarnessKindDefault:
+		return true
+	case EnvironmentHarnessKindEmbedded:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ExecutorTokenType.
 const (
 	ExecutorTokenTypeExecutorToken ExecutorTokenType = "executor_token"
@@ -1087,6 +862,60 @@ const (
 func (e ExecutorTokenType) Valid() bool {
 	switch e {
 	case ExecutorTokenTypeExecutorToken:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for HandsRequirementsCapabilities.
+const (
+	Chrome       HandsRequirementsCapabilities = "chrome"
+	ComputerUse  HandsRequirementsCapabilities = "computer_use"
+	Display      HandsRequirementsCapabilities = "display"
+	Files        HandsRequirementsCapabilities = "files"
+	SessionFiles HandsRequirementsCapabilities = "session_files"
+	Shell        HandsRequirementsCapabilities = "shell"
+	Terminal     HandsRequirementsCapabilities = "terminal"
+)
+
+// Valid indicates whether the value is a known member of the HandsRequirementsCapabilities enum.
+func (e HandsRequirementsCapabilities) Valid() bool {
+	switch e {
+	case Chrome:
+		return true
+	case ComputerUse:
+		return true
+	case Display:
+		return true
+	case Files:
+		return true
+	case SessionFiles:
+		return true
+	case Shell:
+		return true
+	case Terminal:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for HandsRequirementsOs.
+const (
+	Linux   HandsRequirementsOs = "linux"
+	Macos   HandsRequirementsOs = "macos"
+	Windows HandsRequirementsOs = "windows"
+)
+
+// Valid indicates whether the value is a known member of the HandsRequirementsOs enum.
+func (e HandsRequirementsOs) Valid() bool {
+	switch e {
+	case Linux:
+		return true
+	case Macos:
+		return true
+	case Windows:
 		return true
 	default:
 		return false
@@ -1129,6 +958,27 @@ const (
 func (e MCPOAuthAuthorizationType) Valid() bool {
 	switch e {
 	case MCPOAuthAuthorizationTypeMcpOauthAuthorization:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MCPServerAuthType.
+const (
+	Bearer MCPServerAuthType = "bearer"
+	Oauth  MCPServerAuthType = "oauth"
+	Sigv4  MCPServerAuthType = "sigv4"
+)
+
+// Valid indicates whether the value is a known member of the MCPServerAuthType enum.
+func (e MCPServerAuthType) Valid() bool {
+	switch e {
+	case Bearer:
+		return true
+	case Oauth:
+		return true
+	case Sigv4:
 		return true
 	default:
 		return false
@@ -1579,6 +1429,156 @@ func (e ProjectMachineGrantSourceKind) Valid() bool {
 	}
 }
 
+// Defines values for SessionExecutorConfigPermission.
+const (
+	SessionExecutorConfigPermissionAsk        SessionExecutorConfigPermission = "ask"
+	SessionExecutorConfigPermissionFullAccess SessionExecutorConfigPermission = "full_access"
+	SessionExecutorConfigPermissionReadOnly   SessionExecutorConfigPermission = "read_only"
+	SessionExecutorConfigPermissionWorkspace  SessionExecutorConfigPermission = "workspace"
+)
+
+// Valid indicates whether the value is a known member of the SessionExecutorConfigPermission enum.
+func (e SessionExecutorConfigPermission) Valid() bool {
+	switch e {
+	case SessionExecutorConfigPermissionAsk:
+		return true
+	case SessionExecutorConfigPermissionFullAccess:
+		return true
+	case SessionExecutorConfigPermissionReadOnly:
+		return true
+	case SessionExecutorConfigPermissionWorkspace:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SessionHarnessKind.
+const (
+	SessionHarnessKindAcp      SessionHarnessKind = "acp"
+	SessionHarnessKindDefault  SessionHarnessKind = "default"
+	SessionHarnessKindEmbedded SessionHarnessKind = "embedded"
+	SessionHarnessKindExecutor SessionHarnessKind = "executor"
+)
+
+// Valid indicates whether the value is a known member of the SessionHarnessKind enum.
+func (e SessionHarnessKind) Valid() bool {
+	switch e {
+	case SessionHarnessKindAcp:
+		return true
+	case SessionHarnessKindDefault:
+		return true
+	case SessionHarnessKindEmbedded:
+		return true
+	case SessionHarnessKindExecutor:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SessionPlacementStatus.
+const (
+	SessionPlacementStatusBound   SessionPlacementStatus = "bound"
+	SessionPlacementStatusFailed  SessionPlacementStatus = "failed"
+	SessionPlacementStatusQueued  SessionPlacementStatus = "queued"
+	SessionPlacementStatusUnbound SessionPlacementStatus = "unbound"
+)
+
+// Valid indicates whether the value is a known member of the SessionPlacementStatus enum.
+func (e SessionPlacementStatus) Valid() bool {
+	switch e {
+	case SessionPlacementStatusBound:
+		return true
+	case SessionPlacementStatusFailed:
+		return true
+	case SessionPlacementStatusQueued:
+		return true
+	case SessionPlacementStatusUnbound:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SessionPlacementRoleLocation.
+const (
+	SessionPlacementRoleLocationColocated SessionPlacementRoleLocation = "colocated"
+	SessionPlacementRoleLocationMachine   SessionPlacementRoleLocation = "machine"
+	SessionPlacementRoleLocationServer    SessionPlacementRoleLocation = "server"
+)
+
+// Valid indicates whether the value is a known member of the SessionPlacementRoleLocation enum.
+func (e SessionPlacementRoleLocation) Valid() bool {
+	switch e {
+	case SessionPlacementRoleLocationColocated:
+		return true
+	case SessionPlacementRoleLocationMachine:
+		return true
+	case SessionPlacementRoleLocationServer:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SessionPlacementRoleSource.
+const (
+	SessionPlacementRoleSourceMachine SessionPlacementRoleSource = "machine"
+	SessionPlacementRoleSourcePool    SessionPlacementRoleSource = "pool"
+)
+
+// Valid indicates whether the value is a known member of the SessionPlacementRoleSource enum.
+func (e SessionPlacementRoleSource) Valid() bool {
+	switch e {
+	case SessionPlacementRoleSourceMachine:
+		return true
+	case SessionPlacementRoleSourcePool:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SessionPlacementRoleStatus.
+const (
+	SessionPlacementRoleStatusBound   SessionPlacementRoleStatus = "bound"
+	SessionPlacementRoleStatusFailed  SessionPlacementRoleStatus = "failed"
+	SessionPlacementRoleStatusQueued  SessionPlacementRoleStatus = "queued"
+	SessionPlacementRoleStatusUnbound SessionPlacementRoleStatus = "unbound"
+)
+
+// Valid indicates whether the value is a known member of the SessionPlacementRoleStatus enum.
+func (e SessionPlacementRoleStatus) Valid() bool {
+	switch e {
+	case SessionPlacementRoleStatusBound:
+		return true
+	case SessionPlacementRoleStatusFailed:
+		return true
+	case SessionPlacementRoleStatusQueued:
+		return true
+	case SessionPlacementRoleStatusUnbound:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SessionWaitingReason.
+const (
+	DesktopInUse SessionWaitingReason = "desktop_in_use"
+)
+
+// Valid indicates whether the value is a known member of the SessionWaitingReason enum.
+func (e SessionWaitingReason) Valid() bool {
+	switch e {
+	case DesktopInUse:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SkillOwner0Kind.
 const (
 	Org SkillOwner0Kind = "org"
@@ -1756,7 +1756,7 @@ func (e WebFetchFormat) Valid() bool {
 	}
 }
 
-// APIKey An organization API key's metadata; the secret is returned only once, by the create call. Besides the official fields BMA returns `bma_role` (`admin`: acts in every workspace; `member`: acts in the workspaces of `bma_workspace_ids`), `bma_workspace_ids` (the `proj_…` IDs the key acts in; empty for an admin key) and `bma_last_used_at` (when the key last authenticated a request, at most about a minute stale; null when never).
+// APIKey An organization API key's metadata; the secret is returned only once, by the create call. Besides the official fields BMA returns `role` (`admin`: acts in every workspace; `member`: acts in the workspaces of `workspace_ids`), `workspace_ids` (the `proj_…` IDs the key acts in; empty for an admin key) and `last_used_at` (when the key last authenticated a request, at most about a minute stale; null when never).
 type APIKey struct {
 	// CreatedAt When the key was created (RFC 3339, UTC).
 	CreatedAt string `json:"created_at"`
@@ -1779,7 +1779,7 @@ type APIKey struct {
 	// Principal Always null; BMA API keys are not bound to a user or service account.
 	Principal *APIKey_Principal `json:"principal"`
 
-	// Scope `{"type": "workspace", "workspace_id": "proj_…"}` for a key that acts in exactly one workspace; `{"type": "organization"}` for an admin key, and for a key of several workspaces (see `bma_workspace_ids`).
+	// Scope `{"type": "workspace", "workspace_id": "proj_…"}` for a key that acts in exactly one workspace; `{"type": "organization"}` for an admin key, and for a key of several workspaces (see `workspace_ids`).
 	Scope APIKey_Scope `json:"scope"`
 
 	// Status `active`, `archived` (revoked for good) or `expired` (past `expires_at`). `inactive` is never returned: BMA keys cannot be made inactive.
@@ -1796,7 +1796,7 @@ type APIKey_Principal struct {
 	union json.RawMessage
 }
 
-// APIKey_Scope `{"type": "workspace", "workspace_id": "proj_…"}` for a key that acts in exactly one workspace; `{"type": "organization"}` for an admin key, and for a key of several workspaces (see `bma_workspace_ids`).
+// APIKey_Scope `{"type": "workspace", "workspace_id": "proj_…"}` for a key that acts in exactly one workspace; `{"type": "organization"}` for an admin key, and for a key of several workspaces (see `workspace_ids`).
 type APIKey_Scope struct {
 	union json.RawMessage
 }
@@ -1865,6 +1865,18 @@ type APIKeyWorkspaceScope struct {
 
 // APIKeyWorkspaceScopeType Always `workspace`.
 type APIKeyWorkspaceScopeType string
+
+// AgentHarness The brain of an agent (`harness`), written on create and update and read back. `default` (or null) is the platform's default brain and reads back as an omitted field.
+type AgentHarness struct {
+	// Agent The embedded or ACP agent, or an external executor id declared in the machine agent capability; not allowed for kind `default`.
+	Agent *string `json:"agent,omitempty"`
+
+	// Kind `default` is the BMA kernel; `embedded` a brain the platform hosts itself (agent `dsh` or `go`); `acp` an agent the session's machine runs (agent `claude-code` or `dsh`); `executor` an external full agent declared by one explicit machine. Only a brain the platform has brought online and can host is accepted: otherwise 400 `invalid_request_error` with `bma_error_code` `harness_unavailable`, on agent create/update (embedded) and session create (acp, when the environment's executor does not declare the agent).
+	Kind AgentHarnessKind `json:"kind"`
+}
+
+// AgentHarnessKind `default` is the BMA kernel; `embedded` a brain the platform hosts itself (agent `dsh` or `go`); `acp` an agent the session's machine runs (agent `claude-code` or `dsh`); `executor` an external full agent declared by one explicit machine. Only a brain the platform has brought online and can host is accepted: otherwise 400 `invalid_request_error` with `bma_error_code` `harness_unavailable`, on agent create/update (embedded) and session create (acp, when the environment's executor does not declare the agent).
+type AgentHarnessKind string
 
 // AgentMachineKind Persistent machines are kept for a person and never deleted for being idle; ephemeral machines serve turns and are deleted after their idle window.
 type AgentMachineKind string
@@ -1950,303 +1962,10 @@ type AgentModelOverrideProviderAPIVariant string
 // AgentProfileID Agent ID (`aprf_…`), as `/v1/agents` returns it.
 type AgentProfileID = string
 
-// BmaAgentHarness The brain of an agent (`bma_harness`), written on create and update and read back. `default` (or null) is the platform's default brain and reads back as an omitted field.
-type BmaAgentHarness struct {
-	// Agent The embedded or ACP agent, or an external executor id declared in the machine agent capability; not allowed for kind `default`.
-	Agent *string `json:"agent,omitempty"`
-
-	// Kind `default` is the BMA kernel; `embedded` a brain the platform hosts itself (agent `dsh` or `go`); `acp` an agent the session's machine runs (agent `claude-code` or `dsh`); `executor` an external full agent declared by one explicit machine. Only a brain the platform has brought online and can host is accepted: otherwise 400 `invalid_request_error` with `bma_error_code` `harness_unavailable`, on agent create/update (embedded) and session create (acp, when the environment's executor does not declare the agent).
-	Kind BmaAgentHarnessKind `json:"kind"`
-}
-
-// BmaAgentHarnessKind `default` is the BMA kernel; `embedded` a brain the platform hosts itself (agent `dsh` or `go`); `acp` an agent the session's machine runs (agent `claude-code` or `dsh`); `executor` an external full agent declared by one explicit machine. Only a brain the platform has brought online and can host is accepted: otherwise 400 `invalid_request_error` with `bma_error_code` `harness_unavailable`, on agent create/update (embedded) and session create (acp, when the environment's executor does not declare the agent).
-type BmaAgentHarnessKind string
-
-// BmaAgentRequirements What an agent requires of the machine that is its hands (`bma_requirements`): a constraint, not a location. Where the brain and hands run is decided by the environment (`bma_placement`) and the scheduler matches these requirements against the environment's candidates. Changing it creates a new agent version. Omitted or null means no requirement (the current behavior).
-type BmaAgentRequirements struct {
+// AgentRequirements What an agent requires of the machine that is its hands (`requirements`): a constraint, not a location. Where the brain and hands run is decided by the environment (`placement`) and the scheduler matches these requirements against the environment's candidates. Changing it creates a new agent version. Omitted or null means no requirement (the current behavior).
+type AgentRequirements struct {
 	// Hands Requirements of the hands machine. Every listed value must hold (AND across `os` as one set and across all `capabilities`); an omitted or empty list adds no requirement.
-	Hands *BmaHandsRequirements `json:"hands,omitempty"`
-}
-
-// BmaEnvironmentBrainPlacement Where the environment runs the brain.
-type BmaEnvironmentBrainPlacement struct {
-	// Location `server` runs the brain on the platform and fits only a `default` or `embedded` brain; `colocated` runs it on the machine that is the hands and `machine` on a machine chosen with `machines`; both fit only an `acp` brain. Omitted: derived from the environment and the agent's brain. A brain that does not fit the location is 400 `invalid_request_error` with `bma_error_code` `harness_unavailable` when a session is created.
-	Location *BmaEnvironmentBrainPlacementLocation `json:"location,omitempty"`
-
-	// Machines Which machines a role may use; give exactly one of `ids` and `labels`. Machines must exist and be granted to the project (404 `not_found_error` otherwise). Labels are what the machine's executor reports about itself plus `os:<os>` and `arch:<arch>`; they only narrow a choice among machines the project is already authorized to use, and no authorization or security decision depends on them.
-	Machines *BmaPlacementMachineSelector `json:"machines,omitempty"`
-	Prefer   *[]BmaPlacementPreference    `json:"prefer,omitempty"`
-}
-
-// BmaEnvironmentBrainPlacementLocation `server` runs the brain on the platform and fits only a `default` or `embedded` brain; `colocated` runs it on the machine that is the hands and `machine` on a machine chosen with `machines`; both fit only an `acp` brain. Omitted: derived from the environment and the agent's brain. A brain that does not fit the location is 400 `invalid_request_error` with `bma_error_code` `harness_unavailable` when a session is created.
-type BmaEnvironmentBrainPlacementLocation string
-
-// BmaEnvironmentDesktop Desktop defaults of an environment (`bma_desktop`).
-type BmaEnvironmentDesktop struct {
-	Wallpaper *BmaEnvironmentWallpaper `json:"wallpaper,omitempty"`
-}
-
-// BmaEnvironmentHandsPlacement Where the hands (the machine tools run on) come from.
-type BmaEnvironmentHandsPlacement struct {
-	// Machines Which machines a role may use; give exactly one of `ids` and `labels`. Machines must exist and be granted to the project (404 `not_found_error` otherwise). Labels are what the machine's executor reports about itself plus `os:<os>` and `arch:<arch>`; they only narrow a choice among machines the project is already authorized to use, and no authorization or security decision depends on them.
-	Machines *BmaPlacementMachineSelector `json:"machines,omitempty"`
-	Prefer   *[]BmaPlacementPreference    `json:"prefer,omitempty"`
-}
-
-// BmaEnvironmentHarness The brain of an environment (`bma_harness`): it runs the environment's sessions whose session and agent name no brain. Same shape and values as the agent's, without `executor`. A session's brain is resolved when it is created: the session's `bma_harness`, else the agent's, else the environment's, else the platform default; an omitted, null or `default` value names none (it inherits) and is never stored as a brain.
-type BmaEnvironmentHarness struct {
-	// Agent The embedded or ACP agent; not allowed for kind `default`.
-	Agent *string `json:"agent,omitempty"`
-
-	// Kind `default` (or null) clears it: the platform default applies. `embedded` agent `go` or `dsh`; `acp` agent `claude-code` or `dsh`, which the session's machine must declare when a session is created (400 `harness_unavailable` otherwise, as for an agent). An embedded brain the platform does not host is 400 `harness_unavailable`.
-	Kind BmaEnvironmentHarnessKind `json:"kind"`
-}
-
-// BmaEnvironmentHarnessKind `default` (or null) clears it: the platform default applies. `embedded` agent `go` or `dsh`; `acp` agent `claude-code` or `dsh`, which the session's machine must declare when a session is created (400 `harness_unavailable` otherwise, as for an agent). An embedded brain the platform does not host is 400 `harness_unavailable`.
-type BmaEnvironmentHarnessKind string
-
-// BmaEnvironmentMachine The machine an environment is projected from (`bma_machine`); read-only.
-type BmaEnvironmentMachine struct {
-	// Harnesses Ids of the hosted agents the machine's executor declared (for example `dsh`, `claude-code`), so a client can choose a machine for an `acp` brain. Omitted when the executor declared none.
-	Harnesses *[]string `json:"harnesses,omitempty"`
-
-	// Labels Labels the executor reported about itself plus the platform's `os:<os>` and `arch:<arch>`.
-	Labels *[]string `json:"labels,omitempty"`
-
-	// Lease Who runs on a persistent machine; sessions borrowing it run their turns one at a time and the rest wait.
-	Lease BmaEnvironmentMachineLease `json:"lease"`
-
-	// MachineID Machine ID (mch_...).
-	MachineID MachineID `json:"machine_id"`
-
-	// RemoteBrainAllowed Read-back of the owner's switch "allow a remote brain to use this machine" (executor capability `remote_brain`); it can only be changed in the executor's local configuration. False when absent.
-	RemoteBrainAllowed *bool `json:"remote_brain_allowed,omitempty"`
-
-	// SourceKind How the machine came to be: `pool` for a sandbox started from a machine pool, `byo` for a computer you connected that runs BMA's executor.
-	SourceKind MachineSourceKind `json:"source_kind"`
-}
-
-// BmaEnvironmentMachineLease Who runs on a persistent machine; sessions borrowing it run their turns one at a time and the rest wait.
-type BmaEnvironmentMachineLease struct {
-	QueuedSessions int     `json:"queued_sessions"`
-	SessionID      *string `json:"session_id"`
-}
-
-// BmaEnvironmentPlacement Where an environment puts the brain and where the hands come from, and how the scheduler waits (`bma_placement` on an environment). A change only affects sessions bound after it; a bound session keeps its machines. Not accepted (400 `invalid_request_error`) on an environment projected from a machine (`bma_machine`), whose placement is derived. A `self_hosted` environment needs `hands.machines`; a `cloud` environment without it uses its own pool. Mixing cloud and BYO hands is 400.
-type BmaEnvironmentPlacement struct {
-	// Brain Where the environment runs the brain.
-	Brain *BmaEnvironmentBrainPlacement `json:"brain,omitempty"`
-
-	// Hands Where the hands (the machine tools run on) come from.
-	Hands *BmaEnvironmentHandsPlacement `json:"hands,omitempty"`
-
-	// Scheduling How the scheduler waits when a choice is blocked by something that can change (a machine offline, draining, full or leased by another session). A choice that no declared machine can ever satisfy is rejected when the session is created, never queued.
-	Scheduling *BmaEnvironmentScheduling `json:"scheduling,omitempty"`
-}
-
-// BmaEnvironmentScheduling How the scheduler waits when a choice is blocked by something that can change (a machine offline, draining, full or leased by another session). A choice that no declared machine can ever satisfy is rejected when the session is created, never queued.
-type BmaEnvironmentScheduling struct {
-	// BrainOfflineTimeoutSeconds How long a turn waits for a brain that runs on a machine and lost its connection before the turn ends with `session.error` `bma_error_code` `brain_unavailable`. A machine brain is not moved to another host (its state lives on that machine); processes already running on the hands machine are not killed by the disconnect. Applies to `machine` and `colocated` brains; a platform-hosted brain is moved to another host instead. Default 600.
-	BrainOfflineTimeoutSeconds *int `json:"brain_offline_timeout_seconds,omitempty"`
-
-	// QueueTimeoutSeconds How long a turn may wait to be bound before it ends with `session.error` `bma_error_code` `scheduling_timeout` and the session goes idle (the session stays open and the next input is scheduled again). Null or omitted: the platform default (a pool machine 5 minutes, a BYO machine no deadline).
-	QueueTimeoutSeconds *int `json:"queue_timeout_seconds,omitempty"`
-}
-
-// BmaEnvironmentWallpaper defines model for BmaEnvironmentWallpaper.
-type BmaEnvironmentWallpaper struct {
-	// FileID A file of the Files API shown as the default wallpaper of new desktops.
-	FileID string `json:"file_id"`
-}
-
-// BmaFileLabels A file's caller-defined string labels (native File.metadata).
-type BmaFileLabels map[string]string
-
-// BmaHandsRequirements Requirements of the hands machine. Every listed value must hold (AND across `os` as one set and across all `capabilities`); an omitted or empty list adds no requirement.
-type BmaHandsRequirements struct {
-	// Capabilities Capabilities the hands machine must declare (`display` is the desktop). Unknown names are 400 `invalid_request_error`.
-	Capabilities *[]BmaHandsRequirementsCapabilities `json:"capabilities,omitempty"`
-
-	// Os The hands machine runs one of these operating systems. A machine reports its own value (`darwin` is matched as `macos`); a pool machine is matched by its template's specification.
-	Os *[]BmaHandsRequirementsOs `json:"os,omitempty"`
-}
-
-// BmaHandsRequirementsCapabilities defines model for BmaHandsRequirements.Capabilities.
-type BmaHandsRequirementsCapabilities string
-
-// BmaHandsRequirementsOs defines model for BmaHandsRequirements.Os.
-type BmaHandsRequirementsOs string
-
-// BmaMCPServerAuth The project secret an MCP server authenticates with (`bma_auth`); reads never return the secret.
-type BmaMCPServerAuth struct {
-	// Region Required with `sigv4`, rejected otherwise.
-	Region *string `json:"region,omitempty"`
-
-	// SecretID Secret ID (sec_...).
-	SecretID SecretID `json:"secret_id"`
-
-	// Service Required with `sigv4`, rejected otherwise.
-	Service *string              `json:"service,omitempty"`
-	Type    BmaMCPServerAuthType `json:"type"`
-}
-
-// BmaMCPServerAuthType defines model for BmaMCPServerAuth.Type.
-type BmaMCPServerAuthType string
-
-// BmaPlacementMachineSelector Which machines a role may use; give exactly one of `ids` and `labels`. Machines must exist and be granted to the project (404 `not_found_error` otherwise). Labels are what the machine's executor reports about itself plus `os:<os>` and `arch:<arch>`; they only narrow a choice among machines the project is already authorized to use, and no authorization or security decision depends on them.
-type BmaPlacementMachineSelector struct {
-	// IDs Specific machines (or a group of machines); the scheduler picks among them.
-	IDs *[]MachineID `json:"ids,omitempty"`
-
-	// Labels Machines that carry all of these labels (each 1-64 characters of `a-z0-9._-`, or an automatic `os:` / `arch:` label).
-	Labels *[]string `json:"labels,omitempty"`
-}
-
-// BmaPlacementPreference A soft preference used when scoring candidates; never excludes a machine.
-type BmaPlacementPreference struct {
-	// Labels Candidates carrying all of these labels score `weight`; the weights of the matching preferences add up.
-	Labels []string `json:"labels"`
-	Weight int      `json:"weight"`
-}
-
-// BmaSessionExecutorConfig Turn settings of a session whose brain runs in an executor (`bma_executor_config`). Every turn's `turn.start` config carries them as they are; the platform checks only type and length, and the executor decides whether a directory is allowed or a level exists (a value it refuses fails the turn). No Managed Agents equivalent; the closest is the per-query options of the Claude Agent SDK (`cwd`, `effort`).
-type BmaSessionExecutorConfig struct {
-	// Cwd Working directory of the brain on its machine (ACP `session/new.cwd`), at most 4096 bytes.
-	Cwd *string `json:"cwd,omitempty"`
-
-	// Model Model name for a BYO executor using its own model credentials. The executor validates it against its declared model catalog. Ignored on managed pool machines and executors declaring harness_model, whose platform-issued credentials remain bound to the session model. For a brain on its machine owner's own credentials (harness `model_credentials` `owner`, for example Claude Code) it is the only model the brain runs (the agent's model is never sent; omitted runs the owner's default) and, with `thinking_level`, must be one the machine's brain offers, else the create or update is 400 `bma_error_code` `model_not_available` naming the offered models.
-	Model *string `json:"model,omitempty"`
-
-	// Options Non-secret executor-specific scalar preferences, at most 4096 encoded bytes. Forwarded only as turn metadata executor_options; cannot replace platform credentials.
-	Options *map[string]BmaSessionExecutorConfig_Options_AdditionalProperties `json:"options,omitempty"`
-
-	// Permission Explicit session permission for tools on a BYO executor; ignored for pools or remote hands. Executor ceilings and platform tool denials still apply.
-	Permission *BmaSessionExecutorConfigPermission `json:"permission,omitempty"`
-
-	// ThinkingLevel Thinking or reasoning-effort level, one of the levels the executor declares for the model (for example `none`, `low`, `medium`, `high`), at most 64 bytes.
-	ThinkingLevel *string `json:"thinking_level,omitempty"`
-}
-
-// BmaSessionExecutorConfigOptions0 defines model for .
-type BmaSessionExecutorConfigOptions0 = string
-
-// BmaSessionExecutorConfigOptions1 defines model for .
-type BmaSessionExecutorConfigOptions1 = float32
-
-// BmaSessionExecutorConfigOptions2 defines model for .
-type BmaSessionExecutorConfigOptions2 = bool
-
-// BmaSessionExecutorConfig_Options_AdditionalProperties defines model for BmaSessionExecutorConfig.options.AdditionalProperties.
-type BmaSessionExecutorConfig_Options_AdditionalProperties struct {
-	union json.RawMessage
-}
-
-// BmaSessionExecutorConfigPermission Explicit session permission for tools on a BYO executor; ignored for pools or remote hands. Executor ceilings and platform tool denials still apply.
-type BmaSessionExecutorConfigPermission string
-
-// BmaSessionForkedFrom The session this one was forked from and where its conversation was cut (read-only). At most one of `through_input_id` and `before_input_id` is set; both null when the source had no ended turn. The input ids are the source's.
-type BmaSessionForkedFrom struct {
-	BeforeInputID *string `json:"before_input_id"`
-
-	// InheritedThroughSequence The `bma_sequence` of the last copied event in this session (0 for none); events up to it were inherited, a client draws its "forked here" divider after it.
-	InheritedThroughSequence int `json:"inherited_through_sequence"`
-
-	// SessionID The source session.
-	SessionID      string  `json:"session_id"`
-	ThroughInputID *string `json:"through_input_id"`
-}
-
-// BmaSessionHarness The session's brain (`bma_harness`). On create it overrides the agent's brain for this session (same values as the agent's; `placement` is not accepted); on read it adds where the environment runs the brain.
-type BmaSessionHarness struct {
-	Agent *string               `json:"agent,omitempty"`
-	Kind  BmaSessionHarnessKind `json:"kind"`
-
-	// Placement Where the environment runs an `acp` brain, derived from the environment and read only; `sandbox` for a cloud environment. An `embedded` brain always runs on the server and has none.
-	Placement *string `json:"placement,omitempty"`
-}
-
-// BmaSessionHarnessKind defines model for BmaSessionHarness.Kind.
-type BmaSessionHarnessKind string
-
-// BmaSessionPlacement Read-only placement of a session (`bma_placement` on a session response): what the scheduler bound, read from the session's binding, brain and hands apart. Each change of it is also reported as a `session.bma_placement` event.
-type BmaSessionPlacement struct {
-	// Brain Where one role of the session is bound, and the role's own status. The values are those of the role's `session.bma_placement` events.
-	Brain BmaSessionPlacementRole `json:"brain"`
-
-	// Hands Where one role of the session is bound, and the role's own status. The values are those of the role's `session.bma_placement` events.
-	Hands BmaSessionPlacementRole `json:"hands"`
-
-	// Status The worst of the two roles: `failed`, else `queued` (waiting for something that can change; see the latest `session.bma_placement` event), else `unbound` (a machine has not been claimed yet: pool hands are claimed at the first machine tool), else `bound`.
-	Status BmaSessionPlacementStatus `json:"status"`
-}
-
-// BmaSessionPlacementStatus The worst of the two roles: `failed`, else `queued` (waiting for something that can change; see the latest `session.bma_placement` event), else `unbound` (a machine has not been claimed yet: pool hands are claimed at the first machine tool), else `bound`.
-type BmaSessionPlacementStatus string
-
-// BmaSessionPlacementMachine defines model for BmaSessionPlacementMachine.
-type BmaSessionPlacementMachine struct {
-	// MachineID Machine ID (mch_...).
-	MachineID MachineID `json:"machine_id"`
-}
-
-// BmaSessionPlacementRequest Per-session choice of machines (`bma_placement` on session create). Each machine must be among the environment's candidates, else 400 `invalid_request_error` with `bma_error_code` `placement_unsatisfiable`; an unknown or ungranted machine is 404 `not_found_error`. Omitted: the scheduler chooses. A BYO hands machine whose owner has not allowed a remote brain, with the brain on another machine, is 403 `permission_error` with `bma_error_code` `remote_brain_not_allowed` (a platform-hosted brain is not restricted by that switch).
-type BmaSessionPlacementRequest struct {
-	Brain *BmaSessionPlacementMachine `json:"brain,omitempty"`
-	Hands *BmaSessionPlacementMachine `json:"hands,omitempty"`
-}
-
-// BmaSessionPlacementRole Where one role of the session is bound, and the role's own status. The values are those of the role's `session.bma_placement` events.
-type BmaSessionPlacementRole struct {
-	// Location Brain only: where the brain runs.
-	Location *BmaSessionPlacementRoleLocation `json:"location,omitempty"`
-
-	// MachineID The bound machine. Null for a platform-hosted brain (the platform's own service identity is not exposed), for a brain that is `queued`, and for pool hands (and a brain colocated with them) that no machine has been claimed for yet.
-	MachineID *string `json:"machine_id"`
-
-	// Reason Brain only, when not `bound`: `offline` for `queued`, `brain_unavailable` for `failed`.
-	Reason *string `json:"reason,omitempty"`
-
-	// Source Hands only: `machine` is a BYO or persistent machine named by the placement or the session; `pool` is a machine claimed from the environment's pool at the first machine tool.
-	Source *BmaSessionPlacementRoleSource `json:"source,omitempty"`
-
-	// Status `bound`: bound to `machine_id` (a platform-hosted brain is always bound). `queued` (brain): no candidate machine was online; the first to come online gets it. `unbound`: waiting for a machine to be claimed (pool hands, and a brain colocated with them). `failed` (brain): the machine is gone for good.
-	Status BmaSessionPlacementRoleStatus `json:"status"`
-}
-
-// BmaSessionPlacementRoleLocation Brain only: where the brain runs.
-type BmaSessionPlacementRoleLocation string
-
-// BmaSessionPlacementRoleSource Hands only: `machine` is a BYO or persistent machine named by the placement or the session; `pool` is a machine claimed from the environment's pool at the first machine tool.
-type BmaSessionPlacementRoleSource string
-
-// BmaSessionPlacementRoleStatus `bound`: bound to `machine_id` (a platform-hosted brain is always bound). `queued` (brain): no candidate machine was online; the first to come online gets it. `unbound`: waiting for a machine to be claimed (pool hands, and a brain colocated with them). `failed` (brain): the machine is gone for good.
-type BmaSessionPlacementRoleStatus string
-
-// BmaSessionWaiting What a session's turn waits for (`bma_waiting` on a session response): `desktop_in_use` is the desktop of `machine_id`, held by another session's turn.
-type BmaSessionWaiting struct {
-	// HolderSessionID The session whose turn holds the desktop; null while it is handed to the next waiter.
-	HolderSessionID *string                 `json:"holder_session_id"`
-	MachineID       string                  `json:"machine_id"`
-	Reason          BmaSessionWaitingReason `json:"reason"`
-
-	// StartedAt When the session started waiting.
-	StartedAt time.Time `json:"started_at"`
-}
-
-// BmaSessionWaitingReason defines model for BmaSessionWaiting.Reason.
-type BmaSessionWaitingReason string
-
-// BmaToolResultFile A session file a tool call created (`agent.tool_result.bma_files`), for example an image of the platform tool `generate_image`. Read it with `GET /v1/files/{file_id}/content`.
-type BmaToolResultFile struct {
-	FileID    string `json:"file_id"`
-	Filename  string `json:"filename"`
-	Height    *int   `json:"height,omitempty"`
-	MediaType string `json:"media_type"`
-
-	// Model The model that generated the file (generated files only).
-	Model     *string `json:"model,omitempty"`
-	SizeBytes int     `json:"size_bytes"`
-	Width     *int    `json:"width,omitempty"`
+	Hands *HandsRequirements `json:"hands,omitempty"`
 }
 
 // CompleteMCPOAuthAuthorizationRequest defines model for CompleteMCPOAuthAuthorizationRequest.
@@ -2655,24 +2374,21 @@ type CreateMyOrganizationRequest struct {
 
 // CreateOrganizationAPIKeyRequest defines model for CreateOrganizationAPIKeyRequest.
 type CreateOrganizationAPIKeyRequest struct {
-	// BmaRole `member` (the default): a key of one workspace; `admin`: a key of the whole organization.
-	BmaRole *CreateOrganizationAPIKeyRequestBmaRole `json:"bma_role,omitempty"`
-
 	// Name Name of the key, 1 to 256 bytes.
 	Name string `json:"name"`
 
-	// WorkspaceID The workspace a member key acts in (`proj_…`). Required for `bma_role` `member`; must be omitted for `admin`.
+	// Role `member` (the default): a key of one workspace; `admin`: a key of the whole organization.
+	Role *CreateOrganizationAPIKeyRequestRole `json:"role,omitempty"`
+
+	// WorkspaceID The workspace a member key acts in (`proj_…`). Required for `role` `member`; must be omitted for `admin`.
 	WorkspaceID *string `json:"workspace_id,omitempty"`
 }
 
-// CreateOrganizationAPIKeyRequestBmaRole `member` (the default): a key of one workspace; `admin`: a key of the whole organization.
-type CreateOrganizationAPIKeyRequestBmaRole string
+// CreateOrganizationAPIKeyRequestRole `member` (the default): a key of one workspace; `admin`: a key of the whole organization.
+type CreateOrganizationAPIKeyRequestRole string
 
 // CreateOrganizationAPIKeyResponse defines model for CreateOrganizationAPIKeyResponse.
 type CreateOrganizationAPIKeyResponse struct {
-	// BmaValue The key itself (`bma_org_v1_…`), returned only in this answer; send it as `x-api-key`. Store it safely: it cannot be retrieved again.
-	BmaValue string `json:"bma_value"`
-
 	// CreatedAt When the key was created (RFC 3339, UTC).
 	CreatedAt string `json:"created_at"`
 
@@ -2694,7 +2410,7 @@ type CreateOrganizationAPIKeyResponse struct {
 	// Principal Always null; BMA API keys are not bound to a user or service account.
 	Principal *CreateOrganizationAPIKeyResponse_Principal `json:"principal"`
 
-	// Scope `{"type": "workspace", "workspace_id": "proj_…"}` for a key that acts in exactly one workspace; `{"type": "organization"}` for an admin key, and for a key of several workspaces (see `bma_workspace_ids`).
+	// Scope `{"type": "workspace", "workspace_id": "proj_…"}` for a key that acts in exactly one workspace; `{"type": "organization"}` for an admin key, and for a key of several workspaces (see `workspace_ids`).
 	Scope CreateOrganizationAPIKeyResponse_Scope `json:"scope"`
 
 	// Status `active`, `archived` (revoked for good) or `expired` (past `expires_at`). `inactive` is never returned: BMA keys cannot be made inactive.
@@ -2704,6 +2420,9 @@ type CreateOrganizationAPIKeyResponse struct {
 	//
 	// For API Keys, this is always `"api_key"`.
 	Type CreateOrganizationAPIKeyResponseType `json:"type"`
+
+	// Value The key itself (`bma_org_v1_…`), returned only in this answer; send it as `x-api-key`. Store it safely: it cannot be retrieved again.
+	Value string `json:"value"`
 }
 
 // CreateOrganizationAPIKeyResponse_Principal Always null; BMA API keys are not bound to a user or service account.
@@ -2711,7 +2430,7 @@ type CreateOrganizationAPIKeyResponse_Principal struct {
 	union json.RawMessage
 }
 
-// CreateOrganizationAPIKeyResponse_Scope `{"type": "workspace", "workspace_id": "proj_…"}` for a key that acts in exactly one workspace; `{"type": "organization"}` for an admin key, and for a key of several workspaces (see `bma_workspace_ids`).
+// CreateOrganizationAPIKeyResponse_Scope `{"type": "workspace", "workspace_id": "proj_…"}` for a key that acts in exactly one workspace; `{"type": "organization"}` for an admin key, and for a key of several workspaces (see `workspace_ids`).
 type CreateOrganizationAPIKeyResponse_Scope struct {
 	union json.RawMessage
 }
@@ -3348,6 +3067,97 @@ type EmbeddedMachinePool struct {
 // EmbeddedMachinePoolID Machine pool ID (mpo_...).
 type EmbeddedMachinePoolID = string
 
+// EnvironmentBrainPlacement Where the environment runs the brain.
+type EnvironmentBrainPlacement struct {
+	// Location `server` runs the brain on the platform and fits only a `default` or `embedded` brain; `colocated` runs it on the machine that is the hands and `machine` on a machine chosen with `machines`; both fit only an `acp` brain. Omitted: derived from the environment and the agent's brain. A brain that does not fit the location is 400 `invalid_request_error` with `bma_error_code` `harness_unavailable` when a session is created.
+	Location *EnvironmentBrainPlacementLocation `json:"location,omitempty"`
+
+	// Machines Which machines a role may use; give exactly one of `ids` and `labels`. Machines must exist and be granted to the project (404 `not_found_error` otherwise). Labels are what the machine's executor reports about itself plus `os:<os>` and `arch:<arch>`; they only narrow a choice among machines the project is already authorized to use, and no authorization or security decision depends on them.
+	Machines *PlacementMachineSelector `json:"machines,omitempty"`
+	Prefer   *[]PlacementPreference    `json:"prefer,omitempty"`
+}
+
+// EnvironmentBrainPlacementLocation `server` runs the brain on the platform and fits only a `default` or `embedded` brain; `colocated` runs it on the machine that is the hands and `machine` on a machine chosen with `machines`; both fit only an `acp` brain. Omitted: derived from the environment and the agent's brain. A brain that does not fit the location is 400 `invalid_request_error` with `bma_error_code` `harness_unavailable` when a session is created.
+type EnvironmentBrainPlacementLocation string
+
+// EnvironmentDesktop Desktop defaults of an environment (`desktop`).
+type EnvironmentDesktop struct {
+	Wallpaper *EnvironmentWallpaper `json:"wallpaper"`
+}
+
+// EnvironmentHandsPlacement Where the hands (the machine tools run on) come from.
+type EnvironmentHandsPlacement struct {
+	// Machines Which machines a role may use; give exactly one of `ids` and `labels`. Machines must exist and be granted to the project (404 `not_found_error` otherwise). Labels are what the machine's executor reports about itself plus `os:<os>` and `arch:<arch>`; they only narrow a choice among machines the project is already authorized to use, and no authorization or security decision depends on them.
+	Machines *PlacementMachineSelector `json:"machines,omitempty"`
+	Prefer   *[]PlacementPreference    `json:"prefer,omitempty"`
+}
+
+// EnvironmentHarness The brain of an environment (`harness`): it runs the environment's sessions whose session and agent name no brain. Same shape and values as the agent's, without `executor`. A session's brain is resolved when it is created: the session's `harness`, else the agent's, else the environment's, else the platform default; an omitted, null or `default` value names none (it inherits) and is never stored as a brain.
+type EnvironmentHarness struct {
+	// Agent The embedded or ACP agent; not allowed for kind `default`.
+	Agent *string `json:"agent,omitempty"`
+
+	// Kind `default` (or null) clears it: the platform default applies. `embedded` agent `go` or `dsh`; `acp` agent `claude-code` or `dsh`, which the session's machine must declare when a session is created (400 `harness_unavailable` otherwise, as for an agent). An embedded brain the platform does not host is 400 `harness_unavailable`.
+	Kind EnvironmentHarnessKind `json:"kind"`
+}
+
+// EnvironmentHarnessKind `default` (or null) clears it: the platform default applies. `embedded` agent `go` or `dsh`; `acp` agent `claude-code` or `dsh`, which the session's machine must declare when a session is created (400 `harness_unavailable` otherwise, as for an agent). An embedded brain the platform does not host is 400 `harness_unavailable`.
+type EnvironmentHarnessKind string
+
+// EnvironmentMachine The machine an environment is projected from (`machine`); read-only.
+type EnvironmentMachine struct {
+	// Harnesses Ids of the hosted agents the machine's executor declared (for example `dsh`, `claude-code`), so a client can choose a machine for an `acp` brain. Omitted when the executor declared none.
+	Harnesses *[]string `json:"harnesses,omitempty"`
+
+	// Labels Labels the executor reported about itself plus the platform's `os:<os>` and `arch:<arch>`.
+	Labels *[]string `json:"labels,omitempty"`
+
+	// Lease Who runs on a persistent machine; sessions borrowing it run their turns one at a time and the rest wait.
+	Lease EnvironmentMachineLease `json:"lease"`
+
+	// MachineID Machine ID (mch_...).
+	MachineID MachineID `json:"machine_id"`
+
+	// RemoteBrainAllowed Read-back of the owner's switch "allow a remote brain to use this machine" (executor capability `remote_brain`); it can only be changed in the executor's local configuration. False when absent.
+	RemoteBrainAllowed *bool `json:"remote_brain_allowed,omitempty"`
+
+	// SourceKind How the machine came to be: `pool` for a sandbox started from a machine pool, `byo` for a computer you connected that runs BMA's executor.
+	SourceKind MachineSourceKind `json:"source_kind"`
+}
+
+// EnvironmentMachineLease Who runs on a persistent machine; sessions borrowing it run their turns one at a time and the rest wait.
+type EnvironmentMachineLease struct {
+	QueuedSessions int     `json:"queued_sessions"`
+	SessionID      *string `json:"session_id"`
+}
+
+// EnvironmentPlacement Where an environment puts the brain and where the hands come from, and how the scheduler waits (`placement` on an environment). A change only affects sessions bound after it; a bound session keeps its machines. Not accepted (400 `invalid_request_error`) on an environment projected from a machine (`machine`), whose placement is derived. A `self_hosted` environment needs `hands.machines`; a `cloud` environment without it uses its own pool. Mixing cloud and BYO hands is 400.
+type EnvironmentPlacement struct {
+	// Brain Where the environment runs the brain.
+	Brain *EnvironmentBrainPlacement `json:"brain,omitempty"`
+
+	// Hands Where the hands (the machine tools run on) come from.
+	Hands *EnvironmentHandsPlacement `json:"hands,omitempty"`
+
+	// Scheduling How the scheduler waits when a choice is blocked by something that can change (a machine offline, draining, full or leased by another session). A choice that no declared machine can ever satisfy is rejected when the session is created, never queued.
+	Scheduling *EnvironmentScheduling `json:"scheduling,omitempty"`
+}
+
+// EnvironmentScheduling How the scheduler waits when a choice is blocked by something that can change (a machine offline, draining, full or leased by another session). A choice that no declared machine can ever satisfy is rejected when the session is created, never queued.
+type EnvironmentScheduling struct {
+	// BrainOfflineTimeoutSeconds How long a turn waits for a brain that runs on a machine and lost its connection before the turn ends with `session.error` `bma_error_code` `brain_unavailable`. A machine brain is not moved to another host (its state lives on that machine); processes already running on the hands machine are not killed by the disconnect. Applies to `machine` and `colocated` brains; a platform-hosted brain is moved to another host instead. Default 600.
+	BrainOfflineTimeoutSeconds *int `json:"brain_offline_timeout_seconds,omitempty"`
+
+	// QueueTimeoutSeconds How long a turn may wait to be bound before it ends with `session.error` `bma_error_code` `scheduling_timeout` and the session goes idle (the session stays open and the next input is scheduled again). Null or omitted: the platform default (a pool machine 5 minutes, a BYO machine no deadline).
+	QueueTimeoutSeconds *int `json:"queue_timeout_seconds,omitempty"`
+}
+
+// EnvironmentWallpaper defines model for EnvironmentWallpaper.
+type EnvironmentWallpaper struct {
+	// FileID A file of the Files API shown as the default wallpaper of new desktops.
+	FileID string `json:"file_id"`
+}
+
 // ExecutorToken defines model for ExecutorToken.
 type ExecutorToken struct {
 	// CreatedAt An RFC 3339 date-time, such as `2026-11-20T09:41:27.318204Z`.
@@ -3372,15 +3182,18 @@ type ExecutorToken struct {
 // ExecutorTokenType Always `executor_token`.
 type ExecutorTokenType string
 
+// FileLabels A file's caller-defined string labels (native File.metadata).
+type FileLabels map[string]string
+
 // ForkSessionRequest Where to cut the source's conversation, and the fork's own title, metadata and vaults. Every member is optional; an empty body is `{}`, and any other member is refused (400 `invalid_field`). At most one of `through_input_id` and `before_input_id`. With neither, the fork takes the conversation through the last ended turn that has no unfinished turn before it (an empty conversation when the source has no turn or its first turn has not ended). A turn has ended when it completed, failed or was canceled.
 type ForkSessionRequest struct {
-	// BeforeInputID The `bma_input_id` (`ain_…`) of the `user.message` that opened a turn of the source; the fork ends just before that turn, to ask again from there. The named turn may be queued, running or ended; every earlier turn must have ended. Not combinable with `through_input_id`.
+	// BeforeInputID The `input_id` (`ain_…`) of the `user.message` that opened a turn of the source; the fork ends just before that turn, to ask again from there. The named turn may be queued, running or ended; every earlier turn must have ended. Not combinable with `through_input_id`.
 	BeforeInputID *string `json:"before_input_id,omitempty"`
 
 	// Metadata The fork's metadata (string values). Omitted or null, it is `{}`; the source's metadata is never inherited.
 	Metadata *map[string]string `json:"metadata,omitempty"`
 
-	// ThroughInputID The `bma_input_id` (`ain_…`) of the `user.message` that opened a turn of the source; the fork includes that whole turn (its steering messages and every agent event of it). That turn and every earlier turn must have ended. Not combinable with `before_input_id`.
+	// ThroughInputID The `input_id` (`ain_…`) of the `user.message` that opened a turn of the source; the fork includes that whole turn (its steering messages and every agent event of it). That turn and every earlier turn must have ended. Not combinable with `before_input_id`.
 	ThroughInputID *string `json:"through_input_id,omitempty"`
 
 	// Title The fork's title. Omitted or null, it is the source's title followed by " (fork)", or no title when the source has none; an empty string gives no title.
@@ -3389,6 +3202,21 @@ type ForkSessionRequest struct {
 	// VaultIDs The vaults (`vlt_…`) the fork may use. Omitted or null, the source's vaults; `[]` attaches none. Every vault, given or inherited, is checked for the caller as on create; an unknown vault or one outside the workspace is 404 `vault_not_found`, an archived one 400.
 	VaultIDs *[]string `json:"vault_ids,omitempty"`
 }
+
+// HandsRequirements Requirements of the hands machine. Every listed value must hold (AND across `os` as one set and across all `capabilities`); an omitted or empty list adds no requirement.
+type HandsRequirements struct {
+	// Capabilities Capabilities the hands machine must declare (`display` is the desktop). Unknown names are 400 `invalid_request_error`.
+	Capabilities *[]HandsRequirementsCapabilities `json:"capabilities,omitempty"`
+
+	// Os The hands machine runs one of these operating systems. A machine reports its own value (`darwin` is matched as `macos`); a pool machine is matched by its template's specification.
+	Os *[]HandsRequirementsOs `json:"os,omitempty"`
+}
+
+// HandsRequirementsCapabilities defines model for HandsRequirements.Capabilities.
+type HandsRequirementsCapabilities string
+
+// HandsRequirementsOs defines model for HandsRequirements.Os.
+type HandsRequirementsOs string
 
 // InputExecutionCapabilities defines model for InputExecutionCapabilities.
 type InputExecutionCapabilities struct {
@@ -3554,6 +3382,22 @@ type MCPOAuthAuthorizationStatus string
 
 // MCPOAuthAuthorizationType Always `mcp_oauth_authorization`.
 type MCPOAuthAuthorizationType string
+
+// MCPServerAuth The project secret an MCP server authenticates with (`auth`); reads never return the secret.
+type MCPServerAuth struct {
+	// Region Required with `sigv4`, rejected otherwise.
+	Region *string `json:"region,omitempty"`
+
+	// SecretID Secret ID (sec_...).
+	SecretID SecretID `json:"secret_id"`
+
+	// Service Required with `sigv4`, rejected otherwise.
+	Service *string           `json:"service,omitempty"`
+	Type    MCPServerAuthType `json:"type"`
+}
+
+// MCPServerAuthType defines model for MCPServerAuth.Type.
+type MCPServerAuthType string
 
 // Machine A machine: a pool machine (a sandbox started from a machine pool) or a bring-your-own machine (a computer running BMA's executor). The single read and the writes answer the members described here (BYO create adds `token`, `token_record` and `project_grants`); list items carry a subset (see `GET /v1/machines`). `kind`, `machine_pool_name`, `cpu`, `memory_mb` and `agent_id` belong to a deprecated agent machine family; BMA returns only `kind` and `agent_id`, on lists filtered by `agent_id`.
 type Machine struct {
@@ -4276,12 +4120,6 @@ type MyInvite struct {
 	// AcceptedAt When the invitee accepted it (RFC 3339, UTC); null until then.
 	AcceptedAt *string `json:"accepted_at"`
 
-	// BmaOrganizationID ID of the inviting organization (`org_…`), the value to send as `bma-organization-id` once the invite is accepted.
-	BmaOrganizationID string `json:"bma_organization_id"`
-
-	// BmaOrganizationName Display name of the inviting organization.
-	BmaOrganizationName string `json:"bma_organization_name"`
-
 	// Email The invited address, trimmed and lower-cased.
 	Email string `json:"email"`
 
@@ -4293,6 +4131,12 @@ type MyInvite struct {
 
 	// InvitedAt When the invite was created (RFC 3339, UTC).
 	InvitedAt string `json:"invited_at"`
+
+	// OrganizationID ID of the inviting organization (`org_…`), the value to send as `bma-organization-id` once the invite is accepted.
+	OrganizationID string `json:"organization_id"`
+
+	// OrganizationName Display name of the inviting organization.
+	OrganizationName string `json:"organization_name"`
 
 	// RbacGroupIDs Always `[]`; BMA organizations have no RBAC groups.
 	RbacGroupIDs []string `json:"rbac_group_ids"`
@@ -4393,6 +4237,22 @@ type PersonalAccessTokenStatus string
 // PersonalAccessTokenType Always `personal_access_token`.
 type PersonalAccessTokenType string
 
+// PlacementMachineSelector Which machines a role may use; give exactly one of `ids` and `labels`. Machines must exist and be granted to the project (404 `not_found_error` otherwise). Labels are what the machine's executor reports about itself plus `os:<os>` and `arch:<arch>`; they only narrow a choice among machines the project is already authorized to use, and no authorization or security decision depends on them.
+type PlacementMachineSelector struct {
+	// IDs Specific machines (or a group of machines); the scheduler picks among them.
+	IDs *[]MachineID `json:"ids,omitempty"`
+
+	// Labels Machines that carry all of these labels (each 1-64 characters of `a-z0-9._-`, or an automatic `os:` / `arch:` label).
+	Labels *[]string `json:"labels,omitempty"`
+}
+
+// PlacementPreference A soft preference used when scoring candidates; never excludes a machine.
+type PlacementPreference struct {
+	// Labels Candidates carrying all of these labels score `weight`; the weights of the matching preferences add up.
+	Labels []string `json:"labels"`
+	Weight int      `json:"weight"`
+}
+
 // ProjectID Project ID (proj_...).
 type ProjectID = string
 
@@ -4450,6 +4310,41 @@ type RestoreMachineRequest struct {
 // SecretID Secret ID (sec_...).
 type SecretID = string
 
+// SessionExecutorConfig Turn settings of a session whose brain runs in an executor (`executor_config`). Every turn's `turn.start` config carries them as they are; the platform checks only type and length, and the executor decides whether a directory is allowed or a level exists (a value it refuses fails the turn). No Managed Agents equivalent; the closest is the per-query options of the Claude Agent SDK (`cwd`, `effort`).
+type SessionExecutorConfig struct {
+	// Cwd Working directory of the brain on its machine (ACP `session/new.cwd`), at most 4096 bytes.
+	Cwd *string `json:"cwd,omitempty"`
+
+	// Model Model name for a BYO executor using its own model credentials. The executor validates it against its declared model catalog. Ignored on managed pool machines and executors declaring harness_model, whose platform-issued credentials remain bound to the session model. For a brain on its machine owner's own credentials (harness `model_credentials` `owner`, for example Claude Code) it is the only model the brain runs (the agent's model is never sent; omitted runs the owner's default) and, with `thinking_level`, must be one the machine's brain offers, else the create or update is 400 `bma_error_code` `model_not_available` naming the offered models.
+	Model *string `json:"model,omitempty"`
+
+	// Options Non-secret executor-specific scalar preferences, at most 4096 encoded bytes. Forwarded only as turn metadata executor_options; cannot replace platform credentials.
+	Options *map[string]SessionExecutorConfig_Options_AdditionalProperties `json:"options,omitempty"`
+
+	// Permission Explicit session permission for tools on a BYO executor; ignored for pools or remote hands. Executor ceilings and platform tool denials still apply.
+	Permission *SessionExecutorConfigPermission `json:"permission,omitempty"`
+
+	// ThinkingLevel Thinking or reasoning-effort level, one of the levels the executor declares for the model (for example `none`, `low`, `medium`, `high`), at most 64 bytes.
+	ThinkingLevel *string `json:"thinking_level,omitempty"`
+}
+
+// SessionExecutorConfigOptions0 defines model for .
+type SessionExecutorConfigOptions0 = string
+
+// SessionExecutorConfigOptions1 defines model for .
+type SessionExecutorConfigOptions1 = float32
+
+// SessionExecutorConfigOptions2 defines model for .
+type SessionExecutorConfigOptions2 = bool
+
+// SessionExecutorConfig_Options_AdditionalProperties defines model for SessionExecutorConfig.options.AdditionalProperties.
+type SessionExecutorConfig_Options_AdditionalProperties struct {
+	union json.RawMessage
+}
+
+// SessionExecutorConfigPermission Explicit session permission for tools on a BYO executor; ignored for pools or remote hands. Executor ceilings and platform tool denials still apply.
+type SessionExecutorConfigPermission string
+
 // SessionExecutorRevocation Receipt that the executor of an archived session confirmed its stop.
 type SessionExecutorRevocation struct {
 	// Revoked Always true; until the executor confirms, the endpoint answers 409 instead.
@@ -4458,6 +4353,98 @@ type SessionExecutorRevocation struct {
 	// SessionID ID of the session.
 	SessionID string `json:"session_id"`
 }
+
+// SessionForkedFrom The session this one was forked from and where its conversation was cut (read-only). At most one of `through_input_id` and `before_input_id` is set; both null when the source had no ended turn. The input ids are the source's.
+type SessionForkedFrom struct {
+	BeforeInputID *string `json:"before_input_id"`
+
+	// InheritedThroughSequence The `sequence` of the last copied event in this session (0 for none); events up to it were inherited, a client draws its "forked here" divider after it.
+	InheritedThroughSequence int `json:"inherited_through_sequence"`
+
+	// SessionID The source session.
+	SessionID      string  `json:"session_id"`
+	ThroughInputID *string `json:"through_input_id"`
+}
+
+// SessionHarness The session's brain (`harness`). On create it overrides the agent's brain for this session (same values as the agent's; `placement` is not accepted); on read it adds where the environment runs the brain.
+type SessionHarness struct {
+	Agent *string            `json:"agent,omitempty"`
+	Kind  SessionHarnessKind `json:"kind"`
+
+	// Placement Where the environment runs an `acp` brain, derived from the environment and read only; `sandbox` for a cloud environment. An `embedded` brain always runs on the server and has none.
+	Placement *string `json:"placement,omitempty"`
+}
+
+// SessionHarnessKind defines model for SessionHarness.Kind.
+type SessionHarnessKind string
+
+// SessionPlacement Read-only placement of a session (`placement` on a session response): what the scheduler bound, read from the session's binding, brain and hands apart. Each change of it is also reported as a `session.placement` event.
+type SessionPlacement struct {
+	// Brain Where one role of the session is bound, and the role's own status. The values are those of the role's `session.placement` events.
+	Brain SessionPlacementRole `json:"brain"`
+
+	// Hands Where one role of the session is bound, and the role's own status. The values are those of the role's `session.placement` events.
+	Hands SessionPlacementRole `json:"hands"`
+
+	// Status The worst of the two roles: `failed`, else `queued` (waiting for something that can change; see the latest `session.placement` event), else `unbound` (a machine has not been claimed yet: pool hands are claimed at the first machine tool), else `bound`.
+	Status SessionPlacementStatus `json:"status"`
+}
+
+// SessionPlacementStatus The worst of the two roles: `failed`, else `queued` (waiting for something that can change; see the latest `session.placement` event), else `unbound` (a machine has not been claimed yet: pool hands are claimed at the first machine tool), else `bound`.
+type SessionPlacementStatus string
+
+// SessionPlacementMachine defines model for SessionPlacementMachine.
+type SessionPlacementMachine struct {
+	// MachineID Machine ID (mch_...).
+	MachineID MachineID `json:"machine_id"`
+}
+
+// SessionPlacementRequest Per-session choice of machines (`placement` on session create). Each machine must be among the environment's candidates, else 400 `invalid_request_error` with `bma_error_code` `placement_unsatisfiable`; an unknown or ungranted machine is 404 `not_found_error`. Omitted: the scheduler chooses. A BYO hands machine whose owner has not allowed a remote brain, with the brain on another machine, is 403 `permission_error` with `bma_error_code` `remote_brain_not_allowed` (a platform-hosted brain is not restricted by that switch).
+type SessionPlacementRequest struct {
+	Brain *SessionPlacementMachine `json:"brain,omitempty"`
+	Hands *SessionPlacementMachine `json:"hands,omitempty"`
+}
+
+// SessionPlacementRole Where one role of the session is bound, and the role's own status. The values are those of the role's `session.placement` events.
+type SessionPlacementRole struct {
+	// Location Brain only: where the brain runs.
+	Location *SessionPlacementRoleLocation `json:"location,omitempty"`
+
+	// MachineID The bound machine. Null for a platform-hosted brain (the platform's own service identity is not exposed), for a brain that is `queued`, and for pool hands (and a brain colocated with them) that no machine has been claimed for yet.
+	MachineID *string `json:"machine_id"`
+
+	// Reason Brain only, when not `bound`: `offline` for `queued`, `brain_unavailable` for `failed`.
+	Reason *string `json:"reason,omitempty"`
+
+	// Source Hands only: `machine` is a BYO or persistent machine named by the placement or the session; `pool` is a machine claimed from the environment's pool at the first machine tool.
+	Source *SessionPlacementRoleSource `json:"source,omitempty"`
+
+	// Status `bound`: bound to `machine_id` (a platform-hosted brain is always bound). `queued` (brain): no candidate machine was online; the first to come online gets it. `unbound`: waiting for a machine to be claimed (pool hands, and a brain colocated with them). `failed` (brain): the machine is gone for good.
+	Status SessionPlacementRoleStatus `json:"status"`
+}
+
+// SessionPlacementRoleLocation Brain only: where the brain runs.
+type SessionPlacementRoleLocation string
+
+// SessionPlacementRoleSource Hands only: `machine` is a BYO or persistent machine named by the placement or the session; `pool` is a machine claimed from the environment's pool at the first machine tool.
+type SessionPlacementRoleSource string
+
+// SessionPlacementRoleStatus `bound`: bound to `machine_id` (a platform-hosted brain is always bound). `queued` (brain): no candidate machine was online; the first to come online gets it. `unbound`: waiting for a machine to be claimed (pool hands, and a brain colocated with them). `failed` (brain): the machine is gone for good.
+type SessionPlacementRoleStatus string
+
+// SessionWaiting What a session's turn waits for (`waiting` on a session response): `desktop_in_use` is the desktop of `machine_id`, held by another session's turn.
+type SessionWaiting struct {
+	// HolderSessionID The session whose turn holds the desktop; null while it is handed to the next waiter.
+	HolderSessionID *string              `json:"holder_session_id"`
+	MachineID       string               `json:"machine_id"`
+	Reason          SessionWaitingReason `json:"reason"`
+
+	// StartedAt When the session started waiting.
+	StartedAt time.Time `json:"started_at"`
+}
+
+// SessionWaitingReason defines model for SessionWaiting.Reason.
+type SessionWaitingReason string
 
 // SkillFile One file of a skill version.
 type SkillFile struct {
@@ -4671,7 +4658,7 @@ type TicketFieldsTransport string
 // Timestamp An RFC 3339 date-time, such as `2026-11-20T09:41:27.318204Z`.
 type Timestamp = time.Time
 
-// ToolGrant A standing allow of one tool rule for the rest of a session, made by a `user.tool_confirmation` with `result: "allow"` and `bma_scope: "session"`. While `revoked_at` is null, the platform answers allow to every permission request of the session whose call matches `tool_name` and `input_pattern`.
+// ToolGrant A standing allow of one tool rule for the rest of a session, made by a `user.tool_confirmation` with `result: "allow"` and `scope: "session"`. While `revoked_at` is null, the platform answers allow to every permission request of the session whose call matches `tool_name` and `input_pattern`.
 type ToolGrant struct {
 	// GrantedAt When the confirmation that made the grant was accepted (RFC 3339, UTC).
 	GrantedAt time.Time `json:"granted_at"`
@@ -4706,6 +4693,19 @@ type ToolGrant struct {
 
 // ToolGrantType Always `tool_grant`.
 type ToolGrantType string
+
+// ToolResultFile A session file a tool call created (`agent.tool_result.files`), for example an image of the platform tool `generate_image`. Read it with `GET /v1/files/{file_id}/content`.
+type ToolResultFile struct {
+	FileID    string `json:"file_id"`
+	Filename  string `json:"filename"`
+	Height    *int   `json:"height,omitempty"`
+	MediaType string `json:"media_type"`
+
+	// Model The model that generated the file (generated files only).
+	Model     *string `json:"model,omitempty"`
+	SizeBytes int     `json:"size_bytes"`
+	Width     *int    `json:"width,omitempty"`
+}
 
 // UpdateMachinePoolRequest defines model for UpdateMachinePoolRequest.
 type UpdateMachinePoolRequest struct {
@@ -5013,94 +5013,6 @@ func (t APIKey_Scope) MarshalJSON() ([]byte, error) {
 }
 
 func (t *APIKey_Scope) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsBmaSessionExecutorConfigOptions0 returns the union data inside the BmaSessionExecutorConfig_Options_AdditionalProperties as a BmaSessionExecutorConfigOptions0
-func (t BmaSessionExecutorConfig_Options_AdditionalProperties) AsBmaSessionExecutorConfigOptions0() (BmaSessionExecutorConfigOptions0, error) {
-	var body BmaSessionExecutorConfigOptions0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromBmaSessionExecutorConfigOptions0 overwrites any union data inside the BmaSessionExecutorConfig_Options_AdditionalProperties as the provided BmaSessionExecutorConfigOptions0
-func (t *BmaSessionExecutorConfig_Options_AdditionalProperties) FromBmaSessionExecutorConfigOptions0(v BmaSessionExecutorConfigOptions0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeBmaSessionExecutorConfigOptions0 performs a merge with any union data inside the BmaSessionExecutorConfig_Options_AdditionalProperties, using the provided BmaSessionExecutorConfigOptions0
-func (t *BmaSessionExecutorConfig_Options_AdditionalProperties) MergeBmaSessionExecutorConfigOptions0(v BmaSessionExecutorConfigOptions0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsBmaSessionExecutorConfigOptions1 returns the union data inside the BmaSessionExecutorConfig_Options_AdditionalProperties as a BmaSessionExecutorConfigOptions1
-func (t BmaSessionExecutorConfig_Options_AdditionalProperties) AsBmaSessionExecutorConfigOptions1() (BmaSessionExecutorConfigOptions1, error) {
-	var body BmaSessionExecutorConfigOptions1
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromBmaSessionExecutorConfigOptions1 overwrites any union data inside the BmaSessionExecutorConfig_Options_AdditionalProperties as the provided BmaSessionExecutorConfigOptions1
-func (t *BmaSessionExecutorConfig_Options_AdditionalProperties) FromBmaSessionExecutorConfigOptions1(v BmaSessionExecutorConfigOptions1) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeBmaSessionExecutorConfigOptions1 performs a merge with any union data inside the BmaSessionExecutorConfig_Options_AdditionalProperties, using the provided BmaSessionExecutorConfigOptions1
-func (t *BmaSessionExecutorConfig_Options_AdditionalProperties) MergeBmaSessionExecutorConfigOptions1(v BmaSessionExecutorConfigOptions1) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsBmaSessionExecutorConfigOptions2 returns the union data inside the BmaSessionExecutorConfig_Options_AdditionalProperties as a BmaSessionExecutorConfigOptions2
-func (t BmaSessionExecutorConfig_Options_AdditionalProperties) AsBmaSessionExecutorConfigOptions2() (BmaSessionExecutorConfigOptions2, error) {
-	var body BmaSessionExecutorConfigOptions2
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromBmaSessionExecutorConfigOptions2 overwrites any union data inside the BmaSessionExecutorConfig_Options_AdditionalProperties as the provided BmaSessionExecutorConfigOptions2
-func (t *BmaSessionExecutorConfig_Options_AdditionalProperties) FromBmaSessionExecutorConfigOptions2(v BmaSessionExecutorConfigOptions2) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeBmaSessionExecutorConfigOptions2 performs a merge with any union data inside the BmaSessionExecutorConfig_Options_AdditionalProperties, using the provided BmaSessionExecutorConfigOptions2
-func (t *BmaSessionExecutorConfig_Options_AdditionalProperties) MergeBmaSessionExecutorConfigOptions2(v BmaSessionExecutorConfigOptions2) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t BmaSessionExecutorConfig_Options_AdditionalProperties) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *BmaSessionExecutorConfig_Options_AdditionalProperties) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -5679,6 +5591,94 @@ func (t CreateOrganizationAPIKeyResponse_Scope) MarshalJSON() ([]byte, error) {
 }
 
 func (t *CreateOrganizationAPIKeyResponse_Scope) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsSessionExecutorConfigOptions0 returns the union data inside the SessionExecutorConfig_Options_AdditionalProperties as a SessionExecutorConfigOptions0
+func (t SessionExecutorConfig_Options_AdditionalProperties) AsSessionExecutorConfigOptions0() (SessionExecutorConfigOptions0, error) {
+	var body SessionExecutorConfigOptions0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionExecutorConfigOptions0 overwrites any union data inside the SessionExecutorConfig_Options_AdditionalProperties as the provided SessionExecutorConfigOptions0
+func (t *SessionExecutorConfig_Options_AdditionalProperties) FromSessionExecutorConfigOptions0(v SessionExecutorConfigOptions0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSessionExecutorConfigOptions0 performs a merge with any union data inside the SessionExecutorConfig_Options_AdditionalProperties, using the provided SessionExecutorConfigOptions0
+func (t *SessionExecutorConfig_Options_AdditionalProperties) MergeSessionExecutorConfigOptions0(v SessionExecutorConfigOptions0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSessionExecutorConfigOptions1 returns the union data inside the SessionExecutorConfig_Options_AdditionalProperties as a SessionExecutorConfigOptions1
+func (t SessionExecutorConfig_Options_AdditionalProperties) AsSessionExecutorConfigOptions1() (SessionExecutorConfigOptions1, error) {
+	var body SessionExecutorConfigOptions1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionExecutorConfigOptions1 overwrites any union data inside the SessionExecutorConfig_Options_AdditionalProperties as the provided SessionExecutorConfigOptions1
+func (t *SessionExecutorConfig_Options_AdditionalProperties) FromSessionExecutorConfigOptions1(v SessionExecutorConfigOptions1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSessionExecutorConfigOptions1 performs a merge with any union data inside the SessionExecutorConfig_Options_AdditionalProperties, using the provided SessionExecutorConfigOptions1
+func (t *SessionExecutorConfig_Options_AdditionalProperties) MergeSessionExecutorConfigOptions1(v SessionExecutorConfigOptions1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSessionExecutorConfigOptions2 returns the union data inside the SessionExecutorConfig_Options_AdditionalProperties as a SessionExecutorConfigOptions2
+func (t SessionExecutorConfig_Options_AdditionalProperties) AsSessionExecutorConfigOptions2() (SessionExecutorConfigOptions2, error) {
+	var body SessionExecutorConfigOptions2
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionExecutorConfigOptions2 overwrites any union data inside the SessionExecutorConfig_Options_AdditionalProperties as the provided SessionExecutorConfigOptions2
+func (t *SessionExecutorConfig_Options_AdditionalProperties) FromSessionExecutorConfigOptions2(v SessionExecutorConfigOptions2) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSessionExecutorConfigOptions2 performs a merge with any union data inside the SessionExecutorConfig_Options_AdditionalProperties, using the provided SessionExecutorConfigOptions2
+func (t *SessionExecutorConfig_Options_AdditionalProperties) MergeSessionExecutorConfigOptions2(v SessionExecutorConfigOptions2) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SessionExecutorConfig_Options_AdditionalProperties) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *SessionExecutorConfig_Options_AdditionalProperties) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
