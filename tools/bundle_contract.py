@@ -6,8 +6,8 @@ public API (official Claude Managed Agents operations and BMA extensions,
 `x-bma-extension`), self-contained and equal to the gateway's public routes.
 This copies it byte for byte and records the source commit and sha256:
 
-  contracts/bma/v4/bma.openapi.yaml
-  contracts/bma/v4/lock.json
+  contracts/bma/v5/bma.openapi.yaml
+  contracts/bma/v5/lock.json
 
 The upstream repository is private, so this runs on a machine with a checkout:
 
@@ -22,7 +22,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "contracts/bma/v4"
+OUT = ROOT / "contracts/bma/v5"
 SOURCE_PATH = "api/openapi/bma.openapi.yaml"
 
 
@@ -43,7 +43,7 @@ def main() -> int:
         "source_repository": "beeos-ai/beeos-managed-agents",
         "source_commit": commit,
         "source_path": SOURCE_PATH,
-        "contract": "contracts/bma/v4/bma.openapi.yaml",
+        "contract": "contracts/bma/v5/bma.openapi.yaml",
         "sha256": hashlib.sha256(raw).hexdigest(),
     }
     (OUT / "lock.json").write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")

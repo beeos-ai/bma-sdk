@@ -43,14 +43,15 @@ go_resources contracts/bma/rest.openapi.yaml rest generated_models.go generated_
 go_generate contracts/bma/facade-extensions.openapi.yaml tools/oapi-facadeext.yaml facade/generated_models.go
 go_resources contracts/bma/facade-extensions.openapi.yaml facade facade/generated_models.go facade/generated_resources.go facade
 
-# Go 4.0 (module v4/): extension models, then the extension services; the
-# shared Claude Managed Agents resources are the official anthropic-sdk-go
-# services (ADR 0025). contracts/bma/v4/bma.openapi.yaml is the whole public
-# API; tools/sdkgen/extensions_input.py keeps its x-bma-extension operations.
-# The Go 3.0 module (v3/) and its contract snapshot are frozen.
+# Go 5.0 (module v5/): extension models, then the extension services; agents,
+# environments, sessions, events, files, skills, vaults and memory stores use
+# the anthropic-sdk-go services (ADR 0025). contracts/bma/v5/bma.openapi.yaml
+# is the whole public API; tools/sdkgen/extensions_input.py keeps its
+# x-bma-extension operations. The Go 3.0 and 4.0 modules (v3/, v4/) and their
+# contract snapshots are frozen.
 # The model input keeps only components.schemas: parameter and response types
 # would collide with Page[T] and Error.
-public=contracts/bma/v4/bma.openapi.yaml
+public=contracts/bma/v5/bma.openapi.yaml
 contract=.build/extensions.openapi.yaml
 python3 tools/sdkgen/extensions_input.py "$public" "$contract"
 python3 tools/downgrade_openapi.py "$contract" .build/extensions.openapi.3.0.yaml
@@ -71,23 +72,23 @@ go run "$OAPI_CODEGEN" -config tools/oapi-extensions.yaml .build/extensions.open
   echo "// Code generated from $public by tools/generate.sh; DO NOT EDIT."
   echo
   cat "$models_tmp"
-} > v4/generated_models.go
+} > v5/generated_models.go
 rm -f "$models_tmp"
-gofmt -w v4/generated_models.go
-python3 tools/sdkgen/go2gen.py "$contract" contracts/bma/v4/sdk.resources.yaml \
-  v4/generated_models.go v4/generated_resources.go
-gofmt -w v4/generated_resources.go
-echo "wrote v4/generated_models.go v4/generated_resources.go"
+gofmt -w v5/generated_models.go
+python3 tools/sdkgen/go2gen.py "$contract" contracts/bma/v5/sdk.resources.yaml \
+  v5/generated_models.go v5/generated_resources.go
+gofmt -w v5/generated_resources.go
+echo "wrote v5/generated_models.go v5/generated_resources.go"
 
 # TypeScript: schema types from openapi-typescript (a default makes a field
 # required only outside request bodies, see tools/ts_request_defaults.py), then
 # the extension services on the official client.
 python3 tools/ts_request_defaults.py "$contract" .build/extensions.openapi.ts.yaml
 (cd typescript && npm ci --silent && npm run --silent generate)
-python3 tools/sdkgen/ts2gen.py "$contract" contracts/bma/v4/sdk.resources.yaml typescript/src/generated
+python3 tools/sdkgen/ts2gen.py "$contract" contracts/bma/v5/sdk.resources.yaml typescript/src/generated
 echo "wrote typescript/src/generated"
 
 # Python: models, request types and the extension services on the
 # official client, formatted.
-python3 tools/sdkgen/py2gen.py "$contract" contracts/bma/v4/sdk.resources.yaml python/src/bma_sdk/_generated
+python3 tools/sdkgen/py2gen.py "$contract" contracts/bma/v5/sdk.resources.yaml python/src/bma_sdk/_generated
 uvx --quiet "$RUFF" format --quiet --line-length 120 python/src/bma_sdk/_generated

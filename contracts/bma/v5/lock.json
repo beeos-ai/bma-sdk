@@ -1,0 +1,7 @@
+{
+  "source_repository": "beeos-ai/beeos-managed-agents",
+  "source_commit": "b171c6e4b0243d64a6b4e8a9bbb5dbc3e051606c",
+  "source_path": "api/openapi/bma.openapi.yaml",
+  "contract": "contracts/bma/v4/bma.openapi.yaml",
+  "sha256": "c6eabee44f15ce7590b0337fc4765839ca8934f2a4b4d6b37549d81c94682cdd"
+}

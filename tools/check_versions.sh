@@ -4,7 +4,7 @@
 # metadata), the TypeScript and Go 4.0 version constants, and, when given, the
 # release tag (vX.Y.Z; the Go module version is the tag itself). The Go 1.x and 2.x
 # modules at the repository root, v2/ and v3/ are frozen (not part of a release);
-# Go 4.0 is the active module in v4/.
+# Go 5.0 is the active module in v5/ (v4/ is frozen too).
 #   tools/check_versions.sh [vX.Y.Z]
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -14,7 +14,7 @@ found[typescript/package.json]="$(node -p "require('./typescript/package.json').
 found[typescript/package-lock.json]="$(node -p "require('./typescript/package-lock.json').version")"
 found[python/pyproject.toml]="$(python3 -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"])')"
 found[typescript/src/version.ts]="$(sed -n 's/^export const SDK_VERSION = "\(.*\)";$/\1/p' typescript/src/version.ts)"
-found[v4/client.go]="$(sed -n 's/^[[:space:]]*SDKVersion = "\(.*\)"$/\1/p' v4/client.go)"
+found[v5/client.go]="$(sed -n 's/^[[:space:]]*SDKVersion = "\(.*\)"$/\1/p' v5/client.go)"
 want="${1:-}"; want="${want#v}"
 [ -n "${1:-}" ] || want="${found[typescript/package.json]}"
 # No pre-release or build suffix anywhere (beeos-versioning).
