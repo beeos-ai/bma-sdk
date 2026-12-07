@@ -161,7 +161,7 @@ func TestPathsQueriesAndAutoPaging(t *testing.T) {
 		case r.Path == "/v1/machines/mch_1/executor_tokens/tok%2F1/revoke" || r.Path == "/v1/machines/mch_1/executor_tokens/tok/1/revoke":
 			writeJSON(w, 200, map[string]any{"id": "tok/1"})
 		default:
-			writeJSON(w, 404, map[string]any{"type": "error", "error": map[string]any{"type": "not_found_error", "message": "nope", "code": "old_spelling", "bma_error_code": "machine_not_found"}})
+			writeJSON(w, 404, map[string]any{"type": "error", "error": map[string]any{"type": "not_found_error", "message": "nope", "code": "machine_not_found"}})
 		}
 	})
 	ctx := context.Background()
@@ -202,8 +202,8 @@ func TestExtensionFields(t *testing.T) {
 	c, rec := newTestClient(t, func(w http.ResponseWriter, r request) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = io.WriteString(w, `{"id":"ses_1","type":"session","status":"idle",
-			"bma_harness":{"kind":"acp","agent":"claude-code","placement":"sandbox"},
-			"bma_model_override":{"agent_id":"agt_1","api_format":"openai","model":"m1","provider_id":"p","expires_with_session":true}}`)
+			"harness":{"kind":"acp","agent":"claude-code","placement":"sandbox"},
+			"model_override":{"agent_id":"agt_1","api_format":"openai","model":"m1","provider_id":"p","expires_with_session":true}}`)
 	})
 	ctx := context.Background()
 	s, err := c.Beta.Sessions.New(ctx, anthropic.BetaSessionNewParams{
@@ -217,7 +217,7 @@ func TestExtensionFields(t *testing.T) {
 	if err := json.Unmarshal([]byte(rec.all()[0].Body), &body); err != nil {
 		t.Fatal(err)
 	}
-	if string(body["bma_harness"]) != `{"kind":"acp"}` || !strings.Contains(string(body["bma_model_override"]), `"model":"m1"`) || string(body["environment_id"]) != `"env_1"` {
+	if string(body["harness"]) != `{"kind":"acp"}` || !strings.Contains(string(body["model_override"]), `"model":"m1"`) || string(body["environment_id"]) != `"env_1"` {
 		t.Fatalf("request body %s", rec.all()[0].Body)
 	}
 	ext, err := SessionExtensions(s)
@@ -231,7 +231,7 @@ func TestExtensionFields(t *testing.T) {
 	if _, err := c.Beta.Sessions.Update(ctx, "ses_1", anthropic.BetaSessionUpdateParams{}, WithSessionModelOverrideRevoke()); err != nil {
 		t.Fatal(err)
 	}
-	if body := rec.all()[1].Body; !strings.Contains(body, `"bma_model_override":null`) {
+	if body := rec.all()[1].Body; !strings.Contains(body, `"model_override":null`) {
 		t.Fatalf("revoke body %s", body)
 	}
 	if _, err := SessionExtensions(&anthropic.BetaManagedAgentsSession{}); err == nil {
@@ -248,7 +248,7 @@ func sse(w http.ResponseWriter, frames ...string) {
 }
 
 func frame(typ, id string, seq int) string {
-	data := fmt.Sprintf(`{"type":%q,"id":%q,"bma_sequence":%d,"processed_at":"2026-11-08T00:00:00Z"}`, typ, id, seq)
+	data := fmt.Sprintf(`{"type":%q,"id":%q,"sequence":%d,"processed_at":"2026-11-08T00:00:00Z"}`, typ, id, seq)
 	if seq == 0 {
 		data = fmt.Sprintf(`{"type":%q,"id":%q}`, typ, id)
 	}
@@ -355,7 +355,7 @@ func (a *anchorServer) handler(w http.ResponseWriter, r request) {
 		}
 		body := `{"data":[{"type":"user.message","id":"evt_in","content":[{"type":"text","text":"hi"}],"processed_at":"2026-11-08T00:00:00Z"`
 		if a.cursor != nil {
-			body += `,"bma_resume_cursor":` + cursor
+			body += `,"resume_cursor":` + cursor
 		}
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = io.WriteString(w, body+"}]}")
@@ -635,11 +635,11 @@ func TestModelProviderEndpoints(t *testing.T) {
 
 // Sessions.Forks.New sends the fork with an Idempotency-Key (one per call,
 // kept across the client's retries; WithIdempotencyKey replaces it) and answers
-// the official session, whose bma_forked_from SessionExtensions reads.
+// the official session, whose forked_from SessionExtensions reads.
 func TestSessionForkSendsAKeyAndReadsTheLineage(t *testing.T) {
 	c, rec := newTestClient(t, func(w http.ResponseWriter, r request) {
 		writeJSON(w, 200, map[string]any{"type": "session", "id": "sesn_fork", "status": "idle",
-			"bma_forked_from": map[string]any{"session_id": "sesn_src", "through_input_id": "ain_1",
+			"forked_from": map[string]any{"session_id": "sesn_src", "through_input_id": "ain_1",
 				"before_input_id": nil, "inherited_through_sequence": 4}})
 	})
 	through := "ain_1"

@@ -291,7 +291,7 @@ func TestStaging(t *testing.T) {
 			if err != nil {
 				t.Fatalf("EventExtensions: %v", err)
 			}
-			t.Logf("frame %s bma_sequence=%d id=%s", ev.Type, ext.Sequence, ev.ID)
+			t.Logf("frame %s sequence=%d id=%s", ev.Type, ext.Sequence, ev.ID)
 			if ext.Sequence == 0 {
 				if ev.ID != "" {
 					if streamed[ev.ID] {
@@ -423,7 +423,7 @@ func TestStaging(t *testing.T) {
 		}
 		defer res.Stream.Close()
 		if res.Replayed {
-			t.Fatalf("server gave no bma_resume_cursor: %s", res.Sent.RawJSON())
+			t.Fatalf("server gave no resume_cursor: %s", res.Sent.RawJSON())
 		}
 		sentID := res.Sent.Data[0].ID
 		var order []string
@@ -435,7 +435,7 @@ func TestStaging(t *testing.T) {
 			order = append(order, ev.Type)
 			if ev.Type == "user.message" {
 				// The send response id is the input (ain_); the event
-				// carries it as bma_input_id.
+				// carries it as input_id.
 				ext, _ := bmasdk.EventExtensions(ev)
 				if ext.InputID != sentID {
 					t.Fatalf("first user.message is input %q, not the sent %q (stream started too early)", ext.InputID, sentID)
