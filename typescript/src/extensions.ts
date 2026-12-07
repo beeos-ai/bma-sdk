@@ -1,13 +1,10 @@
 import type { components } from './generated/extensions.js';
 
-// BMA extension fields on the shared (Claude Managed Agents) objects: top-level
-// bma_* properties. The official types keep unknown properties on the parsed
-// object; the accessors below read them as typed values, and BmaSessions,
-// BmaAgents and BmaEnvironments accept them as typed request fields.
-//
-// model_override is declared by the contract (x-bma-extension-fields) and
-// uses its generated types; the other fields follow the facade's current JSON
-// until the contract lists them.
+// BMA fields on agents, environments, sessions and events that the
+// @anthropic-ai/sdk types do not declare. Those types keep unknown properties
+// on the parsed object; the accessors below read them as typed values, and
+// BmaSessions, BmaAgents and BmaEnvironments accept them as typed request
+// fields (contract: x-bma-extension-fields).
 
 type Schemas = components['schemas'];
 

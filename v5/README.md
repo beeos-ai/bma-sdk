@@ -1,29 +1,30 @@
-# bma-sdk Go 4.0
+# bma-sdk Go 5.0
 
-`github.com/beeos-ai/bma-sdk/v4` (package `bmasdk`) is the complete BMA client
-for servers (ADR 0025):
+`github.com/beeos-ai/bma-sdk/v5` (package `bmasdk`) is the complete BMA client
+for servers:
 
-- The resources BMA shares with Claude Managed Agents — agents, environments,
-  sessions, session events and resources, files, skills, vaults, memory
-  stores — **are the official [anthropic-sdk-go](https://github.com/anthropics/anthropic-sdk-go)
-  services** (pinned at v2.7.0): `client.Beta.Sessions.New` takes and returns
+- Agents, environments, sessions, session events and resources, files,
+  skills, vaults and memory stores use the services and types of
+  [anthropic-sdk-go](https://github.com/anthropics/anthropic-sdk-go), the
+  HTTP layer this module is built on (pinned at v2.7.0):
+  `client.Beta.Sessions.New` takes and returns
   `anthropic.BetaSessionNewParams` / `*anthropic.BetaManagedAgentsSession`.
-  Code moves between the two SDKs unchanged.
-- The BMA extensions — machines, machine pools and grants, desktop and
-  terminal sessions with their tickets, model providers, personal access
-  tokens, invites, MCP OAuth authorizations — are generated
-  from the BMA extension operations of the public contract
-  (`contracts/bma/v4/bma.openapi.yaml`, `x-bma-extension: true`)
-  and sit next to them under `client.Beta`.
-- BMA extension fields on the shared objects (`bma_*`) are typed:
+- Machines, machine pools and grants, desktop and terminal sessions with
+  their tickets, model providers, personal access tokens, invites and MCP
+  OAuth authorizations are generated services from the public contract
+  (`contracts/bma/v5/bma.openapi.yaml`, operations with
+  `x-bma-extension: true`) and sit next to them under `client.Beta`.
+- BMA fields those types do not declare (`model_override`, `harness`,
+  `desktop`, `machine`, `sequence`, `input_id`, …) are typed:
   `bmasdk.SessionExtensions(session)`, `EnvironmentExtensions`,
   `AgentExtensions`, `EventExtensions` read them, and
   `bmasdk.WithSessionModelOverride`, `WithHarness`, `WithEnvironmentDesktop`
-  write them on the official methods.
+  write them on create and update.
 
-Requires Go 1.25 or later (the official SDK's minimum). The 1.x native client
-(`github.com/beeos-ai/bma-sdk`, repository root) and the 2.x module (`v2/`) are
-frozen, and so is the 3.x module (`v3/`). See [the 3.x migration guide](../MIGRATION.md#3x--40).
+Requires Go 1.25 or later (required by anthropic-sdk-go/v2). The 1.x native
+client (`github.com/beeos-ai/bma-sdk`, repository root) and the 2.x, 3.x and
+4.x modules (`v2/`, `v3/`, `v4/`) are frozen. See [the 4.x migration
+guide](../MIGRATION.md#4x--50).
 
 > Server-side only. The API key is a tenant credential; end-user clients
 > (browser, desktop app, phone) never get it. Give them a scoped ticket
@@ -33,7 +34,7 @@ frozen, and so is the 3.x module (`v3/`). See [the 3.x migration guide](../MIGRA
 ## Install
 
 ```bash
-go get github.com/beeos-ai/bma-sdk/v4
+go get github.com/beeos-ai/bma-sdk/v5
 ```
 
 ## Quick start
@@ -42,7 +43,7 @@ go get github.com/beeos-ai/bma-sdk/v4
 import (
 	"github.com/anthropics/anthropic-sdk-go/v2"
 	"github.com/anthropics/anthropic-sdk-go/v2/option"
-	bmasdk "github.com/beeos-ai/bma-sdk/v4"
+	bmasdk "github.com/beeos-ai/bma-sdk/v5"
 )
 
 client := bmasdk.NewClient(
@@ -78,7 +79,7 @@ for stream.Next() {
 }
 
 // Or send first: SendAndStream opens the stream at the cursor read before the
-// send (bma_resume_cursor), so frames an executor wrote before the stream
+// send (resume_cursor), so frames an executor wrote before the stream
 // opened are not lost. res.Replayed is true when the server gave no cursor and
 // the stream starts at Last-Event-ID 0 (pick your turn by ext.InputID).
 res, err := client.Beta.Sessions.Events.SendAndStream(ctx, session.ID, sendParams, anthropic.BetaSessionEventStreamParams{})
@@ -87,7 +88,7 @@ if err == nil {
 	// res.Sent is the send response; res.Stream yields this message's user.message first
 }
 
-// Extensions
+// Machines and terminals
 machines := client.Beta.Machines.ListAutoPaging(ctx, bmasdk.MachineListParams{Limit: bmasdk.Ptr[int64](50)})
 for machines.Next() {
 	m := machines.Current()
@@ -100,15 +101,15 @@ ticket, err := client.Beta.TerminalSessions.Tickets.New(ctx, term.ID, bmasdk.Ter
 
 ## Behavior
 
-| Topic | bma-sdk 2.0 | Official SDK |
-|---|---|---|
-| Credentials | `BMA_API_KEY`, `BMA_BASE_URL`, `BMA_PROJECT_ID`; never reads `ANTHROPIC_*`; base URL always BMA | `ANTHROPIC_API_KEY` …, default `https://api.anthropic.com` |
-| Auth header | official: `option.WithAPIKey` → `Authorization: Bearer` (2.x); BMA accepts it and `x-api-key` | same |
-| Errors | `*anthropic.Error` (`bmasdk.Error`): `StatusCode`, `RequestID`, `Type()`, `Message`; BMA's reason with `bmasdk.ErrorCode(err)` (`error.code`) | `*anthropic.Error` |
-| Retries | official: 2 retries on 408/409/429/5xx and connection errors, `x-should-retry`, `retry-after(-ms)`; `option.WithMaxRetries` | same |
-| Idempotency | extension creates and actions that accept it send a random `Idempotency-Key` (the same on every retry); `bmasdk.WithIdempotencyKey` sets it for any call, including the official methods | no idempotency header |
-| Pagination | official `PageCursor` for shared resources; extensions return `*bmasdk.Page[T]` (`Data`, `NextPage`, `GetNextPage`) and `*bmasdk.PageAutoPager[T]` (`Next`, `Current`, `Err`, `Index`, `All`) | `PageCursor` / `PageCursorAutoPager` |
-| Event stream | `Sessions.Events.StreamEvents` resumes a dropped stream with `Last-Event-ID` (the `bma_sequence` before the last frame's; frames already returned are skipped), up to 5 attempts in a row with backoff 0.5–8 s; API errors other than 408/409/429/5xx end it. `Sessions.Events.BetaSessionEventService.StreamEvents` is the official one | no reconnect |
+| Topic | bma-sdk 5.0 |
+|---|---|
+| Credentials | `BMA_API_KEY`, `BMA_BASE_URL`, `BMA_PROJECT_ID`; never reads `ANTHROPIC_*`; base URL always BMA |
+| Auth header | `option.WithAPIKey` → `Authorization: Bearer` (2.x); BMA accepts it and `x-api-key` |
+| Errors | `*anthropic.Error` (`bmasdk.Error`): `StatusCode`, `RequestID`, `Type()`, `Message`; BMA's reason with `bmasdk.ErrorCode(err)` (`error.code`) |
+| Retries | 2 retries on 408/409/429/5xx and connection errors, `x-should-retry`, `retry-after(-ms)`; `option.WithMaxRetries` |
+| Idempotency | extension creates and actions that accept it send a random `Idempotency-Key` (the same on every retry); `bmasdk.WithIdempotencyKey` sets it for any call |
+| Pagination | anthropic-sdk-go `PageCursor` for agents, sessions and the other resources above; generated services return `*bmasdk.Page[T]` (`Data`, `NextPage`, `GetNextPage`) and `*bmasdk.PageAutoPager[T]` (`Next`, `Current`, `Err`, `Index`, `All`) |
+| Event stream | `Sessions.Events.StreamEvents` resumes a dropped stream with `Last-Event-ID` (the `sequence` before the last frame's; frames already returned are skipped), up to 5 attempts in a row with backoff 0.5–8 s; API errors other than 408/409/429/5xx end it. `Sessions.Events.BetaSessionEventService.StreamEvents` does not reconnect |
 
 Known server gap (staging, 2026-11-08): a stream resumed with `Last-Event-ID`
 replays the durable events but not the `session.status_*` events the list
@@ -116,21 +117,16 @@ derives for them (ids `sesst_…`, e.g. the `session.status_idle` of
 `requires_action`). Do not rely on that idle after a reconnect: the
 `agent.custom_tool_use` event is enough to answer.
 
-## Method signatures against anthropic-sdk-go
+## Methods
 
-Shared resources: identical — `client.Beta.<Resource>` is the official service
-value, so every method below has the official signature byte for byte.
+`Beta.Agents`, `Beta.Environments`, `Beta.Sessions` (`Resources`, `Threads`,
+`Events`), `Beta.Files`, `Beta.Skills` (`Versions`), `Beta.Vaults`
+(`Credentials`), `Beta.MemoryStores`, `Beta.UserProfiles` and `Beta.Models`
+are the anthropic-sdk-go v2.7.0 services with their signatures
+(`New`, `Get`, `Update`, `List`, `ListAutoPaging`, `Delete`, `Archive`, …);
+`Beta.Sessions.Events.StreamEvents` resumes a dropped stream (above).
 
-| Resource | Methods (official v2.7.0) | In bma-sdk 2.0 |
-|---|---|---|
-| `Beta.Agents` | `New(ctx, BetaAgentNewParams, ...option.RequestOption) (*BetaManagedAgentsAgent, error)`, `Get(ctx, agentID, BetaAgentGetParams, ...)`, `Update(ctx, agentID, BetaAgentUpdateParams, ...)`, `List(ctx, BetaAgentListParams, ...) (*pagination.PageCursor[BetaManagedAgentsAgent], error)`, `ListAutoPaging`, `Archive(ctx, agentID, BetaAgentArchiveParams, ...)`; `Versions` | same |
-| `Beta.Environments` | `New`, `Get`, `Update`, `List`, `ListAutoPaging`, `Delete`, `Archive` | same |
-| `Beta.Sessions` | `New(ctx, BetaSessionNewParams, ...)`, `Get(ctx, sessionID, BetaSessionGetParams, ...)`, `Update`, `List(...) (*pagination.BidirectionalPageCursor[BetaManagedAgentsSession], error)`, `ListAutoPaging`, `Delete`, `Archive`; `Resources` (`Add/Get/Update/List/Delete`), `Threads` | same |
-| `Beta.Sessions.Events` | `List(ctx, sessionID, BetaSessionEventListParams, ...) (*pagination.PageCursor[BetaManagedAgentsSessionEventUnion], error)`, `ListAutoPaging`, `Send(ctx, sessionID, BetaSessionEventSendParams, ...) (*BetaManagedAgentsSendSessionEvents, error)`, `StreamEvents(ctx, sessionID, BetaSessionEventStreamParams, ...) *ssestream.Stream[BetaManagedAgentsStreamSessionEventsUnion]`, `NewToolRunner` | same signatures; `StreamEvents` resumes |
-| `Beta.Files` | `Upload`, `GetMetadata`, `Download`, `List`, `ListAutoPaging`, `Delete` | same |
-| `Beta.Skills` (`Versions`), `Beta.Vaults` (`Credentials`, incl. `MCPOAuthValidate`), `Beta.MemoryStores` (`Memories`, `MemoryVersions`), `Beta.UserProfiles`, `Beta.Models` | official | same (BMA serves what its API implements) |
-
-Extensions (no official counterpart; named by the same rules: `New/Get/Update/List/ListAutoPaging/Delete`, path actions in CamelCase, sub-resources as nested services, path parameters positional, one params value):
+Generated services (named by the same rules: `New/Get/Update/List/ListAutoPaging/Delete`, path actions in CamelCase, sub-resources as nested services, path parameters positional, one params value):
 
 | Resource | Methods |
 |---|---|
@@ -145,25 +141,24 @@ Extensions (no official counterpart; named by the same rules: `New/Get/Update/Li
 | `Beta.TerminalSessions.Tickets` | `New(ctx, terminalSessionID, TerminalSessionTicketNewParams, ...) (*Ticket, error)` (purpose `connect`) |
 | `Beta.ModelProviders` (`.Models`), `Beta.Models.Grants` | `New`, `Get`, `Update`, `List`, `Delete` (grants: `New`, `List`, `Delete`) |
 | `Beta.Sessions.ToolGrants`, `Beta.Sessions.Executor` | `List`, `Revoke`; `Revoke` |
-| `Beta.OrganizationAPIKeys` | `New` (list, get and update are the official `Beta.Organization.APIKeys`) |
+| `Beta.OrganizationAPIKeys` | `New` (list, get and update are `Beta.Organization.APIKeys`) |
 | `Beta.PersonalAccessTokens` | `New`, `List`, `Revoke` |
 | `Beta.MyInvites` | `List`, `Accept`, `Decline` |
 | `Beta.MCPOAuthAuthorizations` | `New`, `Get`, `Complete` |
 
-Differences from the official conventions, all in the extensions: optional
-fields are pointers (`bmasdk.Ptr`) rather than `param.Opt` (the models come
+In the generated services optional fields are pointers (`bmasdk.Ptr`) rather than `param.Opt` (the models come
 from oapi-codegen); methods without a query or body take no params value.
 
 ## Development
 
 `./tools/generate.sh` regenerates `generated_models.go` (oapi-codegen v2.7.0)
 and `generated_resources.go` (`tools/sdkgen/go2gen.py`, resource map
-`contracts/bma/v4/sdk.resources.yaml`; an unmapped operation fails). Refresh
+`contracts/bma/v5/sdk.resources.yaml`; an unmapped operation fails). Refresh
 the contract from a checkout of beeos-ai/beeos-managed-agents with
 `python3 tools/bundle_contract.py --source <checkout>`.
 
 ```bash
-cd v2 && go vet ./... && go test -race ./...
+cd v5 && go vet ./... && go test -race ./...
 # live test against staging (creates and removes an environment, agent and session)
 BMA_INTEGRATION=1 BMA_API_KEY=… BMA_BASE_URL=http://127.0.0.1:58080 BMA_PROJECT_ID=… BMA_ORG_ID=… \
   go test -run TestStaging -v -timeout 20m ./...

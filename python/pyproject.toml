@@ -1,7 +1,7 @@
 [project]
 name = "bma-sdk"
-version = "4.5.0"
-description = "Python client for BMA: the official Anthropic SDK with the BMA extensions (machines, machine pools, desktop and terminal sessions) under client.beta."
+version = "5.0.0"
+description = "Python client for the BMA (BeeOS Managed Agents) API: agents, environments, sessions, events, machines, machine pools, desktop and terminal sessions."
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.10"

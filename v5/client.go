@@ -1,16 +1,16 @@
-// Package bmasdk is the Go client for BMA (bma-sdk 4.0, ADR 0025).
+// Package bmasdk is the Go client for the BMA API (bma-sdk 5.0).
 //
-// The resources BMA shares with Claude Managed Agents are the official
-// anthropic-sdk-go services, unchanged: client.Beta.Agents, Sessions,
-// Sessions.Events, Environments, Files, Skills, Vaults, MemoryStores... take
-// and return the official types, so code moves between the two SDKs as is.
-// The BMA extensions (machines, machine pools, desktop and terminal sessions
-// and their tickets, model providers, personal access tokens, ...) are
-// generated from the x-bma-extension operations of the public BMA contract
-// and live next to them under client.Beta. Extension
-// fields on the shared objects (bma_*) are read with SessionExtensions,
-// EnvironmentExtensions, AgentExtensions and EventExtensions and written with
-// the typed With... request options of this package.
+// The client is built on anthropic-sdk-go, which provides the HTTP layer and
+// the services client.Beta.Agents, Sessions, Sessions.Events, Environments,
+// Files, Skills, Vaults, MemoryStores... with their types. Machines, machine
+// pools, desktop and terminal sessions and their tickets, model providers,
+// personal access tokens, ... are generated from the x-bma-extension
+// operations of the public BMA contract and live next to them under
+// client.Beta. BMA fields those types do not declare (model_override,
+// harness, desktop, machine, sequence, input_id, ...) are read with
+// SessionExtensions, EnvironmentExtensions, AgentExtensions and
+// EventExtensions and written with the typed With... request options of this
+// package.
 //
 //	client := bmasdk.NewClient() // BMA_API_KEY, BMA_BASE_URL, BMA_PROJECT_ID
 //	client := bmasdk.NewClient(option.WithAPIKey(key), option.WithBaseURL(origin), bmasdk.WithProject(project))
@@ -35,11 +35,11 @@ const (
 	// DefaultBaseURL is the hosted BMA origin (the paths carry /v1).
 	DefaultBaseURL = "https://api.beeos.ai"
 	// SDKVersion is the version of this module, sent as X-BMA-SDK.
-	SDKVersion = "4.5.0"
+	SDKVersion = "5.0.0"
 )
 
-// Client is the BMA client: the official Anthropic client with the BMA
-// defaults, whose Beta service adds the BMA extensions.
+// Client is the BMA client: the anthropic-sdk-go client with the BMA
+// defaults, whose Beta service adds the generated BMA services.
 type Client struct {
 	anthropic.Client
 	Beta BetaService
@@ -116,5 +116,5 @@ func WithIdempotencyKey(key string) option.RequestOption {
 }
 
 // Ptr returns a pointer to v, for the optional fields of the extension types
-// (the official types use anthropic.String, anthropic.Int, ... instead).
+// (the anthropic-sdk-go types use anthropic.String, anthropic.Int, ... instead).
 func Ptr[T any](v T) *T { return &v }

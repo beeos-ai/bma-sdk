@@ -1,15 +1,13 @@
-"""BMA extension fields on the shared (Claude Managed Agents) objects: top-level
-bma_* properties. The official models keep unknown properties in `model_extra`;
+"""BMA fields on agents, environments, sessions and events that the `anthropic`
+models do not declare. Those models keep unknown properties in `model_extra`;
 the accessors below read them as typed values, and the `*_options` helpers
-build the typed `extra_body` of a request to the official method:
+build the typed `extra_body` of a create or update request:
 
     session = client.beta.sessions.create(agent=..., environment_id=...,
         **session_options(model_override={"model": "m1"}, harness={"kind": "acp"}))
     session_extensions(session).model_override
 
-model_override is declared by the contract (x-bma-extension-fields) and
-uses its generated types; the other fields follow the facade's current JSON
-until the contract lists them.
+The fields are declared by the contract (x-bma-extension-fields).
 """
 from __future__ import annotations
 
@@ -145,7 +143,7 @@ def event_extensions(event: Any) -> EventExt:
 
 
 class ExtraBody(TypedDict):
-    """Keyword arguments of an official method that carry bma_* request fields."""
+    """Keyword arguments of a create or update method that carry BMA request fields."""
 
     extra_body: Dict[str, object]
 
@@ -158,7 +156,7 @@ def session_options(
     model_override: Union[AgentModelOverrideInputParam, AgentModelOverridePatchParam, None] = _UNSET,
     harness: HarnessParam = _UNSET,
 ) -> ExtraBody:
-    """Typed bma_* fields for sessions.create / sessions.update.
+    """Typed BMA fields for sessions.create / sessions.update.
 
     `model_override` is an input (sessions.create: lasts for the session;
     sessions.update: replaces the active override), a patch (sessions.update:

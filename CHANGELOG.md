@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.0.0 (Go, TypeScript, Python)
+
+- **Breaking: unprefixed public names.** BMA's public API no longer uses the `bma_` prefix for its own
+  fields, event types, tool type and path; 5.0 sends and reads only the new names and its types drop the
+  `Bma` prefix. Go moves to the module `github.com/beeos-ai/bma-sdk/v5`. Old → new names:
+  [MIGRATION](MIGRATION.md#4x--50).
+- `ErrorCode` / `errorCode` / `error_code` read `error.code` only.
+- Go: the environment `desktop` and `machine` types are the generated ones.
+- Package descriptions and READMEs describe the BMA API on its own terms.
+
 ## 4.5.0 (Go, TypeScript, Python)
 
 - Contract synced to beeos-managed-agents b171c6e4b (public API v1.21.0).

@@ -21,10 +21,10 @@ function env(name: string): string | undefined {
 }
 
 /**
- * The BMA client: the official Anthropic client with the BMA defaults, whose
- * `beta` adds the BMA extensions. It never reads the ANTHROPIC_API_KEY,
+ * The BMA client: the @anthropic-ai/sdk client with the BMA defaults, whose
+ * `beta` adds the generated BMA services. It never reads the ANTHROPIC_API_KEY,
  * ANTHROPIC_AUTH_TOKEN, ANTHROPIC_BASE_URL or credential-profile configuration
- * of the official client: the key defaults to BMA_API_KEY, the origin to
+ * of that client: the key defaults to BMA_API_KEY, the origin to
  * BMA_BASE_URL and the project to BMA_PROJECT_ID.
  *
  * Only use it on a server: the API key is a tenant credential. End-user

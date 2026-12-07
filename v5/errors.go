@@ -7,7 +7,7 @@ import (
 	"github.com/anthropics/anthropic-sdk-go/v2"
 )
 
-// Error is the API error type of every call: the official *anthropic.Error
+// Error is the API error type of every call: the anthropic-sdk-go *anthropic.Error
 // (StatusCode, RequestID, Type(), Message, RawJSON()).
 type Error = anthropic.Error
 
