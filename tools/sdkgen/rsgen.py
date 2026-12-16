@@ -19,7 +19,11 @@ Types follow serde conventions:
 - any other union is an untagged enum (most specific variant first); a union of
   objects ends with Unknown(serde_json::Value) so an event or block type added
   later still parses;
-- allOf flattens its parts.
+- allOf flattens its parts;
+- a struct that appears in a response keeps the members its schema does not
+  declare in `extra` (a map), as the official SDKs keep unknown properties:
+  BMA adds members to the official objects (for example an environment's
+  `machine_pool_id` or a session's `harness`).
 
     python3 tools/sdkgen/rsgen.py <contract> <resources.yaml> <core-resources.yaml> <out dir>
 
@@ -458,7 +462,14 @@ class Types:
 
     def struct(self, name: str, schema: dict) -> str:
         self.items[name] = Struct(name, docs(schema.get("description"), ""), [])
-        self.items[name].fields = self.fields_of(name, schema)
+        fields = self.fields_of(name, schema)
+        if not self.in_request:
+            if any(bare(f.name) == "extra" for f in fields):
+                raise GenError(f"{name} declares a member named extra")
+            fields.append(Field("extra", "", "serde_json::Map<String, serde_json::Value>", [], [
+                "    /// Members the contract does not declare on this object (BMA additions, newer fields).",
+            ], flatten=True))
+        self.items[name].fields = fields
         return name
 
     def all_of(self, name: str, schema: dict) -> str:
@@ -669,7 +680,7 @@ class Types:
                 out.append(f"#[derive({derives})]")
                 out.append(f"pub struct {name} {{")
                 for f in item.fields:
-                    out += f.doc
+                    out.extend(f.doc)
                     if f.flatten:
                         out.append("    #[serde(flatten)]")
                     elif f.attrs:

@@ -6,26 +6,6 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
-/// Fields the contract's examples carry and its schemas do not declare, by
-/// operation: the typed value cannot keep them. Fixed in the contract, an
-/// entry is stale and fails, so the list only shrinks.
-fn undeclared(operation: &str) -> Vec<String> {
-    static UNDECLARED: OnceLock<serde_json::Map<String, Value>> = OnceLock::new();
-    let all = UNDECLARED.get_or_init(|| {
-        serde_json::from_str(include_str!("../fixtures/undeclared.json")).expect("undeclared.json")
-    });
-    all.get(operation)
-        .and_then(Value::as_array)
-        .map(|paths| {
-            paths
-                .iter()
-                .filter_map(Value::as_str)
-                .map(str::to_string)
-                .collect()
-        })
-        .unwrap_or_default()
-}
-
 fn examples() -> &'static serde_json::Map<String, Value> {
     static EXAMPLES: OnceLock<serde_json::Map<String, Value>> = OnceLock::new();
     EXAMPLES.get_or_init(|| {

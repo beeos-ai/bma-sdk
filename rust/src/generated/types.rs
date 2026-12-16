@@ -245,6 +245,9 @@ pub struct APIKey {
     ///
     /// For API Keys, this is always `"api_key"`.
     pub r#type: tags::ApiKey,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The actor that created an API key.
@@ -254,6 +257,9 @@ pub struct APIKeyCreatedBy {
     pub id: String,
     /// Always `user` on BMA.
     pub r#type: APIKeyCreatedByType,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -268,6 +274,9 @@ APIKeyCreatedByType {
 pub struct APIKeyOrganizationScope {
     /// Always `organization`.
     pub r#type: tags::Organization,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Always null; BMA API keys are not bound to a user or service account.
@@ -295,6 +304,9 @@ pub struct APIKeyServiceAccountActor {
     pub service_account_id: String,
     /// Principal type. Always `"service_account_actor"` for a Service Account.
     pub r#type: tags::ServiceAccountActor,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -313,6 +325,9 @@ pub struct APIKeyUserActor {
     pub r#type: tags::UserActor,
     /// Not used by BMA.
     pub user_id: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The scope of a key that acts in exactly one workspace.
@@ -322,6 +337,9 @@ pub struct APIKeyWorkspaceScope {
     pub r#type: tags::Workspace,
     /// ID of the workspace the key acts in (`proj_…`).
     pub workspace_id: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// An AWS IAM role principal as returned in API responses.
@@ -331,6 +349,9 @@ pub struct AWSRoleExecutionIdentity {
     pub role_arn: String,
     /// Always `aws_role`.
     pub r#type: tags::AwsRole,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// An AWS IAM role principal. Not supported on BMA; sending it is a 400 `unsupported`.
@@ -349,6 +370,9 @@ pub struct Advisor {
     pub model: String,
     /// Always `advisor`.
     pub r#type: tags::Advisor,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Advisor roster entry naming a model the primary thread may consult. Not supported on BMA.
@@ -399,6 +423,9 @@ pub struct Agent {
     pub updated_at: String,
     /// Current version of the agent, starting at 1; it grows by one with each update that changes the agent.
     pub version: f64,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The server's per-invocation judgement under the auto permission policy. Its type always equals the event's top-level evaluated_permission. Open union: clients must tolerate unknown variants.
@@ -416,6 +443,9 @@ pub enum AgentAutoEvaluatedPermission {
 pub struct AgentAutoEvaluatedPermissionAllow {
     /// Always `allow`.
     pub r#type: tags::Allow,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The server reached no judgement; the invocation is held for client approval.
@@ -425,6 +455,9 @@ pub struct AgentAutoEvaluatedPermissionAsk {
     pub reason_code: String,
     /// Always `ask`.
     pub r#type: tags::Ask,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The server judged the invocation high-risk; it does not execute and a synthetic error tool result is appended.
@@ -434,6 +467,9 @@ pub struct AgentAutoEvaluatedPermissionDeny {
     pub reason_code: String,
     /// Always `deny`.
     pub r#type: tags::Deny,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -510,6 +546,9 @@ pub struct AgentCustomToolUseEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -528,6 +567,9 @@ pub struct AgentHarness {
     /// The embedded or ACP agent, or an external executor id declared in the machine agent capability; not allowed for kind `default`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub agent: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -592,6 +634,9 @@ pub struct AgentMCPToolResultEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -637,6 +682,9 @@ pub struct AgentMCPToolUseEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -666,6 +714,9 @@ pub struct AgentMessageEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -683,6 +734,9 @@ pub struct AgentMessagePreview {
     pub id: String,
     /// Always `agent.message`.
     pub r#type: tags::AgentMessage,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -713,6 +767,9 @@ pub struct AgentModelOverride {
     pub expires_at: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub revoked_at: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -738,6 +795,9 @@ pub struct AgentModelOverrideInput {
     /// Compact the session as if the context window were this size, to bound per-turn cost and latency on large-window models. Must not exceed the context window.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub auto_compact_window_tokens: Option<i64>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -750,6 +810,9 @@ pub struct AgentModelOverridePatch {
     pub api_key: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ttl_seconds: Option<i64>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -761,6 +824,9 @@ pub struct AgentModelOverrideProvider {
     pub base_url: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub endpoint_path: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -807,6 +873,9 @@ pub struct AgentReference {
     pub r#type: tags::Agent,
     /// Version of the referenced agent.
     pub version: f64,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// What an agent requires of the machine that is its hands (`requirements`): a constraint, not a location. Where the brain and hands run is decided by the environment (`placement`) and the scheduler matches these requirements against the environment's candidates. Changing it creates a new agent version. Omitted or null means no requirement (the current behavior).
@@ -814,6 +883,9 @@ pub struct AgentReference {
 pub struct AgentRequirements {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hands: Option<HandsRequirements>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Query parameters of `GET /v1/agents/{agent_id}`.
@@ -857,6 +929,9 @@ pub struct AgentThinkingEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The `agent.thinking` an `event_start` previews; no deltas follow.
@@ -866,6 +941,9 @@ pub struct AgentThinkingPreview {
     pub id: String,
     /// Always `agent.thinking`.
     pub r#type: tags::AgentThinking,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Indicates that context compaction (summarization) occurred during the session.
@@ -886,6 +964,9 @@ pub struct AgentThreadContextCompactedEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Delivery event written to the target thread's input stream when an agent-to-agent message arrives.
@@ -913,6 +994,9 @@ pub struct AgentThreadMessageReceivedEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -950,6 +1034,9 @@ pub struct AgentThreadMessageSentEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -1007,6 +1094,9 @@ pub enum AgentToolEvaluation {
 pub struct AgentToolEvaluationAlwaysAllow {
     /// Always `always_allow`.
     pub r#type: tags::AlwaysAllow,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The resolved permission_policy was always_ask; accompanies evaluated_permission "ask".
@@ -1014,6 +1104,9 @@ pub struct AgentToolEvaluationAlwaysAllow {
 pub struct AgentToolEvaluationAlwaysAsk {
     /// Always `always_ask`.
     pub r#type: tags::AlwaysAsk,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The resolved permission_policy was auto: the server judged this invocation individually.
@@ -1023,6 +1116,9 @@ pub struct AgentToolEvaluationAuto {
     pub evaluated_permission: AgentAutoEvaluatedPermission,
     /// Always `auto`.
     pub r#type: tags::Auto,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Event representing the result of an agent tool execution.
@@ -1051,6 +1147,9 @@ pub struct AgentToolResultEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -1094,6 +1193,9 @@ pub struct AgentToolUseEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -1114,6 +1216,9 @@ pub struct AgentToolset20260401 {
     pub default_config: AgentToolsetDefaultConfig,
     /// Always `agent_toolset_20260401`.
     pub r#type: tags::AgentToolset20260401,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Configuration for built-in agent tools. Use this to enable or disable groups of tools available to the agent.
@@ -1136,6 +1241,9 @@ pub struct AgentToolsetDefaultConfig {
     pub enabled: bool,
     /// Permission policy for tool execution.
     pub permission_policy: AgentToolsetDefaultConfigPermissionPolicy,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Default configuration for all tools in a toolset.
@@ -1267,6 +1375,9 @@ pub struct AgentVersion {
     /// BMA extension, present only when set: what a machine must offer to run the agent's sessions. `hands.os` lists acceptable systems (any of `linux`, `macos`, `windows`) and `hands.capabilities` the capabilities all required (`shell`, `files`, `terminal`, `display`, `computer_use`, `session_files`, `chrome`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub requirements: Option<serde_json::Map<String, serde_json::Value>>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Query parameters of `GET /v1/agents/{agent_id}/versions`.
@@ -1343,6 +1454,9 @@ AllowedInferenceGeo {
 pub struct AlwaysAllowPolicy {
     /// Always `always_allow`.
     pub r#type: tags::AlwaysAllow,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Tool calls require user confirmation before execution.
@@ -1350,6 +1464,9 @@ pub struct AlwaysAllowPolicy {
 pub struct AlwaysAskPolicy {
     /// Always `always_ask`.
     pub r#type: tags::AlwaysAsk,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Beta names you can send in the `anthropic-beta` header.
@@ -1366,6 +1483,9 @@ pub struct AnthropicSkill {
     pub r#type: tags::Anthropic,
     /// The skill version.
     pub version: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// An Anthropic-managed skill.
@@ -1385,6 +1505,9 @@ pub struct AnthropicSkillParams {
 pub struct AutoPolicy {
     /// Always `auto`.
     pub r#type: tags::Auto,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Base64-encoded document data.
@@ -1396,6 +1519,9 @@ pub struct Base64DocumentSource {
     pub media_type: String,
     /// Always `base64`.
     pub r#type: tags::Base64,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Base64-encoded image data.
@@ -1407,6 +1533,9 @@ pub struct Base64ImageSource {
     pub media_type: String,
     /// Always `base64`.
     pub r#type: tags::Base64,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Configuration for the bash tool.
@@ -1420,6 +1549,9 @@ pub struct BashToolConfig {
     pub permission_policy: BashToolConfigPermissionPolicy,
     /// Always `bash`.
     pub r#type: tags::Bash,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Configuration override for the bash tool.
@@ -1467,6 +1599,9 @@ pub struct BillingError {
     pub retry_status: BillingErrorRetryStatus,
     /// Always `billing_error`.
     pub r#type: tags::BillingError,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// What the client should do next.
@@ -1486,6 +1621,9 @@ pub struct BranchCheckout {
     pub name: String,
     /// Always `branch`.
     pub r#type: tags::Branch,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A hard spend ceiling. The session stops issuing new model requests once the tracked list cost reaches `max_list_cost`.
@@ -1495,6 +1633,9 @@ pub struct BudgetLimit {
     pub max_list_cost: MonetaryAmount,
     /// Always `limit`.
     pub r#type: tags::Limit,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Prompt-cache creation token usage broken down by cache lifetime.
@@ -1506,6 +1647,9 @@ pub struct CacheCreationUsage {
     /// Tokens used to create 5-minute ephemeral cache entries.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ephemeral_5m_input_tokens: Option<f64>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Part of `ModelCapabilities`; not returned by BMA, which fills only `effort`.
@@ -1513,6 +1657,9 @@ pub struct CacheCreationUsage {
 pub struct CapabilitySupport {
     /// Whether this capability is supported by the model.
     pub supported: bool,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Configuration of a `cloud` environment, whose sessions run on machines the platform provides. BMA always returns all three members.
@@ -1524,6 +1671,9 @@ pub struct CloudConfig {
     pub packages: Packages,
     /// Always `cloud`.
     pub r#type: tags::Cloud,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The outbound network policy of the environment's machines: `unrestricted` or `limited`.
@@ -1564,6 +1714,9 @@ pub struct CommitCheckout {
     pub sha: String,
     /// Always `commit`.
     pub r#type: tags::Commit,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The turn stopped because the context was compacted the maximum number of times in a row without the model producing a message or a tool call, not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
@@ -1575,6 +1728,9 @@ pub struct CompactionLimitReachedError {
     pub retry_status: CompactionLimitReachedErrorRetryStatus,
     /// Always `compaction_limit_reached_error`.
     pub r#type: tags::CompactionLimitReachedError,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// What the client should do next.
@@ -1601,6 +1757,9 @@ pub struct ContextManagementCapability {
     pub compact_20260112: Option<CapabilitySupport>,
     /// Whether this capability is supported by the model.
     pub supported: bool,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// One page of the organization's charged costs, in UTC days, oldest first. Every day of the page is present, with `results: []` when nothing was charged.
@@ -1616,6 +1775,9 @@ pub struct CostReport {
     /// Present only on an installation without a billing service. Usage metering is not included there, so every page is empty.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -1626,6 +1788,9 @@ pub struct CostReportDataItem {
     pub ending_at: String,
     /// One row per group of the day (by `workspace_id` and/or `description` when grouped, else one row for all costs), ordered by workspace then description; empty when nothing was charged.
     pub results: Vec<CostReportDataItemResultsItem>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -1663,6 +1828,9 @@ pub struct CostReportDataItemResultsItem {
     /// Always null; a model call's token cost is one row per model, not per token kind.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub token_type: Option<serde_json::Value>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -1673,6 +1841,9 @@ pub struct CostReportRetrieveItem {
     pub ending_at: String,
     /// One row per group of the day (by `workspace_id` and/or `description` when grouped, else one row for all costs), ordered by workspace then description; empty when nothing was charged.
     pub results: Vec<CostReportRetrieveItemResultsItem>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -1710,6 +1881,9 @@ pub struct CostReportRetrieveItemResultsItem {
     /// Always null; a model call's token cost is one row per model, not per token kind.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub token_type: Option<serde_json::Value>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Query parameters of `GET /v1/organizations/cost_report`.
@@ -2126,6 +2300,9 @@ pub struct CreatedExecutorToken {
     pub revoked_at: Option<String>,
     /// The credential, shown only in this response.
     pub token: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The kind of credential and its non-secret settings, chosen by `type`.
@@ -2171,6 +2348,9 @@ pub struct CredentialHostUnreachableError {
     pub r#type: tags::CredentialHostUnreachableError,
     /// ID of the vault containing the affected credential.
     pub vault_id: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// What the client should do next.
@@ -2190,6 +2370,9 @@ pub struct CredentialInjectionLocation {
     pub header: bool,
     /// Whether the secret is swapped in in request bodies.
     pub body: bool,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Where in an outgoing HTTPS request the placeholder is replaced by the secret. On create, omitting the object enables both the header and the body; when the object is given, a location left out is false. On update, a location left out keeps its current setting. At least one location must end up enabled (400 otherwise). Null, for the object or a field, is refused: omit it instead.
@@ -2218,12 +2401,18 @@ pub struct CredentialNetworkingLimited {
     pub r#type: tags::Limited,
     /// Hosts the secret is swapped in for, 1-16 entries; each is a bare host name, an IPv4 address or a `*.` wildcard (no scheme, port, path or IPv6 address). Requests to other hosts carry the placeholder unchanged.
     pub allowed_hosts: Vec<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct CredentialNetworkingUnrestricted {
     /// Always `unrestricted`.
     pub r#type: tags::Unrestricted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The settings BMA uses to renew the access token with the refresh token when it expires or the MCP server rejects it.
@@ -2268,6 +2457,9 @@ pub struct CredentialRefreshResponse {
     /// Scope sent with refresh requests; omitted when there is none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scope: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Changes the refresh settings of an `mcp_oauth` credential that has them (one created without refresh settings is a 400). `client_id` and `token_endpoint` cannot change. Only the fields sent change; the others keep their stored values, and none of them needs a new `access_token`.
@@ -2295,6 +2487,9 @@ pub struct CustomSkill {
     pub r#type: tags::Custom,
     /// The skill version the session uses (`skr_` ID), resolved when the session was created.
     pub version: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A user-created custom skill.
@@ -2320,6 +2515,9 @@ pub struct CustomTool {
     pub name: String,
     /// Always `custom`.
     pub r#type: tags::Custom,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// JSON Schema for custom tool input parameters.
@@ -2333,6 +2531,9 @@ pub struct CustomToolInputSchema {
     /// Names of the input members the model must provide.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub required: Option<Vec<String>>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A custom tool that is executed by the API client rather than the agent. When the agent calls this tool, an `agent.custom_tool_use` event is emitted and the session goes idle, waiting for the client to provide the result via a `user.custom_tool_result` event.
@@ -2357,6 +2558,9 @@ pub struct DataResidency {
     pub default_inference_geo: DataResidencyDefaultInferenceGeo,
     /// Always `us`.
     pub workspace_geo: tags::Us,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Always `unrestricted`.
@@ -2442,6 +2646,9 @@ pub struct DeleteSessionResource {
     pub id: String,
     /// Always `session_resource_deleted`.
     pub r#type: tags::SessionResourceDeleted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The answer to a file deletion.
@@ -2452,6 +2659,9 @@ pub struct DeletedFile {
     /// Always `file_deleted`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub r#type: Option<tags::FileDeleted>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The answer to deleting a memory. Its memory versions are not deleted: they stay listable, with one more version of operation `deleted`, until they are redacted or the store is deleted.
@@ -2461,6 +2671,9 @@ pub struct DeletedMemory {
     pub id: String,
     /// Always `memory_deleted`.
     pub r#type: tags::MemoryDeleted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The answer to deleting a memory store.
@@ -2470,6 +2683,9 @@ pub struct DeletedMemoryStore {
     pub id: String,
     /// Always `memory_store_deleted`.
     pub r#type: tags::MemoryStoreDeleted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Confirmation that a `session` has been permanently deleted.
@@ -2479,6 +2695,9 @@ pub struct DeletedSession {
     pub id: String,
     /// Always `session_deleted`.
     pub r#type: tags::SessionDeleted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A fragment of the previewed event's `content` array.
@@ -2491,6 +2710,9 @@ pub struct DeltaContent {
     /// Which entry in the previewed event's content array this fragment lands in. Insert content as that entry when the index is new; append to the existing entry otherwise.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub index: Option<f64>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// An incremental update to an event that is still being streamed. Deltas are best-effort and may stop early; when the buffered event with id == event_id is produced it carries the complete content. A model request that ends early (an error or interrupt) produces no buffered event — its terminal span.model_request_end closes the preview. Only sent on stream connections that opt in via event_deltas; never appears in event history.
@@ -2511,6 +2733,9 @@ pub struct DeltaEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -2574,6 +2799,9 @@ pub struct DesktopActionResult {
     pub r#type: tags::DesktopActionResult,
     /// The `seq` of the request, echoed.
     pub seq: i64,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -2610,6 +2838,9 @@ pub struct DesktopCapabilities {
     pub control_version: i64,
     /// Generation of the watch transport fallback rules; always 2.
     pub transport_fallback_generation: i64,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -2702,6 +2933,9 @@ pub struct DesktopControlStatus {
     /// Response-only signed-input grant after the executor acknowledges control. Its input epoch, generation and participant identity are data-plane values, distinct from this control status's epoch, generation and tenant holder. Never persisted or returned by read-only status queries.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub input_grant: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -2729,6 +2963,9 @@ pub struct DesktopScreenshot {
     pub captured_at: String,
     /// Base64-encoded image bytes.
     pub image_base64: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -2766,6 +3003,9 @@ pub struct DesktopSession {
     /// Why the session ended, present once it is closed. `capture_refused` - the machine refused to publish its screen (opening again gets the same answer until something changes on the machine); `capture_unconfirmed` - the machine did not confirm the start in time; `capture_lost` - the machine stopped renewing a running capture; `expired` - the keepalive passed; `closed_by_user` - closed through `POST /v1/desktop_sessions/{desktop_session_id}/close`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub close_reason: Option<DesktopSessionCloseReason>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -2787,6 +3027,9 @@ pub struct DesktopSessionClosed {
     pub state: DesktopSessionClosedState,
     /// True only after the capture stop is confirmed or its local lease expired.
     pub closed: bool,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -2815,6 +3058,9 @@ pub struct DesktopSessionMedia {
     pub state: DesktopSessionMediaState,
     /// The capture's keepalive deadline after this call; past it the capture stops and the session closes.
     pub expires_at: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -2845,6 +3091,9 @@ pub struct DesktopViewerRevoked {
     pub revoked_at: String,
     /// How many media connections of the viewer this call closed (1 when it was connected, else 0).
     pub connections_closed: i64,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Document content, either specified directly as base64 data, as text, or as a reference via a URL.
@@ -2860,6 +3109,9 @@ pub struct DocumentBlock {
     /// The title of the document.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The source of the document data.
@@ -2884,6 +3136,9 @@ pub struct EditToolConfig {
     pub permission_policy: EditToolConfigPermissionPolicy,
     /// Always `edit`.
     pub r#type: tags::Edit,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Configuration override for the edit tool.
@@ -2938,6 +3193,9 @@ pub struct EffortCapability {
     /// Whether the model supports xhigh effort level.
     #[serde(default)]
     pub xhigh: Option<CapabilitySupport>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// High effort. Favors reasoning depth.
@@ -2945,6 +3203,9 @@ pub struct EffortCapability {
 pub struct EffortHigh {
     /// Always `high`.
     pub r#type: tags::High,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Low effort. Favors latency over reasoning depth.
@@ -2952,6 +3213,9 @@ pub struct EffortHigh {
 pub struct EffortLow {
     /// Always `low`.
     pub r#type: tags::Low,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Maximum effort. Favors reasoning depth over latency.
@@ -2959,6 +3223,9 @@ pub struct EffortLow {
 pub struct EffortMax {
     /// Always `max`.
     pub r#type: tags::Max,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Medium effort. Balances latency and reasoning depth.
@@ -2966,6 +3233,9 @@ pub struct EffortMax {
 pub struct EffortMedium {
     /// Always `medium`.
     pub r#type: tags::Medium,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Extra-high effort. Not all models accept this level.
@@ -2973,6 +3243,9 @@ pub struct EffortMedium {
 pub struct EffortXhigh {
     /// Always `xhigh`.
     pub r#type: tags::Xhigh,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -2993,6 +3266,9 @@ pub struct EmbeddedDesktopControlStatus {
     pub lease_expires_at: Option<String>,
     /// `running` while the agent has control (`mode` `agent`), else `paused`.
     pub agent_state: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -3018,6 +3294,9 @@ pub struct EmbeddedMachineCapabilities {
     /// Ids of the hosted agents the machine's executor declared at its latest executor.register (for example dsh, claude-code), in declaration order, kept while the machine is offline (BMA extension, Experimental). Omitted when it declared none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub harnesses: Option<Vec<String>>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The pool a grant list item embeds. BMA answers only `id`, `org_id`, `name`, `description`, `provider`, `management_kind`, `created_at` and `updated_at`; the other members are not returned.
@@ -3091,6 +3370,9 @@ pub struct EmbeddedMachinePool {
     /// Not returned by BMA (see the pool's `usage`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub usage: Option<MachinePoolUsage>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Machine pool ID (mpo_...).
@@ -3122,6 +3404,9 @@ pub struct Environment {
     /// Always `organization` on BMA. It grants no wider visibility: an environment is visible only in the workspace that owns it, and a machine only in the workspaces it is granted to.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scope: Option<EnvironmentScope>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Where the environment runs the brain.
@@ -3134,6 +3419,9 @@ pub struct EnvironmentBrainPlacement {
     pub machines: Option<PlacementMachineSelector>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub prefer: Option<Vec<PlacementPreference>>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -3194,6 +3482,9 @@ pub struct EnvironmentDeleteResponse {
     pub id: String,
     /// Always `environment_deleted`.
     pub r#type: tags::EnvironmentDeleted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Desktop defaults of an environment (`desktop`).
@@ -3201,6 +3492,9 @@ pub struct EnvironmentDeleteResponse {
 pub struct EnvironmentDesktop {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wallpaper: Option<EnvironmentWallpaper>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Where the hands (the machine tools run on) come from.
@@ -3210,6 +3504,9 @@ pub struct EnvironmentHandsPlacement {
     pub machines: Option<PlacementMachineSelector>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub prefer: Option<Vec<PlacementPreference>>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The brain of an environment (`harness`): it runs the environment's sessions whose session and agent name no brain. Same shape and values as the agent's, without `executor`. A session's brain is resolved when it is created: the session's `harness`, else the agent's, else the environment's, else the platform default; an omitted, null or `default` value names none (it inherits) and is never stored as a brain.
@@ -3220,6 +3517,9 @@ pub struct EnvironmentHarness {
     /// The embedded or ACP agent; not allowed for kind `default`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub agent: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -3266,6 +3566,9 @@ pub struct EnvironmentMachine {
     /// Read-back of the owner's switch "allow a remote brain to use this machine" (executor capability `remote_brain`); it can only be changed in the executor's local configuration. False when absent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub remote_brain_allowed: Option<bool>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Who runs on a persistent machine; sessions borrowing it run their turns one at a time and the rest wait.
@@ -3274,6 +3577,9 @@ pub struct EnvironmentMachineLease {
     #[serde(default)]
     pub session_id: Option<String>,
     pub queued_sessions: i64,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Where an environment puts the brain and where the hands come from, and how the scheduler waits (`placement` on an environment). A change only affects sessions bound after it; a bound session keeps its machines. Not accepted (400 `invalid_request_error`) on an environment projected from a machine (`machine`), whose placement is derived. A `self_hosted` environment needs `hands.machines`; a `cloud` environment without it uses its own pool. Mixing cloud and BYO hands is 400.
@@ -3285,6 +3591,9 @@ pub struct EnvironmentPlacement {
     pub hands: Option<EnvironmentHandsPlacement>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scheduling: Option<EnvironmentScheduling>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// How the scheduler waits when a choice is blocked by something that can change (a machine offline, draining, full or leased by another session). A choice that no declared machine can ever satisfy is rejected when the session is created, never queued.
@@ -3296,6 +3605,9 @@ pub struct EnvironmentScheduling {
     /// How long a turn waits for a brain that runs on a machine and lost its connection before the turn ends with `session.error` `error.code` `brain_unavailable`. A machine brain is not moved to another host (its state lives on that machine); processes already running on the hands machine are not killed by the disconnect. Applies to `machine` and `colocated` brains; a platform-hosted brain is moved to another host instead. Default 600.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub brain_offline_timeout_seconds: Option<i64>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -3348,6 +3660,9 @@ pub struct EnvironmentVariableAuth {
     pub secret_name: String,
     pub networking: CredentialNetworking,
     pub injection_location: CredentialInjectionLocation,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A secret that a session's sandbox sees as an environment variable holding a placeholder; the real value is swapped in only in outgoing HTTPS requests to the allowed hosts.
@@ -3382,6 +3697,9 @@ pub struct EnvironmentVariableUpdate {
 pub struct EnvironmentWallpaper {
     /// A file of the Files API shown as the default wallpaper of new desktops.
     pub file_id: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The error envelope of every failed request.
@@ -3403,6 +3721,9 @@ pub struct Error {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// What went wrong.
@@ -3415,6 +3736,9 @@ pub struct ErrorError {
     /// Stable snake_case reason from the BMA error code catalog; absent when the error has none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -3477,6 +3801,9 @@ pub struct ExecutorToken {
     /// When the token was revoked; null while it is valid.
     #[serde(default)]
     pub revoked_at: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Document referenced by file ID.
@@ -3486,6 +3813,9 @@ pub struct FileDocumentSource {
     pub file_id: String,
     /// Always `file`.
     pub r#type: tags::File,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Image referenced by file ID.
@@ -3495,6 +3825,9 @@ pub struct FileImageSource {
     pub file_id: String,
     /// Always `file`.
     pub r#type: tags::File,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A file's caller-defined string labels (native File.metadata).
@@ -3542,6 +3875,9 @@ pub struct FileMetadata {
     /// When the file expires, as an RFC 3339 timestamp in UTC: the upload time plus `expires_in_seconds`. After it the bytes can no longer be downloaded; the metadata stays readable for 30 more days. null when the file does not expire.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expires_at: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// An uploaded file mounted in a session.
@@ -3559,6 +3895,9 @@ pub struct FileResource {
     pub r#type: tags::File,
     /// When the resource last changed (RFC 3339, UTC, up to microsecond precision).
     pub updated_at: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Mount a file uploaded via the Files API into the session.
@@ -3580,6 +3919,9 @@ pub struct FileRubric {
     pub file_id: String,
     /// Always `file`.
     pub r#type: tags::File,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Rubric referenced by a file uploaded via the Files API.
@@ -3629,6 +3971,9 @@ pub struct GitHubRepositoryResource {
     /// The branch or commit checked out.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub checkout: Option<GitHubRepositoryResourceCheckout>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The branch or commit checked out.
@@ -3680,6 +4025,9 @@ pub struct GlobToolConfig {
     pub permission_policy: GlobToolConfigPermissionPolicy,
     /// Always `glob`.
     pub r#type: tags::Glob,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Configuration override for the glob tool.
@@ -3729,6 +4077,9 @@ pub struct GrepToolConfig {
     pub permission_policy: GrepToolConfigPermissionPolicy,
     /// Always `grep`.
     pub r#type: tags::Grep,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Configuration override for the grep tool.
@@ -3776,6 +4127,9 @@ pub struct HandsRequirements {
     /// Capabilities the hands machine must declare (`display` is the desktop). Unknown names are 400 `invalid_request_error`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub capabilities: Option<Vec<HandsRequirementsCapabilitiesItem>>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -3803,6 +4157,9 @@ pub struct ImageBlock {
     pub source: ImageBlockSource,
     /// Always `image`.
     pub r#type: tags::Image,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The source of the image data.
@@ -3820,6 +4177,9 @@ pub struct InputExecutionCapabilities {
     pub plan: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub selected_skills: Option<bool>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Capabilities of explicitly selectable session overrides for a new session. These do not describe the profile default or any existing session. Currently only embedded:dsh is returned, based on the actual hosted executor.
@@ -3834,6 +4194,9 @@ pub struct InviteDeleteResponse {
     ///
     /// For Invites, this is always `"invite_deleted"`.
     pub r#type: tags::InviteDeleted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Network policy that limits the outbound traffic of a session's machine to the hosts listed in `allowed_hosts`, plus the optional host groups below. BMA always returns all four members.
@@ -3847,6 +4210,9 @@ pub struct LimitedNetwork {
     pub allowed_hosts: Vec<String>,
     /// Always `limited`.
     pub r#type: tags::Limited,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A `limited` network policy in a request. It always replaces the whole policy: members it omits are not taken from the current policy but get the defaults below. Unknown members are rejected.
@@ -3873,6 +4239,9 @@ pub struct ListAgentVersion {
     /// Version number of this page's last item, to send as `page` for the older versions; null on the last page.
     #[serde(default)]
     pub next_page: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -3882,6 +4251,9 @@ pub struct ListExecutorToken {
     /// Cursor of the next page, to pass as `page`; null on the last page.
     #[serde(default)]
     pub next_page: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -3891,6 +4263,9 @@ pub struct ListMachine {
     /// Cursor of the next page, to pass as `page` with the same `sort` and filters; null on the last page.
     #[serde(default)]
     pub next_page: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -3900,6 +4275,9 @@ pub struct ListMachinePool {
     /// Cursor of the next page, to pass as `page`; null on the last page.
     #[serde(default)]
     pub next_page: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -3909,6 +4287,9 @@ pub struct ListMachinePoolGrant {
     /// Always null: the list has no second page.
     #[serde(default)]
     pub next_page: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// One page of the memory versions of a store, newest first.
@@ -3919,6 +4300,9 @@ pub struct ListMemoryVersion {
     /// Cursor of the next page: send it as `page` to continue. `null` on the last page.
     #[serde(default)]
     pub next_page: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The grants of one organization model, in one page.
@@ -3929,6 +4313,9 @@ pub struct ListModelGrant {
     /// Always null; the list is not paginated.
     #[serde(default)]
     pub next_page: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The organization's model providers, in one page.
@@ -3939,6 +4326,9 @@ pub struct ListModelProvider {
     /// Always null; the list is not paginated.
     #[serde(default)]
     pub next_page: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The models of one organization provider, in one page.
@@ -3949,6 +4339,9 @@ pub struct ListModelProviderModel {
     /// Always null; the list is not paginated.
     #[serde(default)]
     pub next_page: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// One page of the workspace's skills, newest first.
@@ -3959,6 +4352,9 @@ pub struct ListSkill {
     /// Opaque cursor of the next page; send it as `page` to continue. null on the last page.
     #[serde(default)]
     pub next_page: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// One page of a skill's versions, newest first.
@@ -3969,6 +4365,9 @@ pub struct ListSkillVersion {
     /// Cursor of the next page, the `revision` of this page's last version as a decimal string; send it as `page` to continue. null on the last page.
     #[serde(default)]
     pub next_page: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -3978,6 +4377,9 @@ pub struct ListTerminalSession {
     /// Opaque cursor of the next page, to send as the `page` query parameter; null on the last page.
     #[serde(default)]
     pub next_page: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A page of user profiles.
@@ -3988,6 +4390,9 @@ pub struct ListUserProfile {
     /// Cursor of the next page; send it as `page` to continue. Null on the last page.
     #[serde(default)]
     pub next_page: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -3997,6 +4402,9 @@ pub struct ListVault {
     /// Cursor of the next page: send it as `page` to continue. null on the last page.
     #[serde(default)]
     pub next_page: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -4006,6 +4414,9 @@ pub struct ListVaultCredential {
     /// Cursor of the next page: send it as `page` to continue. null on the last page.
     #[serde(default)]
     pub next_page: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// One page of the organization's webhook endpoints.
@@ -4021,6 +4432,9 @@ pub struct ListWebhookEndpoint {
     /// ID of the last endpoint of `data`, the `after_id` of the next page; `null` when the page is empty.
     #[serde(default)]
     pub last_id: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Authentication to an MCP server failed.
@@ -4034,6 +4448,9 @@ pub struct MCPAuthenticationFailedError {
     pub retry_status: MCPAuthenticationFailedErrorRetryStatus,
     /// Always `mcp_authentication_failed_error`.
     pub r#type: tags::McpAuthenticationFailedError,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// What the client should do next.
@@ -4057,6 +4474,9 @@ pub struct MCPConnectionFailedError {
     pub retry_status: MCPConnectionFailedErrorRetryStatus,
     /// Always `mcp_connection_failed_error`.
     pub r#type: tags::McpConnectionFailedError,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// What the client should do next.
@@ -4095,6 +4515,9 @@ pub struct MCPOAuthAuthorization {
     /// Why the flow failed; present once failed. One of `initiator_mismatch` (another user or workspace sent the callback), `invalid_callback` (no code), `issuer_missing`, `issuer_mismatch`, `token_exchange_failed` (the token endpoint gave no access token), `credential_not_stored` (the vault could not take the credential: archived, deleted, full, key taken or an invalid display name), or the authorization server's own `error` value such as `access_denied` (`authorization_failed` when that value is not a short lowercase code).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -4161,6 +4584,9 @@ pub struct MCPServerAuth {
     /// Required with `sigv4`, rejected otherwise.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub region: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -4192,6 +4618,9 @@ pub struct MCPServerURLDefinition {
     pub r#type: tags::Url,
     /// The MCP server's URL.
     pub url: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The MCP servers listed again by a refresh, in the order the agent declares them.
@@ -4201,6 +4630,9 @@ pub struct MCPServersRefresh {
     pub r#type: tags::McpServersRefresh,
     /// One entry per server refreshed, with its tool count or the failure that kept it from being listed.
     pub mcp_servers: Vec<MCPServersRefreshMcpServersItem>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -4216,6 +4648,9 @@ pub struct MCPServersRefreshMcpServersItem {
     /// Why the server could not be listed; present instead of `tool_count`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<MCPServersRefreshMcpServersItemError>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Why the server could not be listed; present instead of `tool_count`.
@@ -4225,6 +4660,9 @@ pub struct MCPServersRefreshMcpServersItemError {
     pub r#type: MCPServersRefreshMcpServersItemErrorType,
     /// What failed, without the server's own text.
     pub message: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -4243,6 +4681,9 @@ pub struct MCPToolConfig {
     pub name: String,
     /// Permission policy for tool execution.
     pub permission_policy: MCPToolConfigPermissionPolicy,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Configuration override for a specific MCP tool.
@@ -4289,6 +4730,9 @@ pub struct MCPToolset {
     pub mcp_server_name: String,
     /// Always `mcp_toolset`.
     pub r#type: tags::McpToolset,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Resolved default configuration for all tools from an MCP server.
@@ -4298,6 +4742,9 @@ pub struct MCPToolsetDefaultConfig {
     pub enabled: bool,
     /// Permission policy for tool execution.
     pub permission_policy: MCPToolsetDefaultConfigPermissionPolicy,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Default configuration for all tools from an MCP server.
@@ -4451,6 +4898,9 @@ pub struct Machine {
     /// BYO create only: the workspace grants the create made.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub project_grants: Option<Vec<ProjectMachineGrant>>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The agents bound to a persistent machine (an agent may be bound to several). On a persistent pool machine they are also the only agents whose sessions may use it; empty, every agent of the owning workspace may. Each must be an agent of that workspace (404 otherwise). Replaced as a whole; only a persistent pool machine accepts a non-empty list.
@@ -4486,12 +4936,18 @@ pub struct MachineBackup {
     /// When the backup became ready or failed; null while it uploads.
     #[serde(default)]
     pub completed_at: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct MachineBackupListResponse {
     /// The machine's backups, newest first.
     pub data: Vec<MachineBackup>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -4530,6 +4986,9 @@ pub struct MachineCapabilities {
     /// Ids of the hosted agents the machine's executor declared at its latest executor.register (for example dsh, claude-code), in declaration order, kept while the machine is offline (BMA extension, Experimental). Omitted when it declared none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub harnesses: Option<Vec<String>>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -4558,6 +5017,9 @@ pub struct MachineDaemonToken {
     pub revoked_at: Option<Timestamp>,
     /// Always empty in this answer.
     pub revoke_reason: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Executor token ID (`mdt_…`).
@@ -4584,6 +5046,9 @@ pub struct MachineDeleted {
     pub id: String,
     /// Always `machine_deleted`.
     pub r#type: tags::MachineDeleted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -4606,6 +5071,9 @@ pub struct MachineDesktopCapability {
     /// Why the desktop is limited or unavailable: `executor_not_reported` (a pool machine whose executor has not registered yet; it is answered as usable), `executor_snapshot_only` (a live screen without a desktop) or `machine_desktop_unsupported` (`supported` is false: the executor declared no desktop or screen). Absent otherwise.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Query parameters of `GET /v1/machines/{machine_id}/executor_tokens`.
@@ -4646,6 +5114,9 @@ pub struct MachineFailureReport {
     pub target_version: Option<String>,
     /// When the failure was recorded (RFC 3339).
     pub reported_at: Timestamp,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -4672,6 +5143,9 @@ pub struct MachineInteractionPermissions {
     pub desktop_watch: bool,
     /// Always true on BMA; whether the desktop can be controlled is `desktop.control`.
     pub desktop_control: bool,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -4806,6 +5280,9 @@ pub struct MachinePool {
     /// What the pool's machines use. Present on every pool answer.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub usage: Option<MachinePoolUsage>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -4814,6 +5291,9 @@ pub struct MachinePoolDeleted {
     pub id: String,
     /// Always `machine_pool_deleted`.
     pub r#type: tags::MachinePoolDeleted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A workspace's grant of an organization machine pool. The overrides are the values recorded on the grant, returned as stored; machines created through `POST /v1/machines` take the pool's defaults.
@@ -4873,6 +5353,9 @@ pub struct MachinePoolGrant {
     /// Present on list items only: a summary of the granted pool.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub machine_pool: Option<EmbeddedMachinePool>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Idle minutes before deleting a machine created through this grant. Zero disables deletion for this grant; null inherits the pool default.
@@ -4937,6 +5420,9 @@ pub struct MachinePoolUsage {
     pub cpu: i64,
     /// Always 0 on BMA.
     pub memory_mb: i64,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -4958,6 +5444,9 @@ pub struct MachinePowerStatus {
     /// The machine's connection read right after the change: after a pause `asleep` once the executor's connection is gone (`online` until then), after a resume `online`.
     pub connection_state: MachineConnectionState,
     pub power_state: MachinePowerState,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -4966,6 +5455,9 @@ pub struct MachineProtocolVersions {
     pub terminal: i64,
     /// Version of the desktop protocol; always 1.
     pub desktop: i64,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -4980,6 +5472,9 @@ pub struct MachineRestoreParams {
 pub struct MachineSessionFilesCapability {
     /// True when the executor declared a session files root at its latest registration.
     pub declared: bool,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -4996,6 +5491,9 @@ pub struct MachineTerminalCapability {
     /// Not returned by BMA.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -5012,6 +5510,9 @@ pub struct MaxWorkflowRunsWorkflowRunError {
     pub message: String,
     /// Always `max_workflow_runs_error`.
     pub r#type: tags::MaxWorkflowRunsError,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -5026,6 +5527,9 @@ pub struct McpOAuthAuth {
     /// The refresh settings; omitted when the credential has none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub refresh: Option<CredentialRefreshResponse>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// An OAuth access token BMA sends to one MCP server, optionally with the settings to renew it.
@@ -5071,6 +5575,9 @@ pub struct MemberRemoveResponse {
     pub user_id: String,
     /// The workspace ID as the request sent it.
     pub workspace_id: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A UTF-8 text document at a path in a memory store. Its ID stays the same when its path changes, and every change writes a memory version.
@@ -5097,6 +5604,9 @@ pub struct Memory {
     /// The memory's UTF-8 text (at most 102,400 bytes), or `null` when the answer uses `view=basic`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub content: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -5151,6 +5661,9 @@ pub struct MemoryPrefix {
     pub path: String,
     /// Always `memory_prefix`.
     pub r#type: tags::MemoryPrefix,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Query parameters of `GET /v1/memory_stores/{memory_store_id}/memories/{memory_id}`.
@@ -5188,6 +5701,9 @@ pub struct MemoryStore {
     pub r#type: tags::MemoryStore,
     /// When the store last changed (RFC 3339 in UTC, whole seconds): every accepted update request sets it, even one that changes nothing, and so does archiving. Changes to the store's memories don't.
     pub updated_at: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The archived memory store, in the shape of a `memory_store` with `archived_at` set.
@@ -5209,6 +5725,9 @@ pub struct MemoryStoreArchived {
     pub updated_at: String,
     /// When the store was first archived (RFC 3339 in UTC, whole seconds). Archiving again keeps this value.
     pub archived_at: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -5272,6 +5791,9 @@ pub struct MemoryStoreResource {
     /// Display name of the memory store, snapshotted at attach time. Later edits to the store's name do not propagate to this resource.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -5365,6 +5887,9 @@ pub struct MemoryVersion {
     /// Who redacted the version, in the shape of `created_by`; `null` if it hasn't been redacted.
     #[serde(default)]
     pub redacted_by: Option<MemoryVersionRedactedBy>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -5380,6 +5905,9 @@ pub struct MemoryVersionCreatedBy {
     /// Never set on BMA, which attributes no change to a session.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub session_id: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Query parameters of `GET /v1/memory_stores/{memory_store_id}/memory_versions`.
@@ -5449,6 +5977,9 @@ pub struct MemoryVersionRedactedBy {
     /// Never set on BMA, which attributes no change to a session.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub session_id: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -5471,6 +6002,9 @@ pub struct MessagesUsageReport {
     /// Present only on an installation without a billing service. Usage metering is not included there, so every page is empty.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -5481,6 +6015,9 @@ pub struct MessagesUsageReportDataItem {
     pub ending_at: String,
     /// One row per group of the bucket (by `model` and/or `workspace_id` when grouped, else one row for all usage), ordered by model then workspace; empty when the bucket has no usage.
     pub results: Vec<MessagesUsageReportDataItemResultsItem>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -5527,6 +6064,9 @@ pub struct MessagesUsageReportDataItemResultsItem {
     /// Always null; BMA does not record it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub speed: Option<serde_json::Value>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Input tokens written to the prompt cache.
@@ -5538,6 +6078,9 @@ pub struct MessagesUsageReportDataItemResultsItemCacheCreation {
     /// Input tokens written to the prompt cache.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ephemeral_5m_input_tokens: Option<i64>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Server-side tool use.
@@ -5546,6 +6089,9 @@ pub struct MessagesUsageReportDataItemResultsItemServerToolUse {
     /// Always 0; BMA offers no server-side web search.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub web_search_requests: Option<i64>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Arbitrary key-value metadata. Maximum 16 pairs, keys up to 64 characters, values must be strings of up to 512 characters.
@@ -5588,6 +6134,9 @@ pub struct ModelCapabilities {
     /// Thinking capability and supported type configurations.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub thinking: Option<ThinkingCapability>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Model identifier and configuration.
@@ -5610,6 +6159,9 @@ pub struct ModelConfig {
     /// Inference speed mode. `fast` provides significantly faster output token generation at premium pricing. Defaults to `standard`. Not all models support `fast`; invalid combinations are rejected at create time.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub speed: Option<ModelConfigSpeed>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The effort level the agent was saved with as `{"type": <level>}`; null when the agent names none.
@@ -5683,6 +6235,9 @@ pub struct ModelGrant {
     pub model_id: String,
     /// The public ID (`proj_…`) of the workspace the model is granted to.
     pub workspace_id: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The workspace to grant the model to.
@@ -5701,6 +6256,9 @@ pub struct ModelGrantDeleted {
     pub model_id: String,
     /// The workspace's public ID, as given in the path.
     pub workspace_id: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A model the caller may use. Besides the fields below, BMA answers `allowed_fallback_models` (always an empty list: no fallback model is declared).
@@ -5736,6 +6294,9 @@ pub struct ModelInfo {
     ///
     /// For Models, this is always `"model"`.
     pub r#type: tags::Model,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -5799,6 +6360,9 @@ pub struct ModelListResponse {
     /// ID of the last item of this page; null when the page is empty.
     #[serde(default)]
     pub last_id: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The model is currently overloaded. Emitted after automatic retries are exhausted.
@@ -5810,6 +6374,9 @@ pub struct ModelOverloadedError {
     pub retry_status: ModelOverloadedErrorRetryStatus,
     /// Always `model_overloaded_error`.
     pub r#type: tags::ModelOverloadedError,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// What the client should do next.
@@ -5844,6 +6411,9 @@ pub struct ModelProvider {
     pub created_at: String,
     /// When the provider was last changed (RFC 3339, UTC); `created_at` until the first update.
     pub updated_at: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A new organization model provider.
@@ -5869,6 +6439,9 @@ pub struct ModelProviderDeleted {
     pub id: String,
     /// Always `model_provider_deleted`.
     pub r#type: tags::ModelProviderDeleted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A model of an organization provider; agents, sessions and model calls name it by its id.
@@ -5891,6 +6464,9 @@ pub struct ModelProviderModel {
     pub created_at: String,
     /// When the model was last changed (RFC 3339, UTC); `created_at` until the first update.
     pub updated_at: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A new model of an organization provider.
@@ -5915,6 +6491,9 @@ pub struct ModelProviderModelDeleted {
     pub id: String,
     /// Always `model_provider_model_deleted`.
     pub r#type: tags::ModelProviderModelDeleted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The members to change; a member not sent keeps its value.
@@ -5954,6 +6533,9 @@ pub struct ModelRateLimitedError {
     pub retry_status: ModelRateLimitedErrorRetryStatus,
     /// Always `model_rate_limited_error`.
     pub r#type: tags::ModelRateLimitedError,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// What the client should do next.
@@ -5975,6 +6557,9 @@ pub struct ModelRequestFailedError {
     pub retry_status: ModelRequestFailedErrorRetryStatus,
     /// Always `model_request_failed_error`.
     pub r#type: tags::ModelRequestFailedError,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// What the client should do next.
@@ -5994,6 +6579,9 @@ pub struct MonetaryAmount {
     pub amount: String,
     /// Uppercase ISO-4217 currency code. `USD` is the only currency currently supported; the accepted set is closed and grows only when a new currency is priced.
     pub currency: Currency,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Multiagent orchestration as returned in answers. Never returned by BMA, where `multiagent` is always null.
@@ -6016,6 +6604,9 @@ pub struct Multiagent20261001 {
     pub r#type: tags::Multiagent20261001,
     /// Whether the agent can start workflow runs. Not returned by BMA.
     pub workflows: Box<MultiagentWorkflows>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Multiagent configuration with advisor, subagents and workflows members. Not supported on BMA (`multiagent` must be omitted or null).
@@ -6048,6 +6639,9 @@ pub enum MultiagentAdvisor {
 pub struct MultiagentAdvisorDisabled {
     /// Always `disabled`.
     pub r#type: tags::Disabled,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The agent has no advisor. Not supported on BMA.
@@ -6064,6 +6658,9 @@ pub struct MultiagentAdvisorEnabled {
     pub model: String,
     /// Always `enabled`.
     pub r#type: tags::Enabled,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The primary thread can consult `model`. Not supported on BMA.
@@ -6091,6 +6688,9 @@ pub struct MultiagentCoordinator {
     pub agents: Vec<MultiagentCoordinatorAgentsItem>,
     /// Always `coordinator`.
     pub r#type: tags::Coordinator,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -6124,6 +6724,9 @@ pub enum MultiagentInlineAgents {
 pub struct MultiagentInlineAgentsDisabled {
     /// Always `disabled`.
     pub r#type: tags::Disabled,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The agent cannot define inline agents. Not supported on BMA.
@@ -6138,6 +6741,9 @@ pub struct MultiagentInlineAgentsDisabledParams {
 pub struct MultiagentInlineAgentsEnabled {
     /// Always `enabled`.
     pub r#type: tags::Enabled,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The agent can define inline agents. Not supported on BMA.
@@ -6205,6 +6811,9 @@ pub enum MultiagentSubagents {
 pub struct MultiagentSubagentsDisabled {
     /// Always `disabled`.
     pub r#type: tags::Disabled,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The agent cannot spawn session threads. Not supported on BMA.
@@ -6223,6 +6832,9 @@ pub struct MultiagentSubagentsEnabled {
     pub predefined_agents: Vec<AgentReference>,
     /// Always `enabled`.
     pub r#type: tags::Enabled,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The agent can spawn session threads. Not supported on BMA.
@@ -6261,6 +6873,9 @@ pub enum MultiagentWorkflows {
 pub struct MultiagentWorkflowsDisabled {
     /// Always `disabled`.
     pub r#type: tags::Disabled,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The agent cannot start workflow runs. Not supported on BMA.
@@ -6279,6 +6894,9 @@ pub struct MultiagentWorkflowsEnabled {
     pub predefined_agents: Vec<AgentReference>,
     /// Always `enabled`.
     pub r#type: tags::Enabled,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The agent can start workflow runs. Not supported on BMA.
@@ -6326,6 +6944,9 @@ pub struct MyInviteListResponse {
     /// ID of the last invite of the list; null when there is none.
     #[serde(default)]
     pub last_id: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -6357,6 +6978,9 @@ pub struct NewWebhookEndpoint {
     pub updated_at: String,
     /// The Standard Webhooks signing secret: `whsec_` followed by 32 random bytes in standard base64. Verify each delivery's `webhook-signature` with it. No later read returns it; regenerating it is the only way to get a new one.
     pub signing_secret: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -6470,6 +7094,9 @@ pub struct OrganizationAPIKeyListResponse {
     /// ID of the last item of this page; null when the page is empty.
     #[serde(default)]
     pub last_id: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -6504,6 +7131,9 @@ pub struct OrganizationInfo {
     ///
     /// For Organizations, this is always `"organization"`.
     pub r#type: tags::Organization,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// An invitation of an email address to join the organization.
@@ -6530,6 +7160,9 @@ pub struct OrganizationInvite {
     ///
     /// For Invites, this is always `"invite"`.
     pub r#type: tags::Invite,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -6602,6 +7235,9 @@ pub struct OrganizationInviteListResponse {
     /// ID of the last item of this page; null when the page is empty.
     #[serde(default)]
     pub last_id: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -6644,6 +7280,9 @@ pub struct OrganizationUser {
     ///
     /// For Users, this is always `"user"`.
     pub r#type: tags::User,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Query parameters of `GET /v1/organizations/users`.
@@ -6685,6 +7324,9 @@ pub struct OrganizationUserListResponse {
     /// ID of the last item of this page; null when the page is empty.
     #[serde(default)]
     pub last_id: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -6722,6 +7364,9 @@ pub struct OutcomeEvaluationResource {
     pub result: String,
     /// Always `outcome_evaluation`.
     pub r#type: tags::OutcomeEvaluation,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Package lists of a `cloud` environment, each a list of package specifiers as they were sent. BMA stores and returns them; it does not install them on the environment's machines.
@@ -6742,6 +7387,9 @@ pub struct Packages {
     /// Always `packages`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub r#type: Option<tags::Packages>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Package lists in a request, each a list of package specifiers in the package manager's own syntax (for example `pandas==2.2.3` for pip). BMA does not validate, resolve or install them; it stores them as sent. A sent object replaces all six lists: a list that is omitted or null becomes empty. Under `limited` networking, non-empty lists require `networking.allow_package_managers` to be `true`. Unknown members are rejected.
@@ -6788,6 +7436,9 @@ pub struct PersonalAccessToken {
     pub partial_key_hint: String,
     /// `active`, `expired` (past `expires_at`) or `archived` (revoked for good).
     pub status: PersonalAccessTokenStatus,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -6819,6 +7470,9 @@ pub struct PersonalAccessTokenListResponse {
     /// ID of the last token of the list; null when there is none.
     #[serde(default)]
     pub last_id: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -6838,6 +7492,9 @@ pub struct PlacementMachineSelector {
     /// Machines that carry all of these labels (each 1-64 characters of `a-z0-9._-`, or an automatic `os:` / `arch:` label).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub labels: Option<Vec<String>>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A soft preference used when scoring candidates; never excludes a machine.
@@ -6846,6 +7503,9 @@ pub struct PlacementPreference {
     /// Candidates carrying all of these labels score `weight`; the weights of the matching preferences add up.
     pub labels: Vec<String>,
     pub weight: i64,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Plain text document content.
@@ -6857,6 +7517,9 @@ pub struct PlainTextDocumentSource {
     pub media_type: tags::TextPlain,
     /// Always `text`.
     pub r#type: tags::Text,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Condition the stored memory must meet for an update to apply; it refers to the memory's current content even when the update changes `path`. The only variant is `content_sha256`.
@@ -6876,6 +7539,9 @@ pub struct ProgramWorkflowRunError {
     pub message: String,
     /// Always `program_error`.
     pub r#type: tags::ProgramError,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Project ID (proj_...).
@@ -6899,6 +7565,9 @@ pub struct ProjectMachineGrant {
     pub created_at: Timestamp,
     /// Equal to `created_at` in this answer.
     pub updated_at: Timestamp,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Machine grant ID (`pmg_…`): one workspace's access to one machine.
@@ -6925,6 +7594,9 @@ pub struct ReadToolConfig {
     pub permission_policy: ReadToolConfigPermissionPolicy,
     /// Always `read`.
     pub r#type: tags::Read,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Configuration override for the read tool.
@@ -6968,6 +7640,9 @@ pub enum ReadToolConfigPermissionPolicy {
 pub struct RedactedBlock {
     /// Always `redacted`.
     pub r#type: tags::Redacted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The repository host rejected the credentials, or required credentials and received none.
@@ -6982,6 +7657,9 @@ pub struct RepositoryAuthenticationError {
     pub retry_status: RepositoryAuthenticationErrorRetryStatus,
     /// Always `repository_authentication_error`.
     pub r#type: tags::RepositoryAuthenticationError,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// What the client should do next. Always `retrying`: the session keeps running without the repository.
@@ -7006,6 +7684,9 @@ pub struct RepositoryCheckoutError {
     pub retry_status: RepositoryCheckoutErrorRetryStatus,
     /// Always `repository_checkout_error`.
     pub r#type: tags::RepositoryCheckoutError,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// What the client should do next. Always `retrying`: the session keeps running without the repository.
@@ -7030,6 +7711,9 @@ pub struct RepositoryCloneError {
     pub retry_status: RepositoryCloneErrorRetryStatus,
     /// Always `repository_clone_error`.
     pub r#type: tags::RepositoryCloneError,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// What the client should do next. Always `retrying`: the session keeps running without the repository.
@@ -7054,6 +7738,9 @@ pub struct RepositoryForbiddenError {
     pub retry_status: RepositoryForbiddenErrorRetryStatus,
     /// Always `repository_forbidden_error`.
     pub r#type: tags::RepositoryForbiddenError,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// What the client should do next. Always `retrying`: the session keeps running without the repository.
@@ -7078,6 +7765,9 @@ pub struct RepositoryNotFoundError {
     pub retry_status: RepositoryNotFoundErrorRetryStatus,
     /// Always `repository_not_found_error`.
     pub r#type: tags::RepositoryNotFoundError,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// What the client should do next. Always `retrying`: the session keeps running without the repository.
@@ -7118,6 +7808,9 @@ pub enum ResourceUpdateResponse {
 pub struct RetryStatusExhausted {
     /// Always `exhausted`.
     pub r#type: tags::Exhausted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The server is retrying automatically. Client should wait; the same error type may fire again as retrying, then once as exhausted when the retry budget runs out.
@@ -7125,6 +7818,9 @@ pub struct RetryStatusExhausted {
 pub struct RetryStatusRetrying {
     /// Always `retrying`.
     pub r#type: tags::Retrying,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The session encountered a terminal error and will transition to `terminated` state.
@@ -7132,6 +7828,9 @@ pub struct RetryStatusRetrying {
 pub struct RetryStatusTerminal {
     /// Always `terminal`.
     pub r#type: tags::Terminal,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A block containing a web search result.
@@ -7147,6 +7846,9 @@ pub struct SearchResultBlock {
     pub title: String,
     /// Always `search_result`.
     pub r#type: tags::SearchResult,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Citation settings for a search result.
@@ -7154,6 +7856,9 @@ pub struct SearchResultBlock {
 pub struct SearchResultCitations {
     /// Whether citations are enabled for this search result.
     pub enabled: bool,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Text content within a search result.
@@ -7163,6 +7868,9 @@ pub struct SearchResultContent {
     pub text: String,
     /// Always `text`.
     pub r#type: tags::Text,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Secret ID (sec_...).
@@ -7173,6 +7881,9 @@ pub type SecretID = String;
 pub struct SelfHostedConfig {
     /// Always `self_hosted`.
     pub r#type: tags::SelfHosted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A `self_hosted` configuration in a request. It takes only `type`: a non-null `networking` or `packages` is rejected, and so is any other member.
@@ -7188,6 +7899,9 @@ pub struct SendSessionEvents {
     /// The events of the request as stored, in order, each with its `id`, `sequence` and (for a `user.message`) `input_id`; `processed_at` is absent until the event is processed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub data: Option<Vec<SendSessionEventsDataItem>>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -7212,6 +7926,9 @@ pub struct ServerToolUsage {
     /// Number of server-executed web search requests.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub web_search_requests: Option<f64>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Part of `ModelCapabilities`; not returned by BMA, which fills only `effort`.
@@ -7223,6 +7940,9 @@ pub struct ServerToolsCapability {
     pub supported: bool,
     /// Whether the model supports the web search tool: true when the model supports at least one version of the tool, not necessarily every version.
     pub web_search: CapabilitySupport,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The Anthropic-managed service account as returned in API responses.
@@ -7230,6 +7950,9 @@ pub struct ServerToolsCapability {
 pub struct ServiceAccountExecutionIdentity {
     /// Always `service_account`.
     pub r#type: tags::ServiceAccount,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The platform's service account, the default execution principal and the only one BMA supports. It has no identifier.
@@ -7280,6 +8003,9 @@ pub struct Session {
     /// The deployment whose run created the session; null for sessions created through this API.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub deployment_id: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Resolved `agent` definition for a `session`. Snapshot of the `agent` at `session` creation time.
@@ -7312,6 +8038,9 @@ pub struct SessionAgent {
     pub r#type: tags::Agent,
     /// The agent version the session runs.
     pub version: f64,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -7356,6 +8085,9 @@ pub enum SessionAgentUpdateToolsItem {
 pub struct SessionBudgetReached {
     /// Always `budget_reached`.
     pub r#type: tags::BudgetReached,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -7432,6 +8164,9 @@ pub struct SessionDeletedEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The agent completed its turn naturally and is ready for the next user message.
@@ -7439,6 +8174,9 @@ pub struct SessionDeletedEvent {
 pub struct SessionEndTurn {
     /// Always `end_turn`.
     pub r#type: tags::EndTurn,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// An error event indicating a problem occurred during session execution.
@@ -7461,6 +8199,9 @@ pub struct SessionErrorEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// What went wrong, typed by `error.type`, with BMA's stable reason in `error.code`. Scheduling reasons (brain and hands apart): `scheduling_timeout` (a turn waited longer than `queue_timeout_seconds`), `brain_unavailable` (the machine brain is permanently unavailable, or stayed disconnected longer than `brain_offline_timeout_seconds`; later inputs of the session answer 400 with the same code and a new session is needed), `hands_unavailable` (a BYO or persistent hands machine is permanently unavailable). A model error also carries its class in `error.class` and, when the provider asked to wait, `error.retry_after_ms`.
@@ -7661,6 +8402,9 @@ pub struct SessionExecutorConfig {
     /// Non-secret executor-specific scalar preferences, at most 4096 encoded bytes. Forwarded only as turn metadata executor_options; cannot replace platform credentials.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub options: Option<BTreeMap<String, SessionExecutorConfigOptionsValue>>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -7687,6 +8431,9 @@ pub struct SessionExecutorRevocation {
     pub session_id: String,
     /// Always true; until the executor confirms, the endpoint answers 409 instead.
     pub revoked: bool,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The session this one was forked from and where its conversation was cut (read-only). At most one of `through_input_id` and `before_input_id` is set; both null when the source had no ended turn. The input ids are the source's.
@@ -7700,6 +8447,9 @@ pub struct SessionForkedFrom {
     pub before_input_id: Option<String>,
     /// The `sequence` of the last copied event in this session (0 for none); events up to it were inherited, a client draws its "forked here" divider after it.
     pub inherited_through_sequence: i64,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The session's brain (`harness`). On create it overrides the agent's brain for this session (same values as the agent's; `placement` is not accepted); on read it adds where the environment runs the brain.
@@ -7711,6 +8461,9 @@ pub struct SessionHarness {
     /// Where the environment runs an `acp` brain, derived from the environment and read only; `sandbox` for a cloud environment. An `embedded` brain always runs on the server and has none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub placement: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -7806,6 +8559,9 @@ pub struct SessionMultiagent20261001 {
     pub r#type: tags::Multiagent20261001,
     /// Whether the agent can start workflow runs.
     pub workflows: SessionMultiagentWorkflows,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Resolved coordinator topology with full agent definitions for each roster member.
@@ -7815,6 +8571,9 @@ pub struct SessionMultiagentCoordinator {
     pub agents: Vec<SessionMultiagentCoordinatorAgentsItem>,
     /// Always `coordinator`.
     pub r#type: tags::Coordinator,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -7843,6 +8602,9 @@ pub struct SessionMultiagentSubagentsEnabled {
     pub predefined_agents: Vec<SessionThreadAgent>,
     /// Always `enabled`.
     pub r#type: tags::Enabled,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Whether the agent can start workflow runs.
@@ -7863,6 +8625,9 @@ pub struct SessionMultiagentWorkflowsEnabled {
     pub predefined_agents: Vec<SessionThreadAgent>,
     /// Always `enabled`.
     pub r#type: tags::Enabled,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Read-only placement of a session (`placement` on a session response): what the scheduler bound, read from the session's binding, brain and hands apart. Each change of it is also reported as a `session.placement` event.
@@ -7872,6 +8637,9 @@ pub struct SessionPlacement {
     pub hands: SessionPlacementRole,
     /// The worst of the two roles: `failed`, else `queued` (waiting for something that can change; see the latest `session.placement` event), else `unbound` (a machine has not been claimed yet: pool hands are claimed at the first machine tool), else `bound`.
     pub status: SessionPlacementStatus,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Session event `session.placement`: a scheduling decision for one role of the session. It only reports; it triggers no action. Official clients ignore event types they do not know. Carries `sequence` like every other session event.
@@ -7898,6 +8666,9 @@ pub struct SessionPlacementEvent {
     /// For `bound` after a wait: how long the turn waited.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub queued_for_ms: Option<i64>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -7925,6 +8696,9 @@ SessionPlacementEventType {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SessionPlacementMachine {
     pub machine_id: MachineID,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Per-session choice of machines (`placement` on session create). Each machine must be among the environment's candidates, else 400 `invalid_request_error` with `error.code` `placement_unsatisfiable`; an unknown or ungranted machine is 404 `not_found_error`. Omitted: the scheduler chooses. A BYO hands machine whose owner has not allowed a remote brain, with the brain on another machine, is 403 `permission_error` with `error.code` `remote_brain_not_allowed` (a platform-hosted brain is not restricted by that switch).
@@ -7934,6 +8708,9 @@ pub struct SessionPlacementRequest {
     pub brain: Option<SessionPlacementMachine>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hands: Option<SessionPlacementMachine>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Where one role of the session is bound, and the role's own status. The values are those of the role's `session.placement` events.
@@ -7953,6 +8730,9 @@ pub struct SessionPlacementRole {
     /// Brain only, when not `bound`: `offline` for `queued`, `brain_unavailable` for `failed`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -7993,6 +8773,9 @@ SessionPlacementStatus {
 pub struct SessionRefusal {
     /// Always `refusal`.
     pub r#type: tags::Refusal,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Structured information about a refusal.
@@ -8006,6 +8789,9 @@ pub struct SessionRefusalStopDetails {
     pub explanation: Option<String>,
     /// Always `refusal`.
     pub r#type: tags::Refusal,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -8025,6 +8811,9 @@ pub struct SessionRequiresAction {
     pub event_ids: Vec<String>,
     /// Always `requires_action`.
     pub r#type: tags::RequiresAction,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A resource mounted in a session: a `file` or a `memory_store`. BMA never mounts `github_repository` resources.
@@ -8079,6 +8868,9 @@ pub struct SessionResourceUpdateParams {
 pub struct SessionRetriesExhausted {
     /// Always `retries_exhausted`.
     pub r#type: tags::RetriesExhausted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Timing statistics for a session.
@@ -8090,6 +8882,9 @@ pub struct SessionStats {
     /// Elapsed time since session creation in seconds. For terminated sessions, frozen at the final update.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub duration_seconds: Option<f64>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -8124,6 +8919,9 @@ pub struct SessionStatusIdleEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Why the turn stopped: `end_turn` when it completed, `requires_action` when it waits for answers to `event_ids`, `retries_exhausted` when it failed. BMA also adds `turn_outcome` to the event.
@@ -8156,6 +8954,9 @@ pub struct SessionStatusRescheduledEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Indicates the session is actively running and the agent is working.
@@ -8176,6 +8977,9 @@ pub struct SessionStatusRunningEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Indicates the session has terminated, either due to an error or completion.
@@ -8196,6 +9000,9 @@ pub struct SessionStatusTerminatedEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Resolved `agent` definition for a single `session_thread`. Snapshot of the agent at thread creation time. The multiagent roster is not repeated here; read it from `Session.agent`.
@@ -8225,6 +9032,9 @@ pub struct SessionThreadAgent {
     pub r#type: tags::Agent,
     /// The agent version the thread runs.
     pub version: f64,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -8269,6 +9079,9 @@ pub struct SessionThreadCreatedEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A session thread has yielded and is awaiting input. Emitted on the thread's own stream and cross-posted to the primary stream for child threads.
@@ -8298,6 +9111,9 @@ pub struct SessionThreadStatusIdleEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Why the thread stopped, as `stop_reason` of `session.status_idle`.
@@ -8334,6 +9150,9 @@ pub struct SessionThreadStatusRescheduledEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A session thread has begun executing. Emitted on the thread's own stream and cross-posted to the primary stream for child threads.
@@ -8358,6 +9177,9 @@ pub struct SessionThreadStatusRunningEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A session thread has terminated and will accept no further input. Emitted on the thread's own stream and cross-posted to the primary stream for child threads.
@@ -8382,6 +9204,9 @@ pub struct SessionThreadStatusTerminatedEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -8390,6 +9215,9 @@ pub struct SessionToolGrantListResponse {
     pub data: Vec<ToolGrant>,
     /// Always null; the list is never paginated.
     pub next_page: serde_json::Value,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -8447,6 +9275,9 @@ pub struct SessionUpdatedEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Cumulative token usage for a session across all turns.
@@ -8473,6 +9304,9 @@ pub struct SessionUsage {
     /// Calls of the platform's `web_search` and `web_fetch` tools (`web_search_requests`, `web_fetch_requests`), counted when the session's usage is brought up to date at each idle.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub server_tool_use: Option<ServerToolUsage>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Periodic snapshot of the session's cumulative usage and tracked list cost.
@@ -8498,6 +9332,9 @@ pub struct SessionUsageEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Point-in-time snapshot of a session's cumulative usage.
@@ -8524,6 +9361,9 @@ pub struct SessionUsageSnapshot {
     /// Cumulative server-executed tool usage across all turns.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub server_tool_use: Option<ServerToolUsage>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// What a session's turn waits for (`waiting` on a session response): `desktop_in_use` is the desktop of `machine_id`, held by another session's turn.
@@ -8536,6 +9376,9 @@ pub struct SessionWaiting {
     pub holder_session_id: Option<String>,
     /// When the session started waiting.
     pub started_at: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -8573,6 +9416,9 @@ pub struct Skill {
     /// The files of the latest live version, in upload order. Returned by retrieve and create; omitted from list items.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub files: Option<Vec<SkillFile>>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The answer to a skill deletion.
@@ -8582,6 +9428,9 @@ pub struct SkillDeleted {
     pub id: String,
     /// Always `skill_deleted`.
     pub r#type: tags::SkillDeleted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// One file of a skill version.
@@ -8591,6 +9440,9 @@ pub struct SkillFile {
     pub path: String,
     /// Uncompressed size of the file in bytes.
     pub size: i64,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Query parameters of `GET /v1/skills`.
@@ -8637,6 +9489,9 @@ pub enum SkillOwner {
 pub struct SkillOwnerOrg {
     /// Always `org`. An organization-owned skill; BMA does not return this kind.
     pub kind: tags::Org,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -8645,12 +9500,18 @@ pub struct SkillOwnerProject {
     pub kind: tags::Project,
     /// The owning workspace. Responses carry the workspace's UUID (for example `01a0fba0-9400-7c9e-8f41-0d2b7a6c3e18`), not its `proj_` ID.
     pub project_id: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct SkillOwnerUser {
     /// Always `user`. A user-owned skill; BMA does not return this kind.
     pub kind: tags::User,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Skill to load in the session container.
@@ -8667,6 +9528,9 @@ pub enum SkillParams {
 pub struct SkillSource {
     /// Always `custom`.
     pub r#type: tags::Custom,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The multipart form of a skill upload. Send either `files` parts or one `archive` part.
@@ -8702,6 +9566,9 @@ pub struct SkillVersion {
     pub created_at: String,
     /// The version's number within its skill. 1 for the first version and one more for each later upload; the number of a deleted version is never reused.
     pub revision: i64,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The answer to a skill version deletion.
@@ -8711,6 +9578,9 @@ pub struct SkillVersionDeleted {
     pub id: String,
     /// Always `skill_version_deleted`.
     pub r#type: tags::SkillVersionDeleted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Query parameters of `GET /v1/skills/{skill_id}/versions`.
@@ -8756,6 +9626,9 @@ pub struct SpanModelRequestEndEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Emitted when a model request is initiated by the agent.
@@ -8776,6 +9649,9 @@ pub struct SpanModelRequestStartEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Token usage for a single model request.
@@ -8792,6 +9668,9 @@ pub struct SpanModelUsage {
     /// Inference speed tier this request actually ran at. Mirrors `usage.speed` on /v1/messages. Only present when the fast-mode beta is active.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub speed: Option<SpanModelUsageSpeed>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -8831,6 +9710,9 @@ pub struct SpanOutcomeEvaluationEndEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Periodic heartbeat emitted while an outcome evaluation cycle is in progress. Distinguishes 'evaluation is actively running' from 'evaluation is stuck' between the corresponding `span.outcome_evaluation_start` and `span.outcome_evaluation_end` events.
@@ -8855,6 +9737,9 @@ pub struct SpanOutcomeEvaluationOngoingEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Emitted when an outcome evaluation cycle begins.
@@ -8879,6 +9764,9 @@ pub struct SpanOutcomeEvaluationStartEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Opens a preview of a buffered event. Carries the previewed event's type and id only. Followed by zero or more event_delta events with the same event id, normally concluded by the buffered event carrying that id. If the producing model request ends without that event (an error or interrupt mid-stream), its terminal span.model_request_end closes the preview. Only sent on stream connections that opt in via event_deltas; never appears in event history.
@@ -8897,6 +9785,9 @@ pub struct StartEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The type and ID of the event an `event_start` previews.
@@ -8914,6 +9805,9 @@ pub struct StaticBearerAuth {
     pub r#type: tags::StaticBearer,
     /// URL of the MCP server the token is sent to, as given at creation.
     pub mcp_server_url: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A bearer token BMA sends to one MCP server.
@@ -8995,6 +9889,9 @@ pub struct SystemContentBlock {
     pub text: String,
     /// Always `text`.
     pub r#type: tags::Text,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A mid-conversation system message event. Carries system-role content that is appended to the session as a `role: "system"` turn.
@@ -9018,6 +9915,9 @@ pub struct SystemMessageEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// **Not supported on BMA:** Sending `system.message` is refused with 400.
@@ -9065,6 +9965,9 @@ pub struct TerminalSession {
     /// Why the session ended, absent while open. `closed_by_user` (the close endpoint), `exited` (the shell exited), `idle_expired` (no client attached for the idle timeout), `pty_recreated` (the PTY was replaced, state `failed`), or a reason the machine reported when it ended the PTY (`closed` when it gave none).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub close_reason: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Terminal session ID (tsn_...).
@@ -9102,6 +10005,9 @@ pub struct TextBlock {
     pub text: String,
     /// Always `text`.
     pub r#type: tags::Text,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Rubric content provided inline as text.
@@ -9111,6 +10017,9 @@ pub struct TextRubric {
     pub content: String,
     /// Always `text`.
     pub r#type: tags::Text,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Rubric content provided inline as text.
@@ -9129,6 +10038,9 @@ pub struct ThinkingCapability {
     pub supported: bool,
     /// Supported thinking type configurations.
     pub types: ThinkingTypes,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Part of `ModelCapabilities`; not returned by BMA, which fills only `effort`.
@@ -9142,6 +10054,9 @@ pub struct ThinkingTypes {
     pub disabled: CapabilitySupport,
     /// Whether the model accepts thinking with type 'enabled' (extended thinking with a caller-set `budget_tokens`).
     pub enabled: CapabilitySupport,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The run exceeded the limit on the number of threads that a run can create.
@@ -9151,6 +10066,9 @@ pub struct ThreadLimitWorkflowRunError {
     pub message: String,
     /// Always `thread_limit_error`.
     pub r#type: tags::ThreadLimitError,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A transport-bound credential. BMA WebSocket tickets are single-use; LiveKit credentials support SDK reconnect with admission rechecked. `purpose` names what it opens (`watch`, `connect`; `control` is reserved).
@@ -9210,6 +10128,9 @@ pub struct TicketFields {
     /// Whether the screen-live machine supports a separately acquired input lease.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub control_available: Option<bool>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -9234,6 +10155,9 @@ pub struct TimeoutWorkflowRunError {
     pub message: String,
     /// Always `timeout_error`.
     pub r#type: tags::TimeoutError,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// An RFC 3339 date-time, such as `2026-11-20T09:41:27.318204Z`.
@@ -9251,6 +10175,9 @@ pub struct TokenEndpointAuthNone {
 pub struct TokenEndpointAuthResponse {
     /// How BMA authenticates to the token endpoint: `none` (public client), `client_secret_basic` or `client_secret_post`. The client secret is never returned.
     pub r#type: TokenEndpointAuthResponseType,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -9303,6 +10230,9 @@ pub struct ToolGrant {
     /// The ID of the user or organization API key that revoked the grant; null while it is active.
     #[serde(default)]
     pub revoked_by: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A session file a tool call created (`agent.tool_result.files`), for example an image of the platform tool `generate_image`. Read it with `GET /v1/files/{file_id}/content`.
@@ -9319,6 +10249,9 @@ pub struct ToolResultFile {
     /// The model that generated the file (generated files only).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub model: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The turn stopped because the agent loop reached its limit on tool-use rounds (one model response that calls tools, plus running those tools, is one round), not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
@@ -9330,6 +10263,9 @@ pub struct ToolUseLimitReachedError {
     pub retry_status: ToolUseLimitReachedErrorRetryStatus,
     /// Always `tool_use_limit_reached_error`.
     pub r#type: tags::ToolUseLimitReachedError,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// What the client should do next.
@@ -9349,6 +10285,9 @@ pub struct URLDocumentSource {
     pub r#type: tags::Url,
     /// URL of the document to fetch.
     pub url: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Image referenced by URL.
@@ -9358,6 +10297,9 @@ pub struct URLImageSource {
     pub r#type: tags::Url,
     /// URL of the image to fetch.
     pub url: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// URL-based MCP server connection.
@@ -9380,6 +10322,9 @@ pub struct UnknownError {
     pub retry_status: UnknownErrorRetryStatus,
     /// Always `unknown_error`.
     pub r#type: tags::UnknownError,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// What the client should do next.
@@ -9399,6 +10344,9 @@ pub struct UnknownWorkflowRunError {
     pub message: String,
     /// Always `unknown_error`.
     pub r#type: tags::UnknownError,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Network policy without outbound restrictions: the environment's machines may reach any host. The policy of a new `cloud` environment unless the request sets another.
@@ -9406,6 +10354,9 @@ pub struct UnknownWorkflowRunError {
 pub struct UnrestrictedNetwork {
     /// Always `unrestricted`. In a request it takes no other member.
     pub r#type: tags::Unrestricted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -9524,11 +10475,17 @@ pub struct UploadableBody {
     pub status_text: String,
     pub r#type: UploadableBodyType,
     pub url: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct UploadableBodyBody {
     pub locked: bool,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -9550,11 +10507,17 @@ pub struct UploadableLastModified {
     pub name: String,
     #[serde(rename = "webkitRelativePath")]
     pub webkit_relative_path: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct UploadablePath {
     pub path: UploadablePathPath,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -9568,6 +10531,9 @@ pub enum UploadablePathPath {
 pub struct UploadablePathPathToString {
     #[serde(rename = "toString")]
     pub to_string: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -9576,6 +10542,9 @@ pub struct UploadableSize {
     pub r#type: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -9586,6 +10555,9 @@ pub struct UsageReportMessagesItem {
     pub ending_at: String,
     /// One row per group of the bucket (by `model` and/or `workspace_id` when grouped, else one row for all usage), ordered by model then workspace; empty when the bucket has no usage.
     pub results: Vec<UsageReportMessagesItemResultsItem>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -9632,6 +10604,9 @@ pub struct UsageReportMessagesItemResultsItem {
     /// Always null; BMA does not record it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub speed: Option<serde_json::Value>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Input tokens written to the prompt cache.
@@ -9643,6 +10618,9 @@ pub struct UsageReportMessagesItemResultsItemCacheCreation {
     /// Input tokens written to the prompt cache.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ephemeral_5m_input_tokens: Option<i64>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Server-side tool use.
@@ -9651,6 +10629,9 @@ pub struct UsageReportMessagesItemResultsItemServerToolUse {
     /// Always 0; BMA offers no server-side web search.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub web_search_requests: Option<i64>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Query parameters of `GET /v1/organizations/usage_report/messages`.
@@ -9719,6 +10700,9 @@ pub struct UserCustomToolResultEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -9783,6 +10767,9 @@ pub struct UserDefineOutcomeEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// **Not supported on BMA:** Sending `user.define_outcome` is refused with 400.
@@ -9841,6 +10828,9 @@ pub struct UserInterruptEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Parameters for sending an interrupt to pause the agent.
@@ -9870,6 +10860,9 @@ pub struct UserLocation {
     /// IANA timezone identifier, e.g. "America/Los_Angeles".
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub timezone: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A user message event in the session conversation.
@@ -9893,6 +10886,9 @@ pub struct UserMessageEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -9951,6 +10947,9 @@ pub struct UserProfile {
     pub created_at: String,
     /// When the profile last changed (RFC 3339, UTC); equal to `created_at` until the first update.
     pub updated_at: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -9967,6 +10966,9 @@ pub struct UserProfileDeleted {
     pub id: String,
     /// Always `user_profile_deleted`.
     pub r#type: tags::UserProfileDeleted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The facts the caller's platform stated about the entity; each is null until it is sent.
@@ -9993,6 +10995,9 @@ pub struct UserProfileDetails {
     /// The caller's own identifier of the entity (1 to 255 characters).
     #[serde(default)]
     pub reference_id: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Query parameters of `GET /v1/user_profiles`.
@@ -10096,6 +11101,9 @@ pub struct UserRemoveResponse {
     ///
     /// For Users, this is always `"user_deleted"`.
     pub r#type: tags::UserDeleted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A tool confirmation event that approves or denies a pending tool execution.
@@ -10127,6 +11135,9 @@ pub struct UserToolConfirmationEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Parameters for confirming or denying a tool execution request.
@@ -10187,6 +11198,9 @@ pub struct UserToolResultEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -10244,6 +11258,9 @@ pub struct Vault {
     /// When the vault was archived (RFC 3339, UTC); null while it is active.
     #[serde(default)]
     pub archived_at: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -10277,6 +11294,9 @@ pub struct VaultCredential {
     /// When the credential was archived and its secret erased (RFC 3339, UTC); null while it is active.
     #[serde(default)]
     pub archived_at: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -10296,6 +11316,9 @@ pub struct VaultCredentialDeleted {
     pub id: String,
     /// Always `vault_credential_deleted`.
     pub r#type: tags::VaultCredentialDeleted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -10308,6 +11331,9 @@ pub struct VaultCredentialHTTPResponse {
     pub body: String,
     /// Whether `body` was cut to 4 KiB.
     pub body_truncated: bool,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Query parameters of `GET /v1/vaults/{vault_id}/credentials`.
@@ -10338,6 +11364,9 @@ pub struct VaultCredentialProbeStep {
     /// The server's answer to it; null when the server did not answer (DNS, TLS, connection, timeout or a refused address).
     #[serde(default)]
     pub http_response: Option<VaultCredentialHTTPResponse>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -10347,6 +11376,9 @@ pub struct VaultCredentialRefreshStep {
     /// The token endpoint's answer, only when `status` is `failed`; null otherwise.
     #[serde(default)]
     pub http_response: Option<VaultCredentialHTTPResponse>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -10391,6 +11423,9 @@ pub struct VaultCredentialValidation {
     pub refresh: Option<VaultCredentialRefreshStep>,
     /// When the check finished (RFC 3339, UTC).
     pub validated_at: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -10407,6 +11442,9 @@ pub struct VaultDeleted {
     pub id: String,
     /// Always `vault_deleted`.
     pub r#type: tags::VaultDeleted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Query parameters of `GET /v1/vaults`.
@@ -10468,6 +11506,9 @@ pub struct WebFetch {
     pub content_chars: i64,
     /// What this answer is charged for.
     pub usage: WebFetchUsage,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -10502,6 +11543,9 @@ pub struct WebFetchToolConfig {
     /// **Not supported on BMA:** Never returned; BMA returns fetched content whole.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_content_tokens: Option<f64>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Configuration override for the web_fetch tool.
@@ -10565,6 +11609,9 @@ pub enum WebFetchToolConfigPermissionPolicy {
 pub struct WebFetchURLSourceAll {
     /// Always `all`.
     pub r#type: tags::All,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Every tool's results contribute URLs that may be fetched, except the named tools' results.
@@ -10574,6 +11621,9 @@ pub struct WebFetchURLSourceExcept {
     pub tools: Vec<WebFetchURLSourceToolReference>,
     /// Always `except`.
     pub r#type: tags::Except,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// This source contributes no URLs that may be fetched.
@@ -10581,6 +11631,9 @@ pub struct WebFetchURLSourceExcept {
 pub struct WebFetchURLSourceNone {
     /// Always `none`.
     pub r#type: tags::NoneTag,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Only the named tools' results contribute URLs that may be fetched.
@@ -10590,6 +11643,9 @@ pub struct WebFetchURLSourceOnly {
     pub tools: Vec<WebFetchURLSourceToolReference>,
     /// Always `only`.
     pub r#type: tags::Only,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -10625,6 +11681,9 @@ pub struct WebFetchURLSourceToolReference {
     pub name: String,
     /// Must be "tool_reference".
     pub r#type: tags::ToolReference,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Whether URLs in the text of user messages may be fetched.
@@ -10656,6 +11715,9 @@ pub struct WebFetchURLSources {
     /// Whether URLs in the text of user messages may be fetched. Null when not set, which allows them.
     #[serde(default)]
     pub user_input: Option<WebFetchURLSourceUserInput>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Which sources contribute URLs the web_fetch tool may fetch. When web_fetch is limited to URLs the conversation has already shown the model (in a user message, a custom tool's result, or an earlier web_search or web_fetch result), each key narrows one of those sources and defaults to "all". Setting all three keys to "none" is rejected.
@@ -10677,6 +11739,9 @@ pub struct WebFetchURLSourcesParams {
 pub struct WebFetchUsage {
     /// Fetches charged for this answer (1). A replay returns the first answer unchanged and is not charged again.
     pub web_fetch_requests: i64,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The answer of one web search.
@@ -10699,6 +11764,9 @@ pub struct WebSearch {
     pub results: Vec<WebSearchResult>,
     /// What this answer is charged for.
     pub usage: WebSearchUsage,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// One ranked search result, deduplicated by URL.
@@ -10716,6 +11784,9 @@ pub struct WebSearchResult {
     /// When the page was published, when the provider knows it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub published_at: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Configuration for the web_search tool.
@@ -10738,6 +11809,9 @@ pub struct WebSearchToolConfig {
     /// Approximate user location for search result localization.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub user_location: Option<UserLocation>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Configuration override for the web_search tool.
@@ -10790,6 +11864,9 @@ pub enum WebSearchToolConfigPermissionPolicy {
 pub struct WebSearchUsage {
     /// Searches charged for this answer (1). A replay returns the first answer unchanged and is not charged again.
     pub web_search_requests: i64,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A webhook endpoint of the organization (not of one workspace): an HTTPS URL that receives signed event deliveries from every workspace of the organization. It never carries its signing secret, which only creating the endpoint and regenerating the secret return. `enabled_events` takes the organization event types (`user_profile.*`) and the session, resource and platform event types the platform delivers; BMA currently produces no `user_profile.*` events, so a subscription to them can be created and managed but yields no deliveries.
@@ -10813,6 +11890,9 @@ pub struct WebhookEndpoint {
     pub created_at: String,
     /// When the endpoint was last changed by an update, a secret regeneration or an automatic disable (RFC 3339, UTC, whole seconds).
     pub updated_at: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A new webhook endpoint. Unknown members are refused with 400 `invalid_json`.
@@ -10856,6 +11936,9 @@ pub struct WebhookEndpointDeleted {
     pub id: String,
     /// Always `webhook_endpoint_deleted`.
     pub r#type: tags::WebhookEndpointDeleted,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -10911,6 +11994,9 @@ WebhookEndpointListParamsOrder {
 pub struct WebhookEndpointSigningSecret {
     /// The new Standard Webhooks signing secret (`whsec_` followed by 32 random bytes in standard base64). Every delivery attempt from now on is signed with it and the previous secret no longer verifies. No other response returns it.
     pub signing_secret: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
@@ -10992,6 +12078,9 @@ pub struct WorkflowRunCreatedEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Why a workflow run did not finish, or was not created. More types may be added. On `workflow_run.status_ended`, for a `type` you do not recognize, rely on the event's `result.type`.
@@ -11029,6 +12118,9 @@ pub struct WorkflowRunErrorEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A phase that a workflow run's plan declares.
@@ -11041,6 +12133,9 @@ pub struct WorkflowRunPhase {
     pub description: Option<String>,
     /// Name that the agent gave the phase, passed on as written.
     pub name: String,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A workflow run's plan left a phase, or the run's end closed it. Emitted once for every `workflow_run.phase_started` event, before the run's `workflow_run.status_ended` event. The event does not say whether the plan finished the phase's work, or why it left.
@@ -11067,6 +12162,9 @@ pub struct WorkflowRunPhaseEndedEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A workflow run's plan entered a phase.
@@ -11091,6 +12189,9 @@ pub struct WorkflowRunPhaseStartedEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// How a workflow run ended.
@@ -11108,6 +12209,9 @@ pub enum WorkflowRunResult {
 pub struct WorkflowRunResultCompleted {
     /// Always `completed`.
     pub r#type: tags::Completed,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The run failed or reached its time limit.
@@ -11117,6 +12221,9 @@ pub struct WorkflowRunResultError {
     pub error: WorkflowRunError,
     /// Always `error`.
     pub r#type: tags::Error,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The agent stopped the run.
@@ -11124,6 +12231,9 @@ pub struct WorkflowRunResultError {
 pub struct WorkflowRunResultStopped {
     /// Always `stopped`.
     pub r#type: tags::Stopped,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A workflow run ended. Emitted once per run, as the last of the run's `workflow_run.*` events.
@@ -11148,6 +12258,9 @@ pub struct WorkflowRunStatusEndedEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A workflow run is idle. Emitted each time the run goes idle, whatever the cause. If the run ends while idle, no `workflow_run.status_running` comes between this event and its `workflow_run.status_ended`.
@@ -11170,6 +12283,9 @@ pub struct WorkflowRunStatusIdleEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A workflow run is running. Emitted when the run starts to execute, and each time it resumes after being idle. A run that starts idle emits `workflow_run.status_idle` first.
@@ -11192,6 +12308,9 @@ pub struct WorkflowRunStatusRunningEvent {
     /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A workspace of the organization. BMA models its name, creation and archival; the other official fields always carry the same fixed values.
@@ -11224,6 +12343,9 @@ pub struct Workspace {
     /// Always null; BMA does not attach user profiles to workspaces.
     #[serde(default)]
     pub user_profile_id: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -11289,6 +12411,9 @@ pub struct WorkspaceListResponse {
     /// ID of the last item of this page; null when the page is empty.
     #[serde(default)]
     pub last_id: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A user's explicit membership of a workspace.
@@ -11304,6 +12429,9 @@ pub struct WorkspaceMember {
     pub workspace_id: String,
     /// The user's role in the workspace.
     pub workspace_role: WorkspaceRole,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -11347,6 +12475,9 @@ pub struct WorkspaceMemberListResponse {
     /// ID of the last item of this page; null when the page is empty.
     #[serde(default)]
     pub last_id: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -11398,6 +12529,9 @@ pub struct WriteToolConfig {
     pub permission_policy: WriteToolConfigPermissionPolicy,
     /// Always `write`.
     pub r#type: tags::Write,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Configuration override for the write tool.
