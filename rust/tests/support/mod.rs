@@ -29,11 +29,7 @@ pub fn check<T: DeserializeOwned + Serialize>(operation: &str) {
 fn compare(operation: &str, example: &Value, written: &Value) {
     let mut lost = Vec::new();
     missing(example, written, String::new(), &mut lost);
-    let allowed = undeclared(operation);
-    assert_eq!(
-        lost, allowed,
-        "{operation}: fields lost by the typed value (left) differ from undeclared.json (right)"
-    );
+    assert!(lost.is_empty(), "{operation}: the typed value lost {lost:?}");
 }
 
 /// Every path of `example` that `written` does not keep.
