@@ -219,6 +219,15 @@ class APIKey(BaseModel):
     For API Keys, this is always `"api_key"`.
     """
 
+    last_used_at: Optional[datetime] = None
+    """When the key last authenticated (at most a minute stale); null when it never has."""
+
+    role: Optional[str] = None
+    """`member`: a key of the workspaces in `workspace_ids`; `admin`: a key of the whole organization."""
+
+    workspace_ids: Optional[List[str]] = None
+    """The workspaces (`proj_…`) a `member` key acts in; empty for an `admin` key."""
+
 
 class APIKeyCreatedBy(BaseModel):
     """The actor that created an API key."""
@@ -278,41 +287,40 @@ class AgentHarness(BaseModel):
 
 
 class AgentModelOverride(BaseModel):
-    id: str
-
-    agent_id: str
-
-    session_id: str
+    """A session's model override as reads show it; never the key."""
 
     model: str
+    """The provider model slug the session's turns use."""
 
     api_format: str
+    """The provider API the model is called with (`provider.api_format` of the override)."""
 
-    api_variant: Optional[str] = None
+    api_variant: str
+    """The provider dialect of that API (`provider.api_variant` of the override)."""
 
     base_url: str
+    """The provider origin the model is called at."""
 
-    endpoint_path: Optional[str] = None
+    endpoint_path: str
+    """The path of the provider endpoint, under `base_url`."""
 
     fingerprint: str
     """First 16 hex chars of sha256(key)."""
 
-    key_hint: Optional[str] = None
-    """Last 4 characters of the key, never the key."""
+    key_hint: Optional[str]
+    """Last 4 characters of the key, never the key; null when not recorded."""
 
-    status: Literal["active", "expired", "revoked"]
+    status: Literal["active"]
+    """Always `active`; an expired or revoked override reads as null."""
 
-    consume_after_turn: Optional[bool] = None
-
-    created_at: datetime
+    expires_at: Optional[datetime]
+    """When the override expires; null for a session-lifetime override."""
 
     expires_with_session: bool
     """The override stays active until its session is archived."""
 
-    expires_at: Optional[datetime] = None
-    """Absent for a session-lifetime override."""
-
-    revoked_at: Optional[datetime] = None
+    created_at: datetime
+    """When the override was set."""
 
 
 class AgentModelOverrideInput(BaseModel):
@@ -320,11 +328,13 @@ class AgentModelOverrideInput(BaseModel):
     """Provider model slug (for example gpt-4.1-mini)."""
 
     provider: Optional[AgentModelOverrideProvider] = None
+    """The provider the model is called at; required with `model`."""
 
     api_key: Optional[str] = None
     """Write-only. Never returned, logged, or emitted; encrypted at rest."""
 
     ttl_seconds: Optional[int] = None
+    """Seconds the override stays active; omitted, it lasts as long as the session."""
 
     expires_with_session: Optional[bool] = None
     """Keep the override active until the session is archived instead of a TTL."""
@@ -341,23 +351,30 @@ class AgentModelOverrideInput(BaseModel):
 
 class AgentModelOverridePatch(BaseModel):
     model: Optional[str] = None
+    """A new provider model slug."""
 
     provider: Optional[AgentModelOverrideProvider] = None
+    """A new provider for the model."""
 
     api_key: Optional[str] = None
+    """A new key. Write-only. Never returned, logged, or emitted; encrypted at rest."""
 
     ttl_seconds: Optional[int] = None
+    """A new lifetime in seconds, counted from this update."""
 
 
 class AgentModelOverrideProvider(BaseModel):
     api_format: Literal["openai-responses", "openai-chat-completions", "anthropic-messages"]
+    """The provider API the model is called with."""
 
     api_variant: Optional[Literal["default", "openrouter"]] = None
+    """The provider dialect of that API; `openrouter` for OpenRouter."""
 
     base_url: str
     """HTTPS origin only; must not contain userinfo, query, fragment or a trailing slash. Private and link-local hosts are rejected by provider validation."""
 
     endpoint_path: Optional[str] = None
+    """The path of the provider endpoint, under `base_url`."""
 
 
 class AgentRequirements(BaseModel):
@@ -736,6 +753,15 @@ class CreateOrganizationAPIKeyResponse(BaseModel):
 
     For API Keys, this is always `"api_key"`.
     """
+
+    last_used_at: Optional[datetime] = None
+    """When the key last authenticated (at most a minute stale); null when it never has."""
+
+    role: Optional[str] = None
+    """`member`: a key of the workspaces in `workspace_ids`; `admin`: a key of the whole organization."""
+
+    workspace_ids: Optional[List[str]] = None
+    """The workspaces (`proj_…`) a `member` key acts in; empty for an `admin` key."""
 
     value: str
     """The key itself (`bma_org_v1_…`), returned only in this answer; send it as `x-api-key`. Store it safely: it cannot be retrieved again."""
@@ -1288,12 +1314,14 @@ class EnvironmentBrainPlacement(BaseModel):
     machines: Optional[PlacementMachineSelector] = None
 
     prefer: Optional[List[PlacementPreference]] = None
+    """Soft preferences among the candidate machines for the brain."""
 
 
 class EnvironmentDesktop(BaseModel):
     """Desktop defaults of an environment (`desktop`)."""
 
     wallpaper: Optional[EnvironmentWallpaper] = None
+    """The default wallpaper of the environment's new desktops; null when none is set."""
 
 
 class EnvironmentHandsPlacement(BaseModel):
@@ -1302,6 +1330,7 @@ class EnvironmentHandsPlacement(BaseModel):
     machines: Optional[PlacementMachineSelector] = None
 
     prefer: Optional[List[PlacementPreference]] = None
+    """Soft preferences among the candidate machines for the hands."""
 
 
 class EnvironmentHarness(BaseModel):
@@ -1337,8 +1366,10 @@ class EnvironmentMachineLease(BaseModel):
     """Who runs on a persistent machine; sessions borrowing it run their turns one at a time and the rest wait."""
 
     session_id: Optional[str]
+    """The session whose turn runs on the machine now; null when none does."""
 
     queued_sessions: int
+    """How many sessions wait for the machine."""
 
 
 class EnvironmentPlacement(BaseModel):
@@ -1454,8 +1485,10 @@ class HandsRequirements(BaseModel):
 
 class InputExecutionCapabilities(BaseModel):
     plan: bool
+    """Whether an input may ask to plan before acting (`input_controls.mode` `plan` or `plan_with_skills`)."""
 
     selected_skills: Optional[bool] = None
+    """Whether an input may give the turn selected skill revisions (`input_controls.mode` `skills` or `plan_with_skills`)."""
 
 
 class ListExecutorToken(BaseModel):
@@ -1607,6 +1640,7 @@ class MCPServerAuth(BaseModel):
     """The project secret an MCP server authenticates with (`auth`); reads never return the secret."""
 
     type: Literal["bearer", "oauth", "sigv4"]
+    """The kind of credential the secret holds: `bearer`, `oauth` or `sigv4` (AWS Signature Version 4, with `service` and `region`)."""
 
     secret_id: SecretID
 
@@ -2434,6 +2468,7 @@ class PlacementPreference(BaseModel):
     """Candidates carrying all of these labels score `weight`; the weights of the matching preferences add up."""
 
     weight: int
+    """The score a candidate carrying all `labels` gets, 1 to 100."""
 
 
 class ProjectMachineGrant(BaseModel):
@@ -2516,8 +2551,10 @@ class SessionForkedFrom(BaseModel):
     """The source session."""
 
     through_input_id: Optional[str]
+    """The source turn the fork includes last (`through_input_id` of the fork request), else null."""
 
     before_input_id: Optional[str]
+    """The source turn the fork ends before (`before_input_id` of the fork request), else null."""
 
     inherited_through_sequence: int
     """The `sequence` of the last copied event in this session (0 for none); events up to it were inherited, a client draws its "forked here" divider after it."""
@@ -2527,8 +2564,10 @@ class SessionHarness(BaseModel):
     """The session's brain (`harness`). On create it overrides the agent's brain for this session (same values as the agent's; `placement` is not accepted); on read it adds where the environment runs the brain."""
 
     kind: Literal["default", "embedded", "acp", "executor"]
+    """The kind of brain, as an agent's `harness.kind`."""
 
     agent: Optional[str] = None
+    """The embedded or ACP agent, or the external executor, as an agent's `harness.agent`."""
 
     placement: Optional[str] = None
     """Where the environment runs an `acp` brain, derived from the environment and read only; `sandbox` for a cloud environment. An `embedded` brain always runs on the server and has none."""
@@ -2553,8 +2592,10 @@ class SessionPlacementRequest(BaseModel):
     """Per-session choice of machines (`placement` on session create). Each machine must be among the environment's candidates, else 400 `invalid_request_error` with `error.code` `placement_unsatisfiable`; an unknown or ungranted machine is 404 `not_found_error`. Omitted: the scheduler chooses. A BYO hands machine whose owner has not allowed a remote brain, with the brain on another machine, is 403 `permission_error` with `error.code` `remote_brain_not_allowed` (a platform-hosted brain is not restricted by that switch)."""
 
     brain: Optional[SessionPlacementMachine] = None
+    """The machine to run the brain on."""
 
     hands: Optional[SessionPlacementMachine] = None
+    """The machine to run the tools on."""
 
 
 class SessionPlacementRole(BaseModel):
@@ -2580,8 +2621,10 @@ class SessionWaiting(BaseModel):
     """What a session's turn waits for (`waiting` on a session response): `desktop_in_use` is the desktop of `machine_id`, held by another session's turn."""
 
     reason: Literal["desktop_in_use"]
+    """What the turn waits for; `desktop_in_use`: the desktop of `machine_id` is held by another session."""
 
     machine_id: str
+    """The machine whose desktop the turn waits for."""
 
     holder_session_id: Optional[str]
     """The session whose turn holds the desktop; null while it is handed to the next waiter."""
@@ -2797,16 +2840,22 @@ class ToolResultFile(BaseModel):
     """A session file a tool call created (`agent.tool_result.files`), for example an image of the platform tool `generate_image`. Read it with `GET /v1/files/{file_id}/content`."""
 
     file_id: str
+    """The file (`file_…`)."""
 
     filename: str
+    """The file name."""
 
     media_type: str
+    """The media type of the content, for example `image/png`."""
 
     size_bytes: int
+    """Size of the content in bytes."""
 
     width: Optional[int] = None
+    """Width in pixels (images only)."""
 
     height: Optional[int] = None
+    """Height in pixels (images only)."""
 
     model: Optional[str] = None
     """The model that generated the file (generated files only)."""

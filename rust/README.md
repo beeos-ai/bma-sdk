@@ -44,8 +44,12 @@ let session = client
         agent: SessionCreateParamsAgent::String(agent_id),
         environment_id,
         budget: None,
+        executor_config: None,
+        harness: None,
         initial_events: None,
         metadata: None,
+        model_override: None,
+        placement: None,
         resources: None,
         title: None,
         vault_ids: None,
@@ -113,7 +117,9 @@ are method arguments, the body and the query parameters are one struct each
   `Unknown(serde_json::Value)`, so an event type added later still parses.
 - Discriminators are tag types (`types::tags::UserMessage`) that only accept
   their value; `Default::default()` fills them.
-- Session events carry BMA's `sequence`, `input_id` and `error_code`.
+- BMA's own members of the official objects (an environment's `machine_pool_id`,
+  a session's `harness`, an event's `sequence`) are typed fields; a member a
+  struct does not know is kept in its `extra` map.
 
 ## Lists
 

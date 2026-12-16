@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Contract synced to beeos-managed-agents a597834f4. BMA's own members of the official objects are declared in the schemas, so the Rust types carry
+  them as fields instead of in `extra` (an environment's `machine_pool_id` and `machine`, a session's
+  `harness`, `model_override` and `forked_from`, a file's `sha256` and `metadata`, an event's `sequence`,
+  `input_id` and the rest). Go, TypeScript and Python `APIKey` gain `last_used_at`, `role` and
+  `workspace_ids`.
+- **Breaking: `AgentModelOverride` is what reads return.** It drops `id`, `agent_id`, `session_id`,
+  `consume_after_turn` and `revoked_at` (never sent), `status` is always `active`, and `api_variant`,
+  `endpoint_path`, `key_hint` and `expires_at` are always present (`key_hint` and `expires_at` may be null).
+- Rust: `error_code` is a field of `SessionStatusIdleEvent` only, as the contract declares it.
+
 ## 5.0.0 (Go, TypeScript, Python)
 
 - **Breaking: unprefixed public names.** BMA's public API no longer uses the `bma_` prefix for its own

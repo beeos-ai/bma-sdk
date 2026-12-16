@@ -203,7 +203,7 @@ func TestExtensionFields(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = io.WriteString(w, `{"id":"ses_1","type":"session","status":"idle",
 			"harness":{"kind":"acp","agent":"claude-code","placement":"sandbox"},
-			"model_override":{"agent_id":"agt_1","api_format":"openai","model":"m1","provider_id":"p","expires_with_session":true}}`)
+			"model_override":{"model":"m1","api_format":"openai-chat-completions","api_variant":"default","base_url":"https://api.example.com","endpoint_path":"/v1/chat/completions","fingerprint":"0123456789abcdef","key_hint":"cret","status":"active","expires_at":null,"expires_with_session":true,"created_at":"2026-12-01T00:00:00Z"}}`)
 	})
 	ctx := context.Background()
 	s, err := c.Beta.Sessions.New(ctx, anthropic.BetaSessionNewParams{

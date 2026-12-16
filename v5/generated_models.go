@@ -174,19 +174,13 @@ func (e AgentMachineKind) Valid() bool {
 
 // Defines values for AgentModelOverrideStatus.
 const (
-	AgentModelOverrideStatusActive  AgentModelOverrideStatus = "active"
-	AgentModelOverrideStatusExpired AgentModelOverrideStatus = "expired"
-	AgentModelOverrideStatusRevoked AgentModelOverrideStatus = "revoked"
+	AgentModelOverrideStatusActive AgentModelOverrideStatus = "active"
 )
 
 // Valid indicates whether the value is a known member of the AgentModelOverrideStatus enum.
 func (e AgentModelOverrideStatus) Valid() bool {
 	switch e {
 	case AgentModelOverrideStatusActive:
-		return true
-	case AgentModelOverrideStatusExpired:
-		return true
-	case AgentModelOverrideStatusRevoked:
 		return true
 	default:
 		return false
@@ -1803,6 +1797,9 @@ type APIKey struct {
 	// ID ID of the key (`oak_…`; keys imported from earlier BMA versions keep their original opaque ID).
 	ID string `json:"id"`
 
+	// LastUsedAt When the key last authenticated (at most a minute stale); null when it never has.
+	LastUsedAt *time.Time `json:"last_used_at,omitempty"`
+
 	// Name Name of the key, 1 to 256 bytes.
 	Name string `json:"name"`
 
@@ -1811,6 +1808,9 @@ type APIKey struct {
 
 	// Principal Always null; BMA API keys are not bound to a user or service account.
 	Principal *APIKey_Principal `json:"principal"`
+
+	// Role `member`: a key of the workspaces in `workspace_ids`; `admin`: a key of the whole organization.
+	Role *string `json:"role,omitempty"`
 
 	// Scope `{"type": "workspace", "workspace_id": "proj_…"}` for a key that acts in exactly one workspace; `{"type": "organization"}` for an admin key, and for a key of several workspaces (see `workspace_ids`).
 	Scope APIKey_Scope `json:"scope"`
@@ -1822,6 +1822,9 @@ type APIKey struct {
 	//
 	// For API Keys, this is always `"api_key"`.
 	Type APIKeyType `json:"type"`
+
+	// WorkspaceIDs The workspaces (`proj_…`) a `member` key acts in; empty for an `admin` key.
+	WorkspaceIDs *[]string `json:"workspace_ids,omitempty"`
 }
 
 // APIKey_Principal Always null; BMA API keys are not bound to a user or service account.
@@ -1914,35 +1917,43 @@ type AgentHarnessKind string
 // AgentMachineKind Persistent machines are kept for a person and never deleted for being idle; ephemeral machines serve turns and are deleted after their idle window.
 type AgentMachineKind string
 
-// AgentModelOverride defines model for AgentModelOverride.
+// AgentModelOverride A session's model override as reads show it; never the key.
 type AgentModelOverride struct {
-	AgentID          string    `json:"agent_id"`
-	APIFormat        string    `json:"api_format"`
-	APIVariant       *string   `json:"api_variant,omitempty"`
-	BaseURL          string    `json:"base_url"`
-	ConsumeAfterTurn *bool     `json:"consume_after_turn,omitempty"`
-	CreatedAt        time.Time `json:"created_at"`
-	EndpointPath     *string   `json:"endpoint_path,omitempty"`
+	// APIFormat The provider API the model is called with (`provider.api_format` of the override).
+	APIFormat string `json:"api_format"`
 
-	// ExpiresAt Absent for a session-lifetime override.
-	ExpiresAt *time.Time `json:"expires_at,omitempty"`
+	// APIVariant The provider dialect of that API (`provider.api_variant` of the override).
+	APIVariant string `json:"api_variant"`
+
+	// BaseURL The provider origin the model is called at.
+	BaseURL string `json:"base_url"`
+
+	// CreatedAt When the override was set.
+	CreatedAt time.Time `json:"created_at"`
+
+	// EndpointPath The path of the provider endpoint, under `base_url`.
+	EndpointPath string `json:"endpoint_path"`
+
+	// ExpiresAt When the override expires; null for a session-lifetime override.
+	ExpiresAt *time.Time `json:"expires_at"`
 
 	// ExpiresWithSession The override stays active until its session is archived.
 	ExpiresWithSession bool `json:"expires_with_session"`
 
 	// Fingerprint First 16 hex chars of sha256(key).
 	Fingerprint string `json:"fingerprint"`
-	ID          string `json:"id"`
 
-	// KeyHint Last 4 characters of the key, never the key.
-	KeyHint   *string                  `json:"key_hint,omitempty"`
-	Model     string                   `json:"model"`
-	RevokedAt *time.Time               `json:"revoked_at,omitempty"`
-	SessionID string                   `json:"session_id"`
-	Status    AgentModelOverrideStatus `json:"status"`
+	// KeyHint Last 4 characters of the key, never the key; null when not recorded.
+	KeyHint *string `json:"key_hint"`
+
+	// Model The provider model slug the session's turns use.
+	Model string `json:"model"`
+
+	// Status Always `active`; an expired or revoked override reads as null.
+	Status AgentModelOverrideStatus `json:"status"`
 }
 
-// AgentModelOverrideStatus defines model for AgentModelOverride.Status.
+// AgentModelOverrideStatus Always `active`; an expired or revoked override reads as null.
 type AgentModelOverrideStatus string
 
 // AgentModelOverrideInput defines model for AgentModelOverrideInput.
@@ -1963,33 +1974,45 @@ type AgentModelOverrideInput struct {
 	MaxOutputTokens *int `json:"max_output_tokens,omitempty"`
 
 	// Model Provider model slug (for example gpt-4.1-mini).
-	Model      string                      `json:"model"`
-	Provider   *AgentModelOverrideProvider `json:"provider,omitempty"`
-	TTLSeconds *int                        `json:"ttl_seconds,omitempty"`
+	Model    string                      `json:"model"`
+	Provider *AgentModelOverrideProvider `json:"provider,omitempty"`
+
+	// TTLSeconds Seconds the override stays active; omitted, it lasts as long as the session.
+	TTLSeconds *int `json:"ttl_seconds,omitempty"`
 }
 
 // AgentModelOverridePatch defines model for AgentModelOverridePatch.
 type AgentModelOverridePatch struct {
-	APIKey     *string                     `json:"api_key,omitempty"`
-	Model      *string                     `json:"model,omitempty"`
-	Provider   *AgentModelOverrideProvider `json:"provider,omitempty"`
-	TTLSeconds *int                        `json:"ttl_seconds,omitempty"`
+	// APIKey A new key. Write-only. Never returned, logged, or emitted; encrypted at rest.
+	APIKey *string `json:"api_key,omitempty"`
+
+	// Model A new provider model slug.
+	Model    *string                     `json:"model,omitempty"`
+	Provider *AgentModelOverrideProvider `json:"provider,omitempty"`
+
+	// TTLSeconds A new lifetime in seconds, counted from this update.
+	TTLSeconds *int `json:"ttl_seconds,omitempty"`
 }
 
 // AgentModelOverrideProvider defines model for AgentModelOverrideProvider.
 type AgentModelOverrideProvider struct {
-	APIFormat  AgentModelOverrideProviderAPIFormat   `json:"api_format"`
+	// APIFormat The provider API the model is called with.
+	APIFormat AgentModelOverrideProviderAPIFormat `json:"api_format"`
+
+	// APIVariant The provider dialect of that API; `openrouter` for OpenRouter.
 	APIVariant *AgentModelOverrideProviderAPIVariant `json:"api_variant,omitempty"`
 
 	// BaseURL HTTPS origin only; must not contain userinfo, query, fragment or a trailing slash. Private and link-local hosts are rejected by provider validation.
-	BaseURL      string  `json:"base_url"`
+	BaseURL string `json:"base_url"`
+
+	// EndpointPath The path of the provider endpoint, under `base_url`.
 	EndpointPath *string `json:"endpoint_path,omitempty"`
 }
 
-// AgentModelOverrideProviderAPIFormat defines model for AgentModelOverrideProvider.APIFormat.
+// AgentModelOverrideProviderAPIFormat The provider API the model is called with.
 type AgentModelOverrideProviderAPIFormat string
 
-// AgentModelOverrideProviderAPIVariant defines model for AgentModelOverrideProvider.APIVariant.
+// AgentModelOverrideProviderAPIVariant The provider dialect of that API; `openrouter` for OpenRouter.
 type AgentModelOverrideProviderAPIVariant string
 
 // AgentProfileID Agent ID (`aprf_…`), as `/v1/agents` returns it.
@@ -2434,6 +2457,9 @@ type CreateOrganizationAPIKeyResponse struct {
 	// ID ID of the key (`oak_…`; keys imported from earlier BMA versions keep their original opaque ID).
 	ID string `json:"id"`
 
+	// LastUsedAt When the key last authenticated (at most a minute stale); null when it never has.
+	LastUsedAt *time.Time `json:"last_used_at,omitempty"`
+
 	// Name Name of the key, 1 to 256 bytes.
 	Name string `json:"name"`
 
@@ -2442,6 +2468,9 @@ type CreateOrganizationAPIKeyResponse struct {
 
 	// Principal Always null; BMA API keys are not bound to a user or service account.
 	Principal *CreateOrganizationAPIKeyResponse_Principal `json:"principal"`
+
+	// Role `member`: a key of the workspaces in `workspace_ids`; `admin`: a key of the whole organization.
+	Role *string `json:"role,omitempty"`
 
 	// Scope `{"type": "workspace", "workspace_id": "proj_…"}` for a key that acts in exactly one workspace; `{"type": "organization"}` for an admin key, and for a key of several workspaces (see `workspace_ids`).
 	Scope CreateOrganizationAPIKeyResponse_Scope `json:"scope"`
@@ -2456,6 +2485,9 @@ type CreateOrganizationAPIKeyResponse struct {
 
 	// Value The key itself (`bma_org_v1_…`), returned only in this answer; send it as `x-api-key`. Store it safely: it cannot be retrieved again.
 	Value string `json:"value"`
+
+	// WorkspaceIDs The workspaces (`proj_…`) a `member` key acts in; empty for an `admin` key.
+	WorkspaceIDs *[]string `json:"workspace_ids,omitempty"`
 }
 
 // CreateOrganizationAPIKeyResponse_Principal Always null; BMA API keys are not bound to a user or service account.
@@ -3107,7 +3139,9 @@ type EnvironmentBrainPlacement struct {
 
 	// Machines Which machines a role may use; give exactly one of `ids` and `labels`. Machines must exist and be granted to the project (404 `not_found_error` otherwise). Labels are what the machine's executor reports about itself plus `os:<os>` and `arch:<arch>`; they only narrow a choice among machines the project is already authorized to use, and no authorization or security decision depends on them.
 	Machines *PlacementMachineSelector `json:"machines,omitempty"`
-	Prefer   *[]PlacementPreference    `json:"prefer,omitempty"`
+
+	// Prefer Soft preferences among the candidate machines for the brain.
+	Prefer *[]PlacementPreference `json:"prefer,omitempty"`
 }
 
 // EnvironmentBrainPlacementLocation `server` runs the brain on the platform and fits only a `default` or `embedded` brain; `colocated` runs it on the machine that is the hands and `machine` on a machine chosen with `machines`; both fit only an `acp` brain. Omitted: derived from the environment and the agent's brain. A brain that does not fit the location is 400 `invalid_request_error` with `error.code` `harness_unavailable` when a session is created.
@@ -3115,6 +3149,7 @@ type EnvironmentBrainPlacementLocation string
 
 // EnvironmentDesktop Desktop defaults of an environment (`desktop`).
 type EnvironmentDesktop struct {
+	// Wallpaper The default wallpaper of the environment's new desktops; null when none is set.
 	Wallpaper *EnvironmentWallpaper `json:"wallpaper"`
 }
 
@@ -3122,7 +3157,9 @@ type EnvironmentDesktop struct {
 type EnvironmentHandsPlacement struct {
 	// Machines Which machines a role may use; give exactly one of `ids` and `labels`. Machines must exist and be granted to the project (404 `not_found_error` otherwise). Labels are what the machine's executor reports about itself plus `os:<os>` and `arch:<arch>`; they only narrow a choice among machines the project is already authorized to use, and no authorization or security decision depends on them.
 	Machines *PlacementMachineSelector `json:"machines,omitempty"`
-	Prefer   *[]PlacementPreference    `json:"prefer,omitempty"`
+
+	// Prefer Soft preferences among the candidate machines for the hands.
+	Prefer *[]PlacementPreference `json:"prefer,omitempty"`
 }
 
 // EnvironmentHarness The brain of an environment (`harness`): it runs the environment's sessions whose session and agent name no brain. Same shape and values as the agent's, without `executor`. A session's brain is resolved when it is created: the session's `harness`, else the agent's, else the environment's, else the platform default; an omitted, null or `default` value names none (it inherits) and is never stored as a brain.
@@ -3160,8 +3197,11 @@ type EnvironmentMachine struct {
 
 // EnvironmentMachineLease Who runs on a persistent machine; sessions borrowing it run their turns one at a time and the rest wait.
 type EnvironmentMachineLease struct {
-	QueuedSessions int     `json:"queued_sessions"`
-	SessionID      *string `json:"session_id"`
+	// QueuedSessions How many sessions wait for the machine.
+	QueuedSessions int `json:"queued_sessions"`
+
+	// SessionID The session whose turn runs on the machine now; null when none does.
+	SessionID *string `json:"session_id"`
 }
 
 // EnvironmentPlacement Where an environment puts the brain and where the hands come from, and how the scheduler waits (`placement` on an environment). A change only affects sessions bound after it; a bound session keeps its machines. Not accepted (400 `invalid_request_error`) on an environment projected from a machine (`machine`), whose placement is derived. A `self_hosted` environment needs `hands.machines`; a `cloud` environment without it uses its own pool. Mixing cloud and BYO hands is 400.
@@ -3253,7 +3293,10 @@ type HandsRequirementsOs string
 
 // InputExecutionCapabilities defines model for InputExecutionCapabilities.
 type InputExecutionCapabilities struct {
-	Plan           bool  `json:"plan"`
+	// Plan Whether an input may ask to plan before acting (`input_controls.mode` `plan` or `plan_with_skills`).
+	Plan bool `json:"plan"`
+
+	// SelectedSkills Whether an input may give the turn selected skill revisions (`input_controls.mode` `skills` or `plan_with_skills`).
 	SelectedSkills *bool `json:"selected_skills,omitempty"`
 }
 
@@ -3425,11 +3468,13 @@ type MCPServerAuth struct {
 	SecretID SecretID `json:"secret_id"`
 
 	// Service Required with `sigv4`, rejected otherwise.
-	Service *string           `json:"service,omitempty"`
-	Type    MCPServerAuthType `json:"type"`
+	Service *string `json:"service,omitempty"`
+
+	// Type The kind of credential the secret holds: `bearer`, `oauth` or `sigv4` (AWS Signature Version 4, with `service` and `region`).
+	Type MCPServerAuthType `json:"type"`
 }
 
-// MCPServerAuthType defines model for MCPServerAuth.Type.
+// MCPServerAuthType The kind of credential the secret holds: `bearer`, `oauth` or `sigv4` (AWS Signature Version 4, with `service` and `region`).
 type MCPServerAuthType string
 
 // MCPServersRefresh The MCP servers listed again by a refresh, in the order the agent declares them.
@@ -4319,7 +4364,9 @@ type PlacementMachineSelector struct {
 type PlacementPreference struct {
 	// Labels Candidates carrying all of these labels score `weight`; the weights of the matching preferences add up.
 	Labels []string `json:"labels"`
-	Weight int      `json:"weight"`
+
+	// Weight The score a candidate carrying all `labels` gets, 1 to 100.
+	Weight int `json:"weight"`
 }
 
 // ProjectID Project ID (proj_...).
@@ -4437,26 +4484,32 @@ type SessionExecutorRevocation struct {
 
 // SessionForkedFrom The session this one was forked from and where its conversation was cut (read-only). At most one of `through_input_id` and `before_input_id` is set; both null when the source had no ended turn. The input ids are the source's.
 type SessionForkedFrom struct {
+	// BeforeInputID The source turn the fork ends before (`before_input_id` of the fork request), else null.
 	BeforeInputID *string `json:"before_input_id"`
 
 	// InheritedThroughSequence The `sequence` of the last copied event in this session (0 for none); events up to it were inherited, a client draws its "forked here" divider after it.
 	InheritedThroughSequence int `json:"inherited_through_sequence"`
 
 	// SessionID The source session.
-	SessionID      string  `json:"session_id"`
+	SessionID string `json:"session_id"`
+
+	// ThroughInputID The source turn the fork includes last (`through_input_id` of the fork request), else null.
 	ThroughInputID *string `json:"through_input_id"`
 }
 
 // SessionHarness The session's brain (`harness`). On create it overrides the agent's brain for this session (same values as the agent's; `placement` is not accepted); on read it adds where the environment runs the brain.
 type SessionHarness struct {
-	Agent *string            `json:"agent,omitempty"`
-	Kind  SessionHarnessKind `json:"kind"`
+	// Agent The embedded or ACP agent, or the external executor, as an agent's `harness.agent`.
+	Agent *string `json:"agent,omitempty"`
+
+	// Kind The kind of brain, as an agent's `harness.kind`.
+	Kind SessionHarnessKind `json:"kind"`
 
 	// Placement Where the environment runs an `acp` brain, derived from the environment and read only; `sandbox` for a cloud environment. An `embedded` brain always runs on the server and has none.
 	Placement *string `json:"placement,omitempty"`
 }
 
-// SessionHarnessKind defines model for SessionHarness.Kind.
+// SessionHarnessKind The kind of brain, as an agent's `harness.kind`.
 type SessionHarnessKind string
 
 // SessionPlacement Read-only placement of a session (`placement` on a session response): what the scheduler bound, read from the session's binding, brain and hands apart. Each change of it is also reported as a `session.placement` event.
@@ -4516,15 +4569,19 @@ type SessionPlacementRoleStatus string
 // SessionWaiting What a session's turn waits for (`waiting` on a session response): `desktop_in_use` is the desktop of `machine_id`, held by another session's turn.
 type SessionWaiting struct {
 	// HolderSessionID The session whose turn holds the desktop; null while it is handed to the next waiter.
-	HolderSessionID *string              `json:"holder_session_id"`
-	MachineID       string               `json:"machine_id"`
-	Reason          SessionWaitingReason `json:"reason"`
+	HolderSessionID *string `json:"holder_session_id"`
+
+	// MachineID The machine whose desktop the turn waits for.
+	MachineID string `json:"machine_id"`
+
+	// Reason What the turn waits for; `desktop_in_use`: the desktop of `machine_id` is held by another session.
+	Reason SessionWaitingReason `json:"reason"`
 
 	// StartedAt When the session started waiting.
 	StartedAt time.Time `json:"started_at"`
 }
 
-// SessionWaitingReason defines model for SessionWaiting.Reason.
+// SessionWaitingReason What the turn waits for; `desktop_in_use`: the desktop of `machine_id` is held by another session.
 type SessionWaitingReason string
 
 // SkillFile One file of a skill version.
@@ -4777,15 +4834,26 @@ type ToolGrantType string
 
 // ToolResultFile A session file a tool call created (`agent.tool_result.files`), for example an image of the platform tool `generate_image`. Read it with `GET /v1/files/{file_id}/content`.
 type ToolResultFile struct {
-	FileID    string `json:"file_id"`
-	Filename  string `json:"filename"`
-	Height    *int   `json:"height,omitempty"`
+	// FileID The file (`file_…`).
+	FileID string `json:"file_id"`
+
+	// Filename The file name.
+	Filename string `json:"filename"`
+
+	// Height Height in pixels (images only).
+	Height *int `json:"height,omitempty"`
+
+	// MediaType The media type of the content, for example `image/png`.
 	MediaType string `json:"media_type"`
 
 	// Model The model that generated the file (generated files only).
-	Model     *string `json:"model,omitempty"`
-	SizeBytes int     `json:"size_bytes"`
-	Width     *int    `json:"width,omitempty"`
+	Model *string `json:"model,omitempty"`
+
+	// SizeBytes Size of the content in bytes.
+	SizeBytes int `json:"size_bytes"`
+
+	// Width Width in pixels (images only).
+	Width *int `json:"width,omitempty"`
 }
 
 // UpdateMachinePoolRequest defines model for UpdateMachinePoolRequest.
