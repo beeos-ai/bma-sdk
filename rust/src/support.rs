@@ -43,7 +43,8 @@ macro_rules! tag {
 /// An open string enum: the values the contract names, and `Other` for a
 /// value added later.
 macro_rules! string_enum {
-    ($name:ident { $($variant:ident = $value:literal,)* }) => {
+    ($(#[$meta:meta])* $name:ident { $($variant:ident = $value:literal,)* }) => {
+        $(#[$meta])*
         #[derive(Debug, Clone, PartialEq, Eq, Hash)]
         pub enum $name {
             $(

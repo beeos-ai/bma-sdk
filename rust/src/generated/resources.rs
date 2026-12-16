@@ -6,7 +6,7 @@
 
 use reqwest::Method;
 
-use crate::client::{Client, List, Page, Request};
+use crate::client::{Client, List, Request};
 use crate::events::EventStreamRequest;
 use crate::types;
 
@@ -1856,9 +1856,9 @@ impl Vaults {
     /// Archive a vault
     ///
     /// `POST /v1/vaults/{vault_id}/archive`
-    pub fn archive(&self, vault_id: &str, body: types::serde_json::Map<String, serde_json::Value>) -> Request<types::Vault> {
+    pub fn archive(&self, vault_id: &str) -> Request<types::Vault> {
         Request::json(&self.client, Method::POST, vec!["v1".to_string(), "vaults".to_string(), vault_id.to_string(), "archive".to_string()])
-            .body(&body)
+            .body(&serde_json::Map::new())
     }
 
     /// Create a vault
@@ -1911,9 +1911,9 @@ impl VaultsCredentials {
     /// Archive a credential
     ///
     /// `POST /v1/vaults/{vault_id}/credentials/{credential_id}/archive`
-    pub fn archive(&self, vault_id: &str, credential_id: &str, body: types::serde_json::Map<String, serde_json::Value>) -> Request<types::VaultCredential> {
+    pub fn archive(&self, vault_id: &str, credential_id: &str) -> Request<types::VaultCredential> {
         Request::json(&self.client, Method::POST, vec!["v1".to_string(), "vaults".to_string(), vault_id.to_string(), "credentials".to_string(), credential_id.to_string(), "archive".to_string()])
-            .body(&body)
+            .body(&serde_json::Map::new())
     }
 
     /// Create a credential

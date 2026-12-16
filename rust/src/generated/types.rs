@@ -114,7 +114,7 @@ pub mod tags {
     tag!(ModelRateLimitedError, "model_rate_limited_error");
     tag!(ModelRequestFailedError, "model_request_failed_error");
     tag!(Multiagent20261001, "multiagent_20261001");
-    tag!(None, "none");
+    tag!(NoneTag, "none");
     tag!(Object, "object");
     tag!(Only, "only");
     tag!(Org, "org");
@@ -136,8 +136,8 @@ pub mod tags {
     tag!(RetriesExhausted, "retries_exhausted");
     tag!(Retrying, "retrying");
     tag!(SearchResult, "search_result");
-    tag!(Self, "self");
     tag!(SelfHosted, "self_hosted");
+    tag!(SelfTag, "self");
     tag!(ServiceAccount, "service_account");
     tag!(ServiceAccountActor, "service_account_actor");
     tag!(Session, "session");
@@ -256,8 +256,9 @@ pub struct APIKeyCreatedBy {
     pub r#type: APIKeyCreatedByType,
 }
 
+string_enum! {
 /// Always `user` on BMA.
-string_enum! { APIKeyCreatedByType {
+APIKeyCreatedByType {
     ServiceAccount = "service_account",
     User = "user",
 } }
@@ -296,8 +297,9 @@ pub struct APIKeyServiceAccountActor {
     pub r#type: tags::ServiceAccountActor,
 }
 
+string_enum! {
 /// `active`, `archived` (revoked for good) or `expired` (past `expires_at`). `inactive` is never returned: BMA keys cannot be made inactive.
-string_enum! { APIKeyStatus {
+APIKeyStatus {
     Active = "active",
     Archived = "archived",
     Expired = "expired",
@@ -510,8 +512,9 @@ pub struct AgentCustomToolUseEvent {
     pub error_code: Option<String>,
 }
 
+string_enum! {
 /// The permission evaluated for a tool call, as a bare string (`allow`, `ask` or `deny`).
-string_enum! { AgentEvaluatedPermission {
+AgentEvaluatedPermission {
     Allow = "allow",
     Ask = "ask",
     Deny = "deny",
@@ -527,8 +530,9 @@ pub struct AgentHarness {
     pub agent: Option<String>,
 }
 
+string_enum! {
 /// `default` is the BMA kernel; `embedded` a brain the platform hosts itself (agent `dsh` or `go`); `acp` an agent the session's machine runs (agent `claude-code` or `dsh`); `executor` an external full agent declared by one explicit machine. Only a brain the platform has brought online and can host is accepted: otherwise 400 `invalid_request_error` with `error.code` `harness_unavailable`, on agent create/update (embedded) and session create (acp, when the environment's executor does not declare the agent).
-string_enum! { AgentHarnessKind {
+AgentHarnessKind {
     Default = "default",
     Embedded = "embedded",
     Acp = "acp",
@@ -635,8 +639,9 @@ pub struct AgentMCPToolUseEvent {
     pub error_code: Option<String>,
 }
 
+string_enum! {
 /// Persistent machines are kept for a person and never deleted for being idle; ephemeral machines serve turns and are deleted after their idle window.
-string_enum! { AgentMachineKind {
+AgentMachineKind {
     Persistent = "persistent",
     Ephemeral = "ephemeral",
 } }
@@ -758,18 +763,21 @@ pub struct AgentModelOverrideProvider {
     pub endpoint_path: Option<String>,
 }
 
-string_enum! { AgentModelOverrideProviderApiFormat {
+string_enum! {
+AgentModelOverrideProviderApiFormat {
     OpenaiResponses = "openai-responses",
     OpenaiChatCompletions = "openai-chat-completions",
     AnthropicMessages = "anthropic-messages",
 } }
 
-string_enum! { AgentModelOverrideProviderApiVariant {
+string_enum! {
+AgentModelOverrideProviderApiVariant {
     Default = "default",
     Openrouter = "openrouter",
 } }
 
-string_enum! { AgentModelOverrideStatus {
+string_enum! {
+AgentModelOverrideStatus {
     Active = "active",
     Expired = "expired",
     Revoked = "revoked",
@@ -1323,8 +1331,9 @@ pub enum AgentWithOverridesParamsToolsItem {
     Unknown(serde_json::Value),
 }
 
+string_enum! {
 /// An inference geography; BMA answers no list of geographies (see `allowed_inference_geos`).
-string_enum! { AllowedInferenceGeo {
+AllowedInferenceGeo {
     Global = "global",
     Us = "us",
 } }
@@ -1783,13 +1792,15 @@ pub struct CreateDesktopTicketRequest {
     pub ttl_seconds: Option<i64>,
 }
 
+string_enum! {
 /// What the ticket opens; `watch` when omitted, any other value is a 400.
-string_enum! { CreateDesktopTicketRequestPurpose {
+CreateDesktopTicketRequestPurpose {
     Watch = "watch",
 } }
 
+string_enum! {
 /// Request the supported RFB fallback of the existing capture; viewer remains required for screen-live sessions. Omit for the default transport.
-string_enum! { CreateDesktopTicketRequestTransport {
+CreateDesktopTicketRequestTransport {
     Rfb = "rfb",
 } }
 
@@ -1846,8 +1857,9 @@ pub struct CreateMachineExtensionRequest {
     pub token_name: Option<String>,
 }
 
+string_enum! {
 /// `byo` connects a bring-your-own machine; omitted or `pool` creates a pool machine. Any other value is 400 `validation_failed`.
-string_enum! { CreateMachineExtensionRequestSource {
+CreateMachineExtensionRequestSource {
     Byo = "byo",
 } }
 
@@ -1975,8 +1987,9 @@ pub struct CreateMachinePoolRequestVariantProvider2 {
     pub max_machine_memory_mb: i64,
 }
 
+string_enum! {
 /// The providers of this variant. BMA accepts only `e2b`; any other provider is 400 `provider_not_supported`.
-string_enum! { CreateMachinePoolRequestVariantProvider2Provider {
+CreateMachinePoolRequestVariantProvider2Provider {
     Boxd = "boxd",
     Createos = "createos",
     Daytona = "daytona",
@@ -1996,13 +2009,15 @@ pub struct CreateMachinePoolRequestVariantProvider3 {
     pub max_machine_memory_mb: i64,
 }
 
+string_enum! {
 /// The providers of this variant. BMA accepts only `e2b`; any other provider is 400 `provider_not_supported`.
-string_enum! { CreateMachinePoolRequestVariantProvider3Provider {
+CreateMachinePoolRequestVariantProvider3Provider {
     Blaxel = "blaxel",
 } }
 
+string_enum! {
 /// The providers of this variant. BMA accepts only `e2b`; any other provider is 400 `provider_not_supported`.
-string_enum! { CreateMachinePoolRequestVariantProviderProvider {
+CreateMachinePoolRequestVariantProviderProvider {
     Arker = "arker",
     Freestyle = "freestyle",
     Modal = "modal",
@@ -2040,8 +2055,9 @@ pub struct CreateTicketRequest {
     pub ttl_seconds: Option<i64>,
 }
 
+string_enum! {
 /// What the ticket opens; `connect` when omitted, any other value is a 400.
-string_enum! { CreateTicketRequestPurpose {
+CreateTicketRequestPurpose {
     Connect = "connect",
 } }
 
@@ -2058,8 +2074,9 @@ pub struct CreateWebFetchRequest {
     pub format: Option<CreateWebFetchRequestFormat>,
 }
 
+string_enum! {
 /// Default markdown.
-string_enum! { CreateWebFetchRequestFormat {
+CreateWebFetchRequestFormat {
     Markdown = "markdown",
     Text = "text",
 } }
@@ -2086,8 +2103,9 @@ pub struct CreateWebSearchRequest {
     pub locale: Option<String>,
 }
 
+string_enum! {
 /// Only results published within this period.
-string_enum! { CreateWebSearchRequestRecency {
+CreateWebSearchRequestRecency {
     Day = "day",
     Week = "week",
     Month = "month",
@@ -2371,19 +2389,22 @@ pub enum DataResidencyCreateConfigAllowedInferenceGeos {
     Unrestricted(tags::Unrestricted),
 }
 
+string_enum! {
 /// Not supported by BMA.
-string_enum! { DataResidencyCreateConfigDefaultInferenceGeo {
+DataResidencyCreateConfigDefaultInferenceGeo {
     Global = "global",
     Us = "us",
 } }
 
+string_enum! {
 /// Not supported by BMA.
-string_enum! { DataResidencyCreateConfigWorkspaceGeo {
+DataResidencyCreateConfigWorkspaceGeo {
     Us = "us",
 } }
 
+string_enum! {
 /// Always `global`.
-string_enum! { DataResidencyDefaultInferenceGeo {
+DataResidencyDefaultInferenceGeo {
     Global = "global",
     Us = "us",
 } }
@@ -2407,8 +2428,9 @@ pub enum DataResidencyUpdateConfigAllowedInferenceGeos {
     Unrestricted(tags::Unrestricted),
 }
 
+string_enum! {
 /// Not supported by BMA.
-string_enum! { DataResidencyUpdateConfigDefaultInferenceGeo {
+DataResidencyUpdateConfigDefaultInferenceGeo {
     Global = "global",
     Us = "us",
 } }
@@ -2491,8 +2513,9 @@ pub struct DeltaEvent {
     pub error_code: Option<String>,
 }
 
+string_enum! {
 /// An event type a stream can preview with `event_deltas`.
-string_enum! { DeltaType {
+DeltaType {
     AgentMessage = "agent.message",
     AgentThinking = "agent.thinking",
 } }
@@ -2527,8 +2550,9 @@ pub struct DesktopAction {
     pub delta_y: Option<i64>,
 }
 
+string_enum! {
 /// The action. `pointer_move`, `pointer_button` and `wheel` need `x` and `y` and the `pointer` capability; `key` needs `keysym`, `pressed` and the `keyboard` capability; `text` needs `text` and the `text` capability.
-string_enum! { DesktopActionKind {
+DesktopActionKind {
     PointerMove = "pointer_move",
     PointerButton = "pointer_button",
     Wheel = "wheel",
@@ -2638,8 +2662,9 @@ pub struct DesktopControlLeaseRequest {
     pub transport: Option<DesktopControlLeaseRequestTransport>,
 }
 
+string_enum! {
 /// The screen-live input transport. Acquire defaults to livekit; renewal preserves the lease's transport when omitted. A transport change requires acknowledged release followed by a new acquire.
-string_enum! { DesktopControlLeaseRequestTransport {
+DesktopControlLeaseRequestTransport {
     Livekit = "livekit",
     Rfb = "rfb",
 } }
@@ -2679,8 +2704,9 @@ pub struct DesktopControlStatus {
     pub input_grant: Option<String>,
 }
 
+string_enum! {
 /// Who drives the input. `agent` - the session's agent; `human` - the `holder` under a live lease; `paused` - nobody (after a release, a hand-back, an expired lease or a move of the session between servers).
-string_enum! { DesktopControlStatusMode {
+DesktopControlStatusMode {
     Paused = "paused",
     Agent = "agent",
     Human = "human",
@@ -2742,8 +2768,9 @@ pub struct DesktopSession {
     pub close_reason: Option<DesktopSessionCloseReason>,
 }
 
+string_enum! {
 /// Why the session ended, present once it is closed. `capture_refused` - the machine refused to publish its screen (opening again gets the same answer until something changes on the machine); `capture_unconfirmed` - the machine did not confirm the start in time; `capture_lost` - the machine stopped renewing a running capture; `expired` - the keepalive passed; `closed_by_user` - closed through `POST /v1/desktop_sessions/{desktop_session_id}/close`.
-string_enum! { DesktopSessionCloseReason {
+DesktopSessionCloseReason {
     ClosedByUser = "closed_by_user",
     Expired = "expired",
     CaptureRefused = "capture_refused",
@@ -2762,8 +2789,9 @@ pub struct DesktopSessionClosed {
     pub closed: bool,
 }
 
+string_enum! {
 /// `closed` once the session ended; `closing` while a live-media capture's stop is not confirmed yet (it closes by itself within the machine's lease).
-string_enum! { DesktopSessionClosedState {
+DesktopSessionClosedState {
     Closing = "closing",
     Closed = "closed",
 } }
@@ -2789,15 +2817,17 @@ pub struct DesktopSessionMedia {
     pub expires_at: String,
 }
 
+string_enum! {
 /// The capture's state after the keepalive, `starting` until the machine confirmed it publishes, then `live`.
-string_enum! { DesktopSessionMediaState {
+DesktopSessionMediaState {
     Starting = "starting",
     Live = "live",
     Closing = "closing",
 } }
 
+string_enum! {
 /// A screen capture answers `starting` until the machine confirms it publishes (then `live`); tickets are issued and viewers connect meanwhile and receive the track once published. A start the machine does not confirm closes the session.
-string_enum! { DesktopSessionState {
+DesktopSessionState {
     Open = "open",
     Starting = "starting",
     Live = "live",
@@ -2965,8 +2995,9 @@ pub struct EmbeddedDesktopControlStatus {
     pub agent_state: String,
 }
 
+string_enum! {
 /// Who drives the input. `agent` - the session's agent; `human` - the `holder` under a live lease; `paused` - nobody (after a release, a hand-back, an expired lease or a move of the session between servers).
-string_enum! { EmbeddedDesktopControlStatusMode {
+EmbeddedDesktopControlStatusMode {
     Paused = "paused",
     Agent = "agent",
     Human = "human",
@@ -3105,8 +3136,9 @@ pub struct EnvironmentBrainPlacement {
     pub prefer: Option<Vec<PlacementPreference>>,
 }
 
+string_enum! {
 /// `server` runs the brain on the platform and fits only a `default` or `embedded` brain; `colocated` runs it on the machine that is the hands and `machine` on a machine chosen with `machines`; both fit only an `acp` brain. Omitted: derived from the environment and the agent's brain. A brain that does not fit the location is 400 `invalid_request_error` with `error.code` `harness_unavailable` when a session is created.
-string_enum! { EnvironmentBrainPlacementLocation {
+EnvironmentBrainPlacementLocation {
     Server = "server",
     Colocated = "colocated",
     Machine = "machine",
@@ -3148,8 +3180,9 @@ pub enum EnvironmentCreateParamsConfig {
     Unknown(serde_json::Value),
 }
 
+string_enum! {
 /// Optional. Only `organization` (or null) is accepted; `account` is rejected with `invalid_request`. Either way the environment belongs to the workspace the request acts in.
-string_enum! { EnvironmentCreateParamsScope {
+EnvironmentCreateParamsScope {
     Organization = "organization",
     Account = "account",
 } }
@@ -3189,8 +3222,9 @@ pub struct EnvironmentHarness {
     pub agent: Option<String>,
 }
 
+string_enum! {
 /// `default` (or null) clears it: the platform default applies. `embedded` agent `go` or `dsh`; `acp` agent `claude-code` or `dsh`, which the session's machine must declare when a session is created (400 `harness_unavailable` otherwise, as for an agent). An embedded brain the platform does not host is 400 `harness_unavailable`.
-string_enum! { EnvironmentHarnessKind {
+EnvironmentHarnessKind {
     Default = "default",
     Embedded = "embedded",
     Acp = "acp",
@@ -3264,8 +3298,9 @@ pub struct EnvironmentScheduling {
     pub brain_offline_timeout_seconds: Option<i64>,
 }
 
+string_enum! {
 /// Always `organization` on BMA. It grants no wider visibility: an environment is visible only in the workspace that owns it, and a machine only in the workspaces it is granted to.
-string_enum! { EnvironmentScope {
+EnvironmentScope {
     Organization = "organization",
     Account = "account",
 } }
@@ -3298,8 +3333,9 @@ pub enum EnvironmentUpdateParamsConfig {
     Unknown(serde_json::Value),
 }
 
+string_enum! {
 /// Only `organization` (or null) is accepted, and it changes nothing; `account` is rejected with `invalid_request`.
-string_enum! { EnvironmentUpdateParamsScope {
+EnvironmentUpdateParamsScope {
     Organization = "organization",
     Account = "account",
 } }
@@ -3381,8 +3417,9 @@ pub struct ErrorError {
     pub code: Option<String>,
 }
 
+string_enum! {
 /// The error class, which fixes the HTTP status (for example `not_found_error` for 404).
-string_enum! { ErrorErrorType {
+ErrorErrorType {
     InvalidRequestError = "invalid_request_error",
     AuthenticationError = "authentication_error",
     PermissionError = "permission_error",
@@ -3741,7 +3778,8 @@ pub struct HandsRequirements {
     pub capabilities: Option<Vec<HandsRequirementsCapabilitiesItem>>,
 }
 
-string_enum! { HandsRequirementsCapabilitiesItem {
+string_enum! {
+HandsRequirementsCapabilitiesItem {
     Shell = "shell",
     Files = "files",
     Terminal = "terminal",
@@ -3751,7 +3789,8 @@ string_enum! { HandsRequirementsCapabilitiesItem {
     Chrome = "chrome",
 } }
 
-string_enum! { HandsRequirementsOsItem {
+string_enum! {
+HandsRequirementsOsItem {
     Linux = "linux",
     Macos = "macos",
     Windows = "windows",
@@ -4101,8 +4140,9 @@ pub struct MCPOAuthAuthorizationCreateResponse {
     pub authorization_url: String,
 }
 
+string_enum! {
 /// `pending`: waiting for the callback (the code exchange in progress also reads as `pending`). `completed`: the credential is stored (`credential_id`). `failed`: the flow ended without a credential (`error_code`). `expired`: still pending 10 minutes after creation. `exchanging` is never returned.
-string_enum! { MCPOAuthAuthorizationStatus {
+MCPOAuthAuthorizationStatus {
     Pending = "pending",
     Exchanging = "exchanging",
     Completed = "completed",
@@ -4123,7 +4163,8 @@ pub struct MCPServerAuth {
     pub region: Option<String>,
 }
 
-string_enum! { MCPServerAuthType {
+string_enum! {
+MCPServerAuthType {
     Bearer = "bearer",
     Oauth = "oauth",
     Sigv4 = "sigv4",
@@ -4186,8 +4227,9 @@ pub struct MCPServersRefreshMcpServersItemError {
     pub message: String,
 }
 
+string_enum! {
 /// The `session.error` type a turn would record for the server.
-string_enum! { MCPServersRefreshMcpServersItemErrorType {
+MCPServersRefreshMcpServersItemErrorType {
     McpConnectionFailedError = "mcp_connection_failed_error",
     McpAuthenticationFailedError = "mcp_authentication_failed_error",
 } }
@@ -4452,15 +4494,17 @@ pub struct MachineBackupListResponse {
     pub data: Vec<MachineBackup>,
 }
 
+string_enum! {
 /// What took the backup: `periodic` (every 6 hours on a running persistent machine), `pause` (taken before a pause) or `manual`.
-string_enum! { MachineBackupReason {
+MachineBackupReason {
     Pause = "pause",
     Periodic = "periodic",
     Manual = "manual",
 } }
 
+string_enum! {
 /// `uploading` while the executor uploads the archive, `ready` once it is stored, `failed` when the upload did not complete (see `error`).
-string_enum! { MachineBackupState {
+MachineBackupState {
     Uploading = "uploading",
     Ready = "ready",
     Failed = "failed",
@@ -4488,8 +4532,9 @@ pub struct MachineCapabilities {
     pub harnesses: Option<Vec<String>>,
 }
 
+string_enum! {
 /// Whether the machine's executor is connected, read when the machine is answered: `online` while its connection is live, `asleep` when it is not and the machine is paused or archived, `offline` otherwise.
-string_enum! { MachineConnectionState {
+MachineConnectionState {
     Online = "online",
     Asleep = "asleep",
     Offline = "offline",
@@ -4603,8 +4648,9 @@ pub struct MachineFailureReport {
     pub reported_at: Timestamp,
 }
 
+string_enum! {
 /// The step that failed: `provision` or `executor` on reports BMA writes (see the object description).
-string_enum! { MachineFailureReportStage {
+MachineFailureReportStage {
     Provision = "provision",
     Executor = "executor",
     StartupScript = "startup_script",
@@ -4628,8 +4674,9 @@ pub struct MachineInteractionPermissions {
     pub desktop_control: bool,
 }
 
+string_enum! {
 /// Where the machine is in its lifecycle. BMA answers `provisioning` while its sandbox starts (also while it is rebuilt from a backup), `active` while it exists and can run, and `failed` when its sandbox could not be started (see `failure_report`). Deleted machines are not returned, and BMA does not answer `provision_failed`, `deleting`, `delete_failed` or `deleted`.
-string_enum! { MachineLifecycleState {
+MachineLifecycleState {
     Provisioning = "provisioning",
     ProvisionFailed = "provision_failed",
     Failed = "failed",
@@ -4675,7 +4722,8 @@ impl MachineListParams {
     }
 }
 
-string_enum! { MachineListParamsSourceKind {
+string_enum! {
+MachineListParamsSourceKind {
     Pool = "pool",
     Byo = "byo",
 } }
@@ -4891,8 +4939,9 @@ pub struct MachinePoolUsage {
     pub memory_mb: i64,
 }
 
+string_enum! {
 /// Compute state of a pool machine: `running`; `paused`, which keeps the disk (and the memory where the provider supports it) without compute; `resuming`, while a resume or restore is in flight; `archived`, stored durably as a snapshot and restored on the next use. BMA does not answer `pausing` or `archiving`. Absent for a BYO machine and for a machine that is provisioning or failed.
-string_enum! { MachinePowerState {
+MachinePowerState {
     Running = "running",
     Pausing = "pausing",
     Paused = "paused",
@@ -4933,8 +4982,9 @@ pub struct MachineSessionFilesCapability {
     pub declared: bool,
 }
 
+string_enum! {
 /// How the machine came to be: `pool` for a sandbox started from a machine pool, `byo` for a computer you connected that runs BMA's executor.
-string_enum! { MachineSourceKind {
+MachineSourceKind {
     Byo = "byo",
     Pool = "pool",
 } }
@@ -4948,8 +4998,9 @@ pub struct MachineTerminalCapability {
     pub reason: Option<String>,
 }
 
+string_enum! {
 /// Lifecycle owner. Tenant-managed resources can be changed through tenant APIs. Cluster-managed resources are installed and lifecycle-managed by the control plane; individual APIs may explicitly expose tenant-editable settings.
-string_enum! { ManagementKind {
+ManagementKind {
     Tenant = "tenant",
     Cluster = "cluster",
 } }
@@ -5223,8 +5274,9 @@ pub struct MemoryStoreResource {
     pub name: Option<String>,
 }
 
+string_enum! {
 /// Access mode for the mounted store. Defaults to `read_write`. `read_only` mounts the store as a read-only filesystem.
-string_enum! { MemoryStoreResourceAccess {
+MemoryStoreResourceAccess {
     ReadWrite = "read_write",
     ReadOnly = "read_only",
 } }
@@ -5244,8 +5296,9 @@ pub struct MemoryStoreResourceParam {
     pub instructions: Option<Option<String>>,
 }
 
+string_enum! {
 /// Access mode for the mounted store. Defaults to read_write. read_only mounts the store as a read-only filesystem.
-string_enum! { MemoryStoreResourceParamAccess {
+MemoryStoreResourceParamAccess {
     ReadWrite = "read_write",
     ReadOnly = "read_only",
 } }
@@ -5362,19 +5415,22 @@ impl MemoryVersionListParams {
     }
 }
 
-string_enum! { MemoryVersionListParamsOperation {
+string_enum! {
+MemoryVersionListParamsOperation {
     Created = "created",
     Modified = "modified",
     Deleted = "deleted",
 } }
 
-string_enum! { MemoryVersionListParamsView {
+string_enum! {
+MemoryVersionListParamsView {
     Basic = "basic",
     Full = "full",
 } }
 
+string_enum! {
 /// The change: `created` (the memory was created), `modified` (its content or path changed) or `deleted` (it was deleted).
-string_enum! { MemoryVersionOperation {
+MemoryVersionOperation {
     Created = "created",
     Modified = "modified",
     Deleted = "deleted",
@@ -5395,8 +5451,9 @@ pub struct MemoryVersionRedactedBy {
     pub session_id: Option<String>,
 }
 
+string_enum! {
 /// How much of each `memory` or `memory_version` the answer includes: `basic` sets `content` to `null` while `content_sha256` and `content_size_bytes` stay set, so clients can detect changes without the content; `full` includes `content` and caps list pages at 20 items. Retrieve operations default to `full`; list, create and update operations default to `basic`.
-string_enum! { MemoryView {
+MemoryView {
     Basic = "basic",
     Full = "full",
 } }
@@ -5601,16 +5658,18 @@ pub enum ModelConfigParamsEffort {
     Max(tags::Max),
 }
 
+string_enum! {
 /// Inference speed mode. `fast` provides significantly faster output token generation at premium pricing. Defaults to `standard`. Not all models support `fast`; invalid combinations are rejected at create time.
-string_enum! { ModelConfigParamsSpeed {
+ModelConfigParamsSpeed {
     Standard = "standard",
     Fast = "fast",
 } }
 
+string_enum! {
 /// **Not supported on BMA:** Returned as null; requests run at standard speed.
 ///
 /// Inference speed mode. `fast` provides significantly faster output token generation at premium pricing. Defaults to `standard`. Not all models support `fast`; invalid combinations are rejected at create time.
-string_enum! { ModelConfigSpeed {
+ModelConfigSpeed {
     Standard = "standard",
     Fast = "fast",
 } }
@@ -5679,15 +5738,17 @@ pub struct ModelInfo {
     pub r#type: tags::Model,
 }
 
+string_enum! {
 /// The model's stage in the platform catalog: `active`, `deprecated` or `retired`. The organization's own models are always `active`. Retired models are listed only when `lifecycle` asks for them but can always be retrieved.
-string_enum! { ModelInfoLifecycle {
+ModelInfoLifecycle {
     Active = "active",
     Deprecated = "deprecated",
     Retired = "retired",
 } }
 
+string_enum! {
 /// A model line of the platform catalog: `haiku`, `sonnet`, `opus`, `fable` or `mythos`. The catalog refuses any other value.
-string_enum! { ModelLine {
+ModelLine {
     Haiku = "haiku",
     Sonnet = "sonnet",
     Opus = "opus",
@@ -5719,7 +5780,8 @@ impl ModelListParams {
     }
 }
 
-string_enum! { ModelListParamsLifecycleItem {
+string_enum! {
+ModelListParamsLifecycleItem {
     Active = "active",
     Deprecated = "deprecated",
     Retired = "retired",
@@ -6126,7 +6188,7 @@ pub enum MultiagentRosterEntryParams {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct MultiagentSelfParams {
     /// Always `self`.
-    pub r#type: tags::Self,
+    pub r#type: tags::SelfTag,
 }
 
 /// Whether the agent can spawn session threads. Never returned by BMA (multiagent is not supported).
@@ -6297,7 +6359,8 @@ pub struct NewWebhookEndpoint {
     pub signing_secret: String,
 }
 
-string_enum! { NewWebhookEndpointEnabledEventsItem {
+string_enum! {
+NewWebhookEndpointEnabledEventsItem {
     UserProfileEnforcementActionOpened = "user_profile.enforcement_action_opened",
     UserProfileEnforcementActionResolved = "user_profile.enforcement_action_resolved",
     SessionStatusRunStarted = "session.status_run_started",
@@ -6314,14 +6377,16 @@ string_enum! { NewWebhookEndpointEnabledEventsItem {
     MemoryStoreDeleted = "memory_store.deleted",
 } }
 
+string_enum! {
 /// Always `enabled` for a new endpoint.
-string_enum! { NewWebhookEndpointState {
+NewWebhookEndpointState {
     Enabled = "enabled",
     Disabled = "disabled",
 } }
 
+string_enum! {
 /// A workspace role a new member can get: `workspace_admin`, `workspace_developer`, `workspace_restricted_developer` or `workspace_user`.
-string_enum! { NoBillingWorkspaceRole {
+NoBillingWorkspaceRole {
     WorkspaceAdmin = "workspace_admin",
     WorkspaceDeveloper = "workspace_developer",
     WorkspaceRestrictedDeveloper = "workspace_restricted_developer",
@@ -6340,8 +6405,9 @@ pub struct OrganizationAPIKeyCreateParams {
     pub role: Option<OrganizationAPIKeyCreateParamsRole>,
 }
 
+string_enum! {
 /// `member` (the default): a key of one workspace; `admin`: a key of the whole organization.
-string_enum! { OrganizationAPIKeyCreateParamsRole {
+OrganizationAPIKeyCreateParamsRole {
     Admin = "admin",
     Member = "member",
 } }
@@ -6384,7 +6450,8 @@ impl OrganizationAPIKeyListParams {
     }
 }
 
-string_enum! { OrganizationAPIKeyListParamsStatus {
+string_enum! {
+OrganizationAPIKeyListParamsStatus {
     Active = "active",
     Archived = "archived",
     Expired = "expired",
@@ -6415,8 +6482,9 @@ pub struct OrganizationAPIKeyUpdateParams {
     pub status: Option<Option<OrganizationAPIKeyUpdateParamsStatus>>,
 }
 
+string_enum! {
 /// `archived` revokes the key for good; `active` is accepted only while the key is active and changes nothing. `inactive` is 400 `unsupported_status`. Omit it (or send null) to keep the status.
-string_enum! { OrganizationAPIKeyUpdateParamsStatus {
+OrganizationAPIKeyUpdateParamsStatus {
     Active = "active",
     Archived = "archived",
     Inactive = "inactive",
@@ -6475,8 +6543,9 @@ pub struct OrganizationInviteCreateParams {
     pub rbac_group_ids: Option<Vec<String>>,
 }
 
+string_enum! {
 /// The organization role the invitee gets on acceptance. Only `user` is accepted; `billing`, `claude_code_user`, `developer` and `managed` are 400 `unsupported_role`.
-string_enum! { OrganizationInviteCreateParamsRole {
+OrganizationInviteCreateParamsRole {
     Billing = "billing",
     ClaudeCodeUser = "claude_code_user",
     Developer = "developer",
@@ -6514,7 +6583,8 @@ impl OrganizationInviteListParams {
     }
 }
 
-string_enum! { OrganizationInviteListParamsStatusesItem {
+string_enum! {
+OrganizationInviteListParamsStatusesItem {
     Accepted = "accepted",
     Expired = "expired",
     Pending = "pending",
@@ -6534,16 +6604,18 @@ pub struct OrganizationInviteListResponse {
     pub last_id: Option<String>,
 }
 
+string_enum! {
 /// `pending` until it is accepted (`accepted`), withdrawn by an administrator or declined by the invitee (`deleted`), or past `expires_at` (`expired`).
-string_enum! { OrganizationInviteStatus {
+OrganizationInviteStatus {
     Accepted = "accepted",
     Deleted = "deleted",
     Expired = "expired",
     Pending = "pending",
 } }
 
+string_enum! {
 /// An official organization role. BMA organizations hold three: `owner`, `admin` and `user` (a member without an administrative role); the other values are never returned.
-string_enum! { OrganizationRole {
+OrganizationRole {
     Admin = "admin",
     Billing = "billing",
     ClaudeCodeUser = "claude_code_user",
@@ -6621,8 +6693,9 @@ pub struct OrganizationUserUpdateParams {
     pub role: OrganizationUserUpdateParamsRole,
 }
 
+string_enum! {
 /// The role to assign. Only `user` is accepted (and leaves the member as they are); `admin` and `owner` are 400 `invalid_role`; `billing`, `claude_code_user`, `developer` and `managed` are 400 `unsupported_role`.
-string_enum! { OrganizationUserUpdateParamsRole {
+OrganizationUserUpdateParamsRole {
     Billing = "billing",
     ClaudeCodeUser = "claude_code_user",
     Developer = "developer",
@@ -6748,8 +6821,9 @@ pub struct PersonalAccessTokenListResponse {
     pub last_id: Option<String>,
 }
 
+string_enum! {
 /// `active`, `expired` (past `expires_at`) or `archived` (revoked for good).
-string_enum! { PersonalAccessTokenStatus {
+PersonalAccessTokenStatus {
     Active = "active",
     Expired = "expired",
     Archived = "archived",
@@ -6830,8 +6904,9 @@ pub struct ProjectMachineGrant {
 /// Machine grant ID (`pmg_…`): one workspace's access to one machine.
 pub type ProjectMachineGrantID = String;
 
+string_enum! {
 /// `explicit` for a grant of the machine itself, `pool` for a grant that comes from a pool grant of the workspace.
-string_enum! { ProjectMachineGrantSourceKind {
+ProjectMachineGrantSourceKind {
     Explicit = "explicit",
     Pool = "pool",
 } }
@@ -7495,7 +7570,8 @@ impl SessionEventListParams {
     }
 }
 
-string_enum! { SessionEventListParamsOrder {
+string_enum! {
+SessionEventListParamsOrder {
     Asc = "asc",
     Desc = "desc",
 } }
@@ -7521,8 +7597,9 @@ impl SessionEventStreamParams {
     }
 }
 
+string_enum! {
 /// The `type` of a session event.
-string_enum! { SessionEventType {
+SessionEventType {
     UserMessage = "user.message",
     UserInterrupt = "user.interrupt",
     UserToolConfirmation = "user.tool_confirmation",
@@ -7594,8 +7671,9 @@ pub enum SessionExecutorConfigOptionsValue {
     Boolean(bool),
 }
 
+string_enum! {
 /// Explicit session permission for tools on a BYO executor; ignored for pools or remote hands. Executor ceilings and platform tool denials still apply.
-string_enum! { SessionExecutorConfigPermission {
+SessionExecutorConfigPermission {
     Ask = "ask",
     ReadOnly = "read_only",
     Workspace = "workspace",
@@ -7635,7 +7713,8 @@ pub struct SessionHarness {
     pub placement: Option<String>,
 }
 
-string_enum! { SessionHarnessKind {
+string_enum! {
+SessionHarnessKind {
     Default = "default",
     Embedded = "embedded",
     Acp = "acp",
@@ -7693,12 +7772,14 @@ impl SessionListParams {
     }
 }
 
-string_enum! { SessionListParamsOrder {
+string_enum! {
+SessionListParamsOrder {
     Asc = "asc",
     Desc = "desc",
 } }
 
-string_enum! { SessionListParamsStatusesItem {
+string_enum! {
+SessionListParamsStatusesItem {
     Rescheduling = "rescheduling",
     Running = "running",
     Idle = "idle",
@@ -7819,8 +7900,9 @@ pub struct SessionPlacementEvent {
     pub queued_for_ms: Option<i64>,
 }
 
+string_enum! {
 /// `bound`: a machine was chosen. `queued`: no candidate is available now (`reason` says why). `rebound`: pool hands were lost and replaced from the same pool (the user directory and session files are restored from the session's home backup; processes and memory state are not). `released`: the binding ended. `failed`: no binding is possible any more (see the matching `session.error`).
-string_enum! { SessionPlacementEventOutcome {
+SessionPlacementEventOutcome {
     Bound = "bound",
     Queued = "queued",
     Rebound = "rebound",
@@ -7828,13 +7910,15 @@ string_enum! { SessionPlacementEventOutcome {
     Failed = "failed",
 } }
 
-string_enum! { SessionPlacementEventRole {
+string_enum! {
+SessionPlacementEventRole {
     Brain = "brain",
     Hands = "hands",
 } }
 
+string_enum! {
 /// Always `session.placement`.
-string_enum! { SessionPlacementEventType {
+SessionPlacementEventType {
     SessionPlacement = "session.placement",
 } }
 
@@ -7871,29 +7955,33 @@ pub struct SessionPlacementRole {
     pub reason: Option<String>,
 }
 
+string_enum! {
 /// Brain only: where the brain runs.
-string_enum! { SessionPlacementRoleLocation {
+SessionPlacementRoleLocation {
     Server = "server",
     Colocated = "colocated",
     Machine = "machine",
 } }
 
+string_enum! {
 /// Hands only: `machine` is a BYO or persistent machine named by the placement or the session; `pool` is a machine claimed from the environment's pool at the first machine tool.
-string_enum! { SessionPlacementRoleSource {
+SessionPlacementRoleSource {
     Machine = "machine",
     Pool = "pool",
 } }
 
+string_enum! {
 /// `bound`: bound to `machine_id` (a platform-hosted brain is always bound). `queued` (brain): no candidate machine was online; the first to come online gets it. `unbound`: waiting for a machine to be claimed (pool hands, and a brain colocated with them). `failed` (brain): the machine is gone for good.
-string_enum! { SessionPlacementRoleStatus {
+SessionPlacementRoleStatus {
     Bound = "bound",
     Queued = "queued",
     Unbound = "unbound",
     Failed = "failed",
 } }
 
+string_enum! {
 /// The worst of the two roles: `failed`, else `queued` (waiting for something that can change; see the latest `session.placement` event), else `unbound` (a machine has not been claimed yet: pool hands are claimed at the first machine tool), else `bound`.
-string_enum! { SessionPlacementStatus {
+SessionPlacementStatus {
     Bound = "bound",
     Queued = "queued",
     Unbound = "unbound",
@@ -7920,8 +8008,9 @@ pub struct SessionRefusalStopDetails {
     pub r#type: tags::Refusal,
 }
 
+string_enum! {
 /// The policy category that triggered the refusal, or `null` when there is no named category. New values can be added over time.
-string_enum! { SessionRefusalStopDetailsCategory {
+SessionRefusalStopDetailsCategory {
     Cyber = "cyber",
     Bio = "bio",
     FrontierLlm = "frontier_llm",
@@ -8003,8 +8092,9 @@ pub struct SessionStats {
     pub duration_seconds: Option<f64>,
 }
 
+string_enum! {
 /// `idle` (no turn runs, also while the agent waits for a tool confirmation or custom tool result), `running` (a turn is queued or runs) or `terminated` (archived). BMA never reports `rescheduling`.
-string_enum! { SessionStatus {
+SessionStatus {
     Rescheduling = "rescheduling",
     Running = "running",
     Idle = "idle",
@@ -8448,7 +8538,8 @@ pub struct SessionWaiting {
     pub started_at: String,
 }
 
-string_enum! { SessionWaitingReason {
+string_enum! {
+SessionWaitingReason {
     DesktopInUse = "desktop_in_use",
 } }
 
@@ -8703,8 +8794,9 @@ pub struct SpanModelUsage {
     pub speed: Option<SpanModelUsageSpeed>,
 }
 
+string_enum! {
 /// Inference speed tier this request actually ran at. Mirrors `usage.speed` on /v1/messages. Only present when the fast-mode beta is active.
-string_enum! { SpanModelUsageSpeed {
+SpanModelUsageSpeed {
     Standard = "standard",
     Fast = "fast",
 } }
@@ -8993,8 +9085,9 @@ impl TerminalSessionListParams {
     }
 }
 
+string_enum! {
 /// `starting` until a client first attaches and the PTY opens, then `running`; `closed` once it ended (closed, exited or idle); `failed` when an attach found the PTY replaced (`close_reason` `pty_recreated`). `closing` is not used.
-string_enum! { TerminalSessionState {
+TerminalSessionState {
     Starting = "starting",
     Running = "running",
     Closing = "closing",
@@ -9119,14 +9212,16 @@ pub struct TicketFields {
     pub control_available: Option<bool>,
 }
 
+string_enum! {
 /// How a live-media session is watched; `livekit` for a media server join token, `rfb` for a watch socket ticket of a viewer. Absent on tickets of sessions with a desktop agent and on terminal tickets.
-string_enum! { TicketFieldsTransport {
+TicketFieldsTransport {
     Livekit = "livekit",
     Rfb = "rfb",
 } }
 
+string_enum! {
 /// What the credential opens; `watch` for desktop tickets, `connect` for terminal tickets. `control` is not issued.
-string_enum! { TicketPurpose {
+TicketPurpose {
     Watch = "watch",
     Connect = "connect",
     Control = "control",
@@ -9148,7 +9243,7 @@ pub type Timestamp = String;
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct TokenEndpointAuthNone {
     /// Always `none`.
-    pub r#type: tags::None,
+    pub r#type: tags::NoneTag,
 }
 
 /// How BMA authenticates to the token endpoint; the client secret is never returned.
@@ -9158,8 +9253,9 @@ pub struct TokenEndpointAuthResponse {
     pub r#type: TokenEndpointAuthResponseType,
 }
 
+string_enum! {
 /// How BMA authenticates to the token endpoint: `none` (public client), `client_secret_basic` or `client_secret_post`. The client secret is never returned.
-string_enum! { TokenEndpointAuthResponseType {
+TokenEndpointAuthResponseType {
     None = "none",
     ClientSecretBasic = "client_secret_basic",
     ClientSecretPost = "client_secret_post",
@@ -9174,8 +9270,9 @@ pub struct TokenEndpointAuthSecret {
     pub client_secret: String,
 }
 
+string_enum! {
 /// How the client secret is sent: `client_secret_basic` (HTTP Basic authentication) or `client_secret_post` (form fields). On update the value must be one of these two, but the credential keeps the method it was created with.
-string_enum! { TokenEndpointAuthSecretType {
+TokenEndpointAuthSecretType {
     ClientSecretBasic = "client_secret_basic",
     ClientSecretPost = "client_secret_post",
 } }
@@ -9434,7 +9531,8 @@ pub struct UploadableBodyBody {
     pub locked: bool,
 }
 
-string_enum! { UploadableBodyType {
+string_enum! {
+UploadableBodyType {
     Basic = "basic",
     Cors = "cors",
     Default = "default",
@@ -9855,8 +9953,9 @@ pub struct UserProfile {
     pub updated_at: String,
 }
 
+string_enum! {
 /// How the entity reaches the API through the caller's platform, `application` (the default) or `passthrough`.
-string_enum! { UserProfileAccessType {
+UserProfileAccessType {
     Application = "application",
     Passthrough = "passthrough",
 } }
@@ -9920,12 +10019,14 @@ impl UserProfileListParams {
     }
 }
 
-string_enum! { UserProfileListParamsOrder {
+string_enum! {
+UserProfileListParamsOrder {
     Asc = "asc",
     Desc = "desc",
 } }
 
-string_enum! { UserProfileListParamsOrderBy {
+string_enum! {
+UserProfileListParamsOrderBy {
     CreatedAt = "created_at",
     Name = "name",
 } }
@@ -9953,8 +10054,9 @@ pub struct UserProfileRequest {
     pub metadata: Option<BTreeMap<String, String>>,
 }
 
+string_enum! {
 /// `application` (the default on create) or `passthrough`.
-string_enum! { UserProfileRequestAccessType {
+UserProfileRequestAccessType {
     Application = "application",
     Passthrough = "passthrough",
 } }
@@ -10041,14 +10143,16 @@ pub struct UserToolConfirmationEventParams {
     pub deny_message: Option<Option<String>>,
 }
 
+string_enum! {
 /// The confirmation result: 'allow' or 'deny'.
-string_enum! { UserToolConfirmationEventParamsResult {
+UserToolConfirmationEventParamsResult {
     Allow = "allow",
     Deny = "deny",
 } }
 
+string_enum! {
 /// The confirmation result: 'allow' or 'deny'.
-string_enum! { UserToolConfirmationEventResult {
+UserToolConfirmationEventResult {
     Allow = "allow",
     Deny = "deny",
 } }
@@ -10245,8 +10349,9 @@ pub struct VaultCredentialRefreshStep {
     pub http_response: Option<VaultCredentialHTTPResponse>,
 }
 
+string_enum! {
 /// `succeeded`: a new access token was obtained and stored. `failed`: the token endpoint answered with an error or without an access token. `connect_error`: the token endpoint could not be reached. `no_refresh_token`: the credential has no refresh settings.
-string_enum! { VaultCredentialRefreshStepStatus {
+VaultCredentialRefreshStepStatus {
     Succeeded = "succeeded",
     Failed = "failed",
     ConnectError = "connect_error",
@@ -10288,8 +10393,9 @@ pub struct VaultCredentialValidation {
     pub validated_at: String,
 }
 
+string_enum! {
 /// `valid`: the MCP server accepted the token (after a refresh, if one was needed). `invalid`: the server answered 401 or 403 and no refresh helped, or the token endpoint rejected the refresh with a 4xx other than 429. `unknown`: the cause may be transient (no answer, another status, a 5xx or 429 from the token endpoint, or a token endpoint that could not be reached).
-string_enum! { VaultCredentialValidationStatus {
+VaultCredentialValidationStatus {
     Valid = "valid",
     Invalid = "invalid",
     Unknown = "unknown",
@@ -10364,8 +10470,9 @@ pub struct WebFetch {
     pub usage: WebFetchUsage,
 }
 
+string_enum! {
 /// The format of content, as asked.
-string_enum! { WebFetchFormat {
+WebFetchFormat {
     Markdown = "markdown",
     Text = "text",
 } }
@@ -10473,7 +10580,7 @@ pub struct WebFetchURLSourceExcept {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct WebFetchURLSourceNone {
     /// Always `none`.
-    pub r#type: tags::None,
+    pub r#type: tags::NoneTag,
 }
 
 /// Only the named tools' results contribute URLs that may be fetched.
@@ -10485,8 +10592,9 @@ pub struct WebFetchURLSourceOnly {
     pub r#type: tags::Only,
 }
 
+string_enum! {
 /// String form of a url_sources value that has no field other than its type: "all" means {"type": "all"} and "none" means {"type": "none"}.
-string_enum! { WebFetchURLSourceShorthand {
+WebFetchURLSourceShorthand {
     All = "all",
     None = "none",
 } }
@@ -10723,7 +10831,8 @@ pub struct WebhookEndpointCreateRequest {
     pub description: Option<String>,
 }
 
-string_enum! { WebhookEndpointCreateRequestEnabledEventsItem {
+string_enum! {
+WebhookEndpointCreateRequestEnabledEventsItem {
     UserProfileEnforcementActionOpened = "user_profile.enforcement_action_opened",
     UserProfileEnforcementActionResolved = "user_profile.enforcement_action_resolved",
     SessionStatusRunStarted = "session.status_run_started",
@@ -10749,7 +10858,8 @@ pub struct WebhookEndpointDeleted {
     pub r#type: tags::WebhookEndpointDeleted,
 }
 
-string_enum! { WebhookEndpointEnabledEventsItem {
+string_enum! {
+WebhookEndpointEnabledEventsItem {
     UserProfileEnforcementActionOpened = "user_profile.enforcement_action_opened",
     UserProfileEnforcementActionResolved = "user_profile.enforcement_action_resolved",
     SessionStatusRunStarted = "session.status_run_started",
@@ -10790,7 +10900,8 @@ impl WebhookEndpointListParams {
     }
 }
 
-string_enum! { WebhookEndpointListParamsOrder {
+string_enum! {
+WebhookEndpointListParamsOrder {
     Asc = "asc",
     Desc = "desc",
 } }
@@ -10802,8 +10913,9 @@ pub struct WebhookEndpointSigningSecret {
     pub signing_secret: String,
 }
 
+string_enum! {
 /// `enabled` while deliveries are sent; `disabled` when the endpoint was disabled by an update or automatically by the platform (see `disabled_reason`). A disabled endpoint receives nothing, and the events that occur while it is disabled are never delivered.
-string_enum! { WebhookEndpointState {
+WebhookEndpointState {
     Enabled = "enabled",
     Disabled = "disabled",
 } }
@@ -10828,7 +10940,8 @@ pub struct WebhookEndpointUpdateRequest {
     pub state: Option<WebhookEndpointUpdateRequestState>,
 }
 
-string_enum! { WebhookEndpointUpdateRequestEnabledEventsItem {
+string_enum! {
+WebhookEndpointUpdateRequestEnabledEventsItem {
     UserProfileEnforcementActionOpened = "user_profile.enforcement_action_opened",
     UserProfileEnforcementActionResolved = "user_profile.enforcement_action_resolved",
     SessionStatusRunStarted = "session.status_run_started",
@@ -10845,8 +10958,9 @@ string_enum! { WebhookEndpointUpdateRequestEnabledEventsItem {
     MemoryStoreDeleted = "memory_store.deleted",
 } }
 
+string_enum! {
 /// `disabled` stops deliveries; `enabled` resumes them for events that occur from then on. Either value clears `disabled_reason`. Enabling fails with 409 `conflict_error` when another enabled endpoint of the organization has the same URL. Any other value is a 400 `invalid_request_error`.
-string_enum! { WebhookEndpointUpdateRequestState {
+WebhookEndpointUpdateRequestState {
     Enabled = "enabled",
     Disabled = "disabled",
 } }
@@ -11241,8 +11355,9 @@ pub struct WorkspaceMemberUpdateParams {
     pub workspace_role: WorkspaceRole,
 }
 
+string_enum! {
 /// A workspace role: `workspace_admin` (manages the workspace's resources, API keys and members), `workspace_developer` (manages its resources and API keys), `workspace_restricted_developer` (runs agents and machines, changes no configuration) or `workspace_user` (reads only). `workspace_billing` is never returned and is refused on writes.
-string_enum! { WorkspaceRole {
+WorkspaceRole {
     WorkspaceAdmin = "workspace_admin",
     WorkspaceBilling = "workspace_billing",
     WorkspaceDeveloper = "workspace_developer",

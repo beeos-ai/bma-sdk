@@ -260,6 +260,8 @@ class Types:
     def tag(self, value: str) -> str:
         if value not in self.tags:
             name, n = pascal(value), 2
+            if name in RESERVED_TYPES:
+                name += "Tag"
             candidate = name
             while candidate in self.tag_names:
                 candidate, n = f"{name}{n}", n + 1
@@ -683,8 +685,9 @@ class Types:
                     out.append(f"    {v.name}({v.ty}),")
                 out.append("}")
             elif isinstance(item, StrEnum):
+                out.append("string_enum! {")
                 out += item.doc
-                out.append(f"string_enum! {{ {name} {{")
+                out.append(f"{name} {{")
                 for variant, value in item.values:
                     out.append(f"    {variant} = {rust_str(value)},")
                 out.append("} }")
@@ -827,7 +830,7 @@ def build_operations(types: Types, ext_map: str, core_map: str) -> list[Operatio
                     o.item = types.ty(props["data"]["items"], stem + pascal(method) + "Item")
                     o.response = f"Page<types::{o.item}>"
                 else:
-                    o.response = "types::" + types.ty(schema, stem + pascal(method) + "Response")
+                    o.response = type_ref(types.ty(schema, stem + pascal(method) + "Response"))
             elif "application/octet-stream" in content:
                 o.kind = "bytes"
                 o.response = "bytes::Bytes"
@@ -864,11 +867,17 @@ def build_services(ops: list[Operation]) -> Service:
     return root
 
 
+PRELUDE = {"String", "Vec", "Option", "Box"}
+# A body without declared members: the method takes no argument and sends {}.
+EMPTY_BODY = "serde_json::Map<String, serde_json::Value>"
+
+
 def type_ref(ty: str) -> str:
-    """A generated type as resources.rs names it."""
-    if ty in ("()",) or ty.startswith(("types::", "Page<", "bytes::")):
+    """A generated type expression as resources.rs names it."""
+    if ty == "()" or ty.startswith(("types::", "bytes::")):
         return ty
-    return "types::" + ty
+    ty = ty.replace("BTreeMap<", "std::collections::BTreeMap<")
+    return re.sub(r"(?<![:\w])([A-Z]\w*)", lambda m: m.group(1) if m.group(1) in PRELUDE or m.group(1) == "Map" or m.group(1) == "Value" else "types::" + m.group(1), ty)
 
 
 def render_op(op: Operation) -> list[str]:
@@ -878,7 +887,7 @@ def render_op(op: Operation) -> list[str]:
     args = ["&self"] + [f"{ident(p)}: &str" for p in op.path_params]
     if op.body == "multipart":
         args.append("form: crate::multipart::Form")
-    elif op.body:
+    elif op.body and op.body != EMPTY_BODY:
         args.append(f"body: {type_ref(op.body)}")
     if op.query_type:
         args.append(f"params: types::{op.query_type}")
@@ -909,6 +918,8 @@ def render_op(op: Operation) -> list[str]:
     chain = [ctor]
     if op.body == "multipart":
         chain.append(".multipart(form)")
+    elif op.body == EMPTY_BODY:
+        chain.append(".body(&serde_json::Map::new())")
     elif op.body:
         chain.append(".body(&body)")
     if op.query_type:
@@ -927,7 +938,7 @@ def render_services(root: Service, source: str) -> str:
         "",
         "use reqwest::Method;",
         "",
-        "use crate::client::{Client, List, Page, Request};",
+        "use crate::client::{Client, List, Request};",
         "use crate::events::EventStreamRequest;",
         "use crate::types;",
     ]
