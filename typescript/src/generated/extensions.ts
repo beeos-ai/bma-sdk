@@ -55,7 +55,7 @@ export interface paths {
          *     | 409 | `conflict_error` | `idempotency_key_in_use` | A request with the same `Idempotency-Key` is still being processed. | Retry the same request after a short delay. |
          *     | 409 | `conflict_error` | `machine_desktop_busy` | The machine has an open desktop session in another workspace. | Re-read the resource, resolve the conflicting state, then send the request again. |
          *     | 409 | `conflict_error` | `machine_executor_unavailable` | The machine's executor did not connect after the platform restarted it. | Wait for the Retry-After interval, then retry; the next use restarts the executor again. |
-         *     | 409 | `conflict_error` | `machine_offline` | The machine's executor is not connected. | Retry the same request after a short delay. |
+         *     | 409 | `conflict_error` | `machine_offline` | The machine's executor is not connected. | Wait for the Retry-After interval (2 seconds), then retry the same request; keep backing off while it persists (an offline device or BYO machine may stay offline). |
          *     | 409 | `conflict_error` | `machine_rebuilding` | The machine is being rebuilt onto a new template. | Wait for the Retry-After interval, then retry. |
          *     | 409 | `conflict_error` | `machine_starting` | The machine, its executor or its desktop is still starting after the wait; retry after `Retry-After`. | Wait for the Retry-After interval, then retry. |
          *     | 409 | `conflict_error` | `machine_state_conflict` | The machine is in a state that cannot be woken. | Re-read the resource, resolve the conflicting state, then send the request again. |
@@ -151,7 +151,7 @@ export interface paths {
          *     | 409 | `conflict_error` | `desktop_owner_replaced` | The session moved to another server meanwhile; retry. | Retry the same request after a short delay. |
          *     | 409 | `conflict_error` | `desktop_session_closed` | The session is closed. | Re-read the resource, resolve the conflicting state, then send the request again. |
          *     | 409 | `conflict_error` | `lease_expired` | The presented `lease_id` is not the live lease. | Re-read the resource, resolve the conflicting state, then send the request again. |
-         *     | 409 | `conflict_error` | `machine_offline` | The machine's executor is not connected. | Retry the same request after a short delay. |
+         *     | 409 | `conflict_error` | `machine_offline` | The machine's executor is not connected. | Wait for the Retry-After interval (2 seconds), then retry the same request; keep backing off while it persists (an offline device or BYO machine may stay offline). |
          *     | 409 | `conflict_error` | `media_session_closed` | `holder` is not an admitted viewer of the running capture, or the capture is not running. | Open a new live media session. |
          *     | 409 | `conflict_error` | `media_starting` | The live-media capture has not started publishing yet; retry. | Retry the same request after a short delay. |
          *     | 409 | `conflict_error` | `no_control` | The control changed while the machine confirmed the grant. | Re-read the resource, resolve the conflicting state, then send the request again. |
@@ -302,7 +302,7 @@ export interface paths {
          *     | 409 | `conflict_error` | `desktop_owner_replaced` | The session moved to another server meanwhile; retry. | Retry the same request after a short delay. |
          *     | 409 | `conflict_error` | `desktop_session_closed` | The session is closed. | Re-read the resource, resolve the conflicting state, then send the request again. |
          *     | 409 | `conflict_error` | `lease_expired` | The presented `lease_id` is not the live lease, or the live-media machine already ended the lease without a hand-back; acquire control again. | Re-read the resource, resolve the conflicting state, then send the request again. |
-         *     | 409 | `conflict_error` | `machine_offline` | The machine's executor is not connected. | Retry the same request after a short delay. |
+         *     | 409 | `conflict_error` | `machine_offline` | The machine's executor is not connected. | Wait for the Retry-After interval (2 seconds), then retry the same request; keep backing off while it persists (an offline device or BYO machine may stay offline). |
          *     | 409 | `conflict_error` | `media_session_closed` | The live-media capture ended meanwhile. | Open a new live media session. |
          *     | 409 | `conflict_error` | `no_control` | Another holder holds the lease, or the control changed while the phone screen producer confirmed. | Re-read the resource, resolve the conflicting state, then send the request again. |
          *     | 409 | `conflict_error` | `stale_generation` | The phone viewer's connection ended or the control changed meanwhile. | Re-read the resource, resolve the conflicting state, then send the request again. |
@@ -397,7 +397,7 @@ export interface paths {
          *     | 409 | `conflict_error` | `desktop_owner_replaced` | The session moved to another server meanwhile; retry. | Retry the same request after a short delay. |
          *     | 409 | `conflict_error` | `desktop_session_closed` | The session is closed. | Re-read the resource, resolve the conflicting state, then send the request again. |
          *     | 409 | `conflict_error` | `lease_expired` | The presented `lease_id` is not the live lease. | Re-read the resource, resolve the conflicting state, then send the request again. |
-         *     | 409 | `conflict_error` | `machine_offline` | The machine's executor is not connected. | Retry the same request after a short delay. |
+         *     | 409 | `conflict_error` | `machine_offline` | The machine's executor is not connected. | Wait for the Retry-After interval (2 seconds), then retry the same request; keep backing off while it persists (an offline device or BYO machine may stay offline). |
          *     | 409 | `conflict_error` | `media_session_closed` | The live-media capture ended meanwhile. | Open a new live media session. |
          *     | 409 | `conflict_error` | `no_control` | Another holder holds the lease, or the control changed while the phone screen producer confirmed. | Re-read the resource, resolve the conflicting state, then send the request again. |
          *     | 409 | `conflict_error` | `stale_generation` | The phone viewer's connection ended or the control changed meanwhile. | Re-read the resource, resolve the conflicting state, then send the request again. |
@@ -456,7 +456,7 @@ export interface paths {
          *     | 409 | `conflict_error` | `desktop_owner_replaced` | The session moved to another server meanwhile; retry. | Retry the same request after a short delay. |
          *     | 409 | `conflict_error` | `desktop_session_closed` | The session is closed. | Re-read the resource, resolve the conflicting state, then send the request again. |
          *     | 409 | `conflict_error` | `lease_expired` | The lease has expired, the presented `lease_id` is not the live lease, or the live-media machine already ended the lease; acquire control again. | Re-read the resource, resolve the conflicting state, then send the request again. |
-         *     | 409 | `conflict_error` | `machine_offline` | The machine's executor is not connected. | Retry the same request after a short delay. |
+         *     | 409 | `conflict_error` | `machine_offline` | The machine's executor is not connected. | Wait for the Retry-After interval (2 seconds), then retry the same request; keep backing off while it persists (an offline device or BYO machine may stay offline). |
          *     | 409 | `conflict_error` | `media_session_closed` | The holder is no longer an admitted viewer of the running capture, or the capture is not running. | Open a new live media session. |
          *     | 409 | `conflict_error` | `media_starting` | The live-media capture has not started publishing yet; retry. | Retry the same request after a short delay. |
          *     | 409 | `conflict_error` | `no_control` | The holder holds no lease, or the control changed while the machine confirmed the renewal. | Re-read the resource, resolve the conflicting state, then send the request again. |
@@ -605,7 +605,7 @@ export interface paths {
          *     | 403 | `permission_error` | `permission_denied` | The credential cannot call this API. | Use a credential with the required role or access; retrying with the same credential will not help. |
          *     | 409 | `conflict_error` | `connections_unavailable` | This deployment does not serve live media. | Re-read the resource, resolve the conflicting state, then send the request again. |
          *     | 409 | `conflict_error` | `desktop_owner_replaced` | The session changed concurrently while the viewer's lease was ended; retry. | Retry the same request after a short delay. |
-         *     | 409 | `conflict_error` | `machine_offline` | The viewer holds control and the machine's executor is not connected to take it back. | Retry the same request after a short delay. |
+         *     | 409 | `conflict_error` | `machine_offline` | The viewer holds control and the machine's executor is not connected to take it back. | Wait for the Retry-After interval (2 seconds), then retry the same request; keep backing off while it persists (an offline device or BYO machine may stay offline). |
          *     | 409 | `conflict_error` | `media_session_closed` | The capture ended while the viewer's control lease was taken back. | Open a new live media session. |
          *     | 529 | `overloaded_error` | `control_unconfirmed` | The machine or media server did not acknowledge taking back the viewer's control lease; retry. | Retry the same request after a short delay. |
          *     | 529 | `overloaded_error` | `desktop_owner_moving` | The media server did not confirm the viewer's connection closed; the revocation is kept. Retry. | Retry with exponential backoff. |
@@ -2458,7 +2458,7 @@ export interface paths {
          *     | 400 | `invalid_request_error` | `workspace_id_conflict` | `bma-workspace-id` and `anthropic-workspace-id` name different workspaces. | Correct the request as the message describes and send it again; the same request will keep failing. |
          *     | 403 | `permission_error` | `permission_denied` | The credential cannot call this API, or the workspace role does not allow terminals. | Use a credential with the required role or access; retrying with the same credential will not help. |
          *     | 409 | `conflict_error` | `executor_rejected` | The session is stored closed but the machine's executor refused to end its PTY. | Read the message for the executor's reason, change what it names, then send the request again. |
-         *     | 409 | `conflict_error` | `machine_offline` | The session is stored closed but the machine's executor is not connected to end its PTY; retry the close. | Retry the same request after a short delay. |
+         *     | 409 | `conflict_error` | `machine_offline` | The session is stored closed but the machine's executor is not connected to end its PTY; retry the close. | Wait for the Retry-After interval (2 seconds), then retry the same request; keep backing off while it persists (an offline device or BYO machine may stay offline). |
          */
         post: operations["closeTerminalSession"];
         delete?: never;
@@ -2676,42 +2676,49 @@ export interface components {
          * @enum {string}
          */
         AgentMachineKind: "persistent" | "ephemeral";
+        /** @description A session's model override as reads show it; never the key. */
         AgentModelOverride: {
-            id: string;
-            agent_id: string;
-            session_id: string;
+            /** @description The provider model slug the session's turns use. */
             model: string;
+            /** @description The provider API the model is called with (`provider.api_format` of the override). */
             api_format: string;
-            api_variant?: string;
+            /** @description The provider dialect of that API (`provider.api_variant` of the override). */
+            api_variant: string;
+            /** @description The provider origin the model is called at. */
             base_url: string;
-            endpoint_path?: string;
+            /** @description The path of the provider endpoint, under `base_url`. */
+            endpoint_path: string;
             /** @description First 16 hex chars of sha256(key). */
             fingerprint: string;
-            /** @description Last 4 characters of the key, never the key. */
-            key_hint?: string;
-            /** @enum {string} */
-            status: "active" | "expired" | "revoked";
-            consume_after_turn?: boolean;
-            /** Format: date-time */
-            created_at: string;
+            /** @description Last 4 characters of the key, never the key; null when not recorded. */
+            key_hint: string | null;
+            /**
+             * @description Always `active`; an expired or revoked override reads as null.
+             * @enum {string}
+             */
+            status: "active";
+            /**
+             * Format: date-time
+             * @description When the override expires; null for a session-lifetime override.
+             */
+            expires_at: string | null;
             /** @description The override stays active until its session is archived. */
             expires_with_session: boolean;
             /**
              * Format: date-time
-             * @description Absent for a session-lifetime override.
+             * @description When the override was set.
              */
-            expires_at?: string | null;
-            /** Format: date-time */
-            revoked_at?: string;
+            created_at: string;
         };
         AgentModelOverrideInput: {
             /** @description Provider model slug (for example gpt-4.1-mini). */
             model: string;
+            /** @description The provider the model is called at; required with `model`. */
             provider?: components["schemas"]["AgentModelOverrideProvider"];
             /** @description Write-only. Never returned, logged, or emitted; encrypted at rest. */
             api_key?: string;
-            /** @default 3600 */
-            ttl_seconds: number;
+            /** @description Seconds the override stays active; omitted, it lasts as long as the session. */
+            ttl_seconds?: number;
             /**
              * @description Keep the override active until the session is archived instead of a TTL.
              * @default false
@@ -2725,15 +2732,23 @@ export interface components {
             auto_compact_window_tokens?: number;
         };
         AgentModelOverridePatch: {
+            /** @description A new provider model slug. */
             model?: string;
+            /** @description A new provider for the model. */
             provider?: components["schemas"]["AgentModelOverrideProvider"];
+            /** @description A new key. Write-only. Never returned, logged, or emitted; encrypted at rest. */
             api_key?: string;
+            /** @description A new lifetime in seconds, counted from this update. */
             ttl_seconds?: number;
         };
         AgentModelOverrideProvider: {
-            /** @enum {string} */
+            /**
+             * @description The provider API the model is called with.
+             * @enum {string}
+             */
             api_format: "openai-responses" | "openai-chat-completions" | "anthropic-messages";
             /**
+             * @description The provider dialect of that API; `openrouter` for OpenRouter.
              * @default default
              * @enum {string}
              */
@@ -2743,7 +2758,10 @@ export interface components {
              * @description HTTPS origin only; must not contain userinfo, query, fragment or a trailing slash. Private and link-local hosts are rejected by provider validation.
              */
             base_url: string;
-            /** @default /v1/chat/completions */
+            /**
+             * @description The path of the provider endpoint, under `base_url`.
+             * @default /v1/chat/completions
+             */
             endpoint_path: string;
         };
         /** @description Agent ID (`aprf_…`), as `/v1/agents` returns it. */
@@ -2782,6 +2800,15 @@ export interface components {
              * @constant
              */
             type: "api_key";
+            /**
+             * Format: date-time
+             * @description When the key last authenticated (at most a minute stale); null when it never has.
+             */
+            last_used_at?: string | null;
+            /** @description `member`: a key of the workspaces in `workspace_ids`; `admin`: a key of the whole organization. */
+            role?: string;
+            /** @description The workspaces (`proj_…`) a `member` key acts in; empty for an `admin` key. */
+            workspace_ids?: string[];
         };
         /** @description The actor that created an API key. */
         APIKeyCreatedBy: {
@@ -3663,15 +3690,18 @@ export interface components {
              */
             location?: "server" | "colocated" | "machine";
             machines?: components["schemas"]["PlacementMachineSelector"];
+            /** @description Soft preferences among the candidate machines for the brain. */
             prefer?: components["schemas"]["PlacementPreference"][];
         };
         /** @description Desktop defaults of an environment (`desktop`). */
         EnvironmentDesktop: {
+            /** @description The default wallpaper of the environment's new desktops; null when none is set. */
             wallpaper?: components["schemas"]["EnvironmentWallpaper"] | null;
         };
         /** @description Where the hands (the machine tools run on) come from. */
         EnvironmentHandsPlacement: {
             machines?: components["schemas"]["PlacementMachineSelector"];
+            /** @description Soft preferences among the candidate machines for the hands. */
             prefer?: components["schemas"]["PlacementPreference"][];
         };
         /** @description The brain of an environment (`harness`): it runs the environment's sessions whose session and agent name no brain. Same shape and values as the agent's, without `executor`. A session's brain is resolved when it is created: the session's `harness`, else the agent's, else the environment's, else the platform default; an omitted, null or `default` value names none (it inherits) and is never stored as a brain. */
@@ -3698,7 +3728,9 @@ export interface components {
         };
         /** @description Who runs on a persistent machine; sessions borrowing it run their turns one at a time and the rest wait. */
         EnvironmentMachineLease: {
+            /** @description The session whose turn runs on the machine now; null when none does. */
             session_id: string | null;
+            /** @description How many sessions wait for the machine. */
             queued_sessions: number;
         };
         /** @description Where an environment puts the brain and where the hands come from, and how the scheduler waits (`placement` on an environment). A change only affects sessions bound after it; a bound session keeps its machines. Not accepted (400 `invalid_request_error`) on an environment projected from a machine (`machine`), whose placement is derived. A `self_hosted` environment needs `hands.machines`; a `cloud` environment without it uses its own pool. Mixing cloud and BYO hands is 400. */
@@ -3787,7 +3819,9 @@ export interface components {
             capabilities?: ("shell" | "files" | "terminal" | "display" | "computer_use" | "session_files" | "chrome")[];
         };
         InputExecutionCapabilities: {
+            /** @description Whether an input may ask to plan before acting (`input_controls.mode` `plan` or `plan_with_skills`). */
             plan: boolean;
+            /** @description Whether an input may give the turn selected skill revisions (`input_controls.mode` `skills` or `plan_with_skills`). */
             selected_skills?: boolean;
         };
         /** @description Capabilities of explicitly selectable session overrides for a new session. These do not describe the profile default or any existing session. Currently only embedded:dsh is returned, based on the actual hosted executor. */
@@ -4390,7 +4424,10 @@ export interface components {
         };
         /** @description The project secret an MCP server authenticates with (`auth`); reads never return the secret. */
         MCPServerAuth: {
-            /** @enum {string} */
+            /**
+             * @description The kind of credential the secret holds: `bearer`, `oauth` or `sigv4` (AWS Signature Version 4, with `service` and `region`).
+             * @enum {string}
+             */
             type: "bearer" | "oauth" | "sigv4";
             secret_id: components["schemas"]["SecretID"];
             /** @description Required with `sigv4`, rejected otherwise. */
@@ -4661,6 +4698,7 @@ export interface components {
         PlacementPreference: {
             /** @description Candidates carrying all of these labels score `weight`; the weights of the matching preferences add up. */
             labels: string[];
+            /** @description The score a candidate carrying all `labels` gets, 1 to 100. */
             weight: number;
         };
         /** @description Project ID (proj_...). */
@@ -4724,15 +4762,21 @@ export interface components {
         SessionForkedFrom: {
             /** @description The source session. */
             session_id: string;
+            /** @description The source turn the fork includes last (`through_input_id` of the fork request), else null. */
             through_input_id: string | null;
+            /** @description The source turn the fork ends before (`before_input_id` of the fork request), else null. */
             before_input_id: string | null;
             /** @description The `sequence` of the last copied event in this session (0 for none); events up to it were inherited, a client draws its "forked here" divider after it. */
             inherited_through_sequence: number;
         };
         /** @description The session's brain (`harness`). On create it overrides the agent's brain for this session (same values as the agent's; `placement` is not accepted); on read it adds where the environment runs the brain. */
         SessionHarness: {
-            /** @enum {string} */
+            /**
+             * @description The kind of brain, as an agent's `harness.kind`.
+             * @enum {string}
+             */
             kind: "default" | "embedded" | "acp" | "executor";
+            /** @description The embedded or ACP agent, or the external executor, as an agent's `harness.agent`. */
             agent?: string;
             /** @description Where the environment runs an `acp` brain, derived from the environment and read only; `sandbox` for a cloud environment. An `embedded` brain always runs on the server and has none. */
             placement?: string;
@@ -4752,7 +4796,9 @@ export interface components {
         };
         /** @description Per-session choice of machines (`placement` on session create). Each machine must be among the environment's candidates, else 400 `invalid_request_error` with `error.code` `placement_unsatisfiable`; an unknown or ungranted machine is 404 `not_found_error`. Omitted: the scheduler chooses. A BYO hands machine whose owner has not allowed a remote brain, with the brain on another machine, is 403 `permission_error` with `error.code` `remote_brain_not_allowed` (a platform-hosted brain is not restricted by that switch). */
         SessionPlacementRequest: {
+            /** @description The machine to run the brain on. */
             brain?: components["schemas"]["SessionPlacementMachine"];
+            /** @description The machine to run the tools on. */
             hands?: components["schemas"]["SessionPlacementMachine"];
         };
         /** @description Where one role of the session is bound, and the role's own status. The values are those of the role's `session.placement` events. */
@@ -4779,8 +4825,12 @@ export interface components {
         };
         /** @description What a session's turn waits for (`waiting` on a session response): `desktop_in_use` is the desktop of `machine_id`, held by another session's turn. */
         SessionWaiting: {
-            /** @enum {string} */
+            /**
+             * @description What the turn waits for; `desktop_in_use`: the desktop of `machine_id` is held by another session.
+             * @enum {string}
+             */
             reason: "desktop_in_use";
+            /** @description The machine whose desktop the turn waits for. */
             machine_id: string;
             /** @description The session whose turn holds the desktop; null while it is handed to the next waiter. */
             holder_session_id: string | null;
@@ -4958,11 +5008,17 @@ export interface components {
         };
         /** @description A session file a tool call created (`agent.tool_result.files`), for example an image of the platform tool `generate_image`. Read it with `GET /v1/files/{file_id}/content`. */
         ToolResultFile: {
+            /** @description The file (`file_…`). */
             file_id: string;
+            /** @description The file name. */
             filename: string;
+            /** @description The media type of the content, for example `image/png`. */
             media_type: string;
+            /** @description Size of the content in bytes. */
             size_bytes: number;
+            /** @description Width in pixels (images only). */
             width?: number;
+            /** @description Height in pixels (images only). */
             height?: number;
             /** @description The model that generated the file (generated files only). */
             model?: string;

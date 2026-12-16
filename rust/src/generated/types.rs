@@ -245,6 +245,15 @@ pub struct APIKey {
     ///
     /// For API Keys, this is always `"api_key"`.
     pub r#type: tags::ApiKey,
+    /// When the key last authenticated (at most a minute stale); null when it never has.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_used_at: Option<String>,
+    /// `member`: a key of the workspaces in `workspace_ids`; `admin`: a key of the whole organization.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub role: Option<String>,
+    /// The workspaces (`proj_…`) a `member` key acts in; empty for an `admin` key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub workspace_ids: Option<Vec<String>>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -423,6 +432,21 @@ pub struct Agent {
     pub updated_at: String,
     /// Current version of the agent, starting at 1; it grows by one with each update that changes the agent.
     pub version: f64,
+    /// The agent's non-default brain; omitted for the platform brain.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub harness: Option<AgentHarness>,
+    /// The agent's hands requirements; omitted when there are none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub requirements: Option<AgentRequirements>,
+    /// Property of an entry of `mcp_servers[]`; the secret reference, never the secret.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub auth: Option<MCPServerAuth>,
+    /// Separately advertises input controls available when a NEW session explicitly overrides the default kernel with embedded:dsh. This is not the current profile default or an existing session capability, and never authorizes input acceptance or dispatch. A client must freeze the chosen override at creation.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub harness_capabilities: Option<InputSessionHarnessCapabilities>,
+    /// The input controls a session of this agent's own harness accepts (only the hosted embedded:dsh accepts any). Served for the current version only, not for retrieve with an earlier version or the versions list.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub input_capabilities: Option<InputExecutionCapabilities>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -502,6 +526,15 @@ pub struct AgentCreateParams {
     /// Tools of the agent: `agent_toolset_20260401` (built-in tools; `read`, `glob` and `grep` cannot be enabled, files are read and searched through `bash`), `mcp_toolset` entries naming a server of `mcp_servers`, and `custom` tools run by the client. BMA also accepts `image_generation_20261201`, which enables image generation. A later toolset of the same kind or server replaces an earlier one; a repeated custom tool name keeps the first. Null is the same as omitting it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tools: Option<Vec<AgentCreateParamsToolsItem>>,
+    /// The brain for the agent. Omitted keeps the current one on update; changing it creates a new agent version.
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
+    pub harness: Option<Option<AgentHarness>>,
+    /// What the agent requires of its hands machine (`hands.os`, `hands.capabilities`), checked against the environment's candidates when a session is created. A constraint, never a location. Omitted keeps the current value on update, null clears it; a change creates a new agent version.
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
+    pub requirements: Option<Option<AgentRequirements>>,
+    /// Property of an entry of `mcp_servers[]`. The project secret the MCP server authenticates with.
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
+    pub auth: Option<Option<MCPServerAuth>>,
 }
 
 /// Model of the agent: a model ID string, or an object with `id` and optional `effort` (`low`, `medium`, `high`, `xhigh` or `max`, as a string or `{"type": ...}`). `speed` may only be `standard` or null, and `inference_geo` must be omitted or null; other members are rejected. The model must be available to the workspace.
@@ -537,15 +570,9 @@ pub struct AgentCustomToolUseEvent {
     /// When set, this event was cross-posted from a subagent's thread to surface its custom tool use on the primary thread's stream. Empty on the thread's own events. Informational only: the server routes the matching `user.custom_tool_result` by `custom_tool_use_id`, so clients do not send it back.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub session_thread_id: Option<String>,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -625,15 +652,9 @@ pub struct AgentMCPToolResultEvent {
     /// Whether the tool execution resulted in an error.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub is_error: Option<bool>,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -673,19 +694,22 @@ pub struct AgentMCPToolUseEvent {
     /// When set, this event was cross-posted from a subagent's thread to surface its permission request on the primary thread's stream. Empty on the thread's own events. Informational only: the server routes the matching `user.tool_confirmation` by `tool_use_id`, so clients do not send it back.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub session_thread_id: Option<String>,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
+    /// Property of an `agent.tool_use` or `agent.mcp_tool_use` whose `evaluated_permission` is `ask`: the scopes its `user.tool_confirmation` may name, `once` and `session`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
+    pub scopes: Option<Vec<AgentMCPToolUseEventScopesItem>>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
 }
+
+string_enum! {
+AgentMCPToolUseEventScopesItem {
+    Once = "once",
+    Session = "session",
+} }
 
 string_enum! {
 /// Persistent machines are kept for a person and never deleted for being idle; ephemeral machines serve turns and are deleted after their idle window.
@@ -705,15 +729,12 @@ pub struct AgentMessageEvent {
     pub processed_at: String,
     /// Always `agent.message`.
     pub r#type: tags::AgentMessage,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
+    /// Property of an `agent.message` the platform writes to tell the user what happened to the session's runtime: `harness_context_lost` (the earlier conversation context could not be restored), `harness_context_rebuilt` (the context was rebuilt from the session history) or `machine_replaced` (the session's machine was replaced). Absent on the agent's own messages.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
+    pub user_notice: Option<AgentMessageEventUserNotice>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -727,6 +748,14 @@ pub enum AgentMessageEventContentItem {
     Unknown(serde_json::Value),
 }
 
+string_enum! {
+/// Property of an `agent.message` the platform writes to tell the user what happened to the session's runtime: `harness_context_lost` (the earlier conversation context could not be restored), `harness_context_rebuilt` (the context was rebuilt from the session history) or `machine_replaced` (the session's machine was replaced). Absent on the agent's own messages.
+AgentMessageEventUserNotice {
+    HarnessContextLost = "harness_context_lost",
+    HarnessContextRebuilt = "harness_context_rebuilt",
+    MachineReplaced = "machine_replaced",
+} }
+
 /// The `agent.message` an `event_start` previews.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct AgentMessagePreview {
@@ -739,34 +768,33 @@ pub struct AgentMessagePreview {
     pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
+/// A session's model override as reads show it; never the key.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AgentModelOverride {
-    pub id: String,
-    pub agent_id: String,
-    pub session_id: String,
+    /// The provider model slug the session's turns use.
     pub model: String,
+    /// The provider API the model is called with (`provider.api_format` of the override).
     pub api_format: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub api_variant: Option<String>,
+    /// The provider dialect of that API (`provider.api_variant` of the override).
+    pub api_variant: String,
+    /// The provider origin the model is called at.
     pub base_url: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub endpoint_path: Option<String>,
+    /// The path of the provider endpoint, under `base_url`.
+    pub endpoint_path: String,
     /// First 16 hex chars of sha256(key).
     pub fingerprint: String,
-    /// Last 4 characters of the key, never the key.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// Last 4 characters of the key, never the key; null when not recorded.
+    #[serde(default)]
     pub key_hint: Option<String>,
+    /// Always `active`; an expired or revoked override reads as null.
     pub status: AgentModelOverrideStatus,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub consume_after_turn: Option<bool>,
-    pub created_at: String,
+    /// When the override expires; null for a session-lifetime override.
+    #[serde(default)]
+    pub expires_at: Option<String>,
     /// The override stays active until its session is archived.
     pub expires_with_session: bool,
-    /// Absent for a session-lifetime override.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub expires_at: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub revoked_at: Option<String>,
+    /// When the override was set.
+    pub created_at: String,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -776,11 +804,13 @@ pub struct AgentModelOverride {
 pub struct AgentModelOverrideInput {
     /// Provider model slug (for example gpt-4.1-mini).
     pub model: String,
+    /// The provider the model is called at; required with `model`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub provider: Option<AgentModelOverrideProvider>,
     /// Write-only. Never returned, logged, or emitted; encrypted at rest.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub api_key: Option<String>,
+    /// Seconds the override stays active; omitted, it lasts as long as the session.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ttl_seconds: Option<i64>,
     /// Keep the override active until the session is archived instead of a TTL.
@@ -795,41 +825,40 @@ pub struct AgentModelOverrideInput {
     /// Compact the session as if the context window were this size, to bound per-turn cost and latency on large-window models. Must not exceed the context window.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub auto_compact_window_tokens: Option<i64>,
-    /// Members the contract does not declare on this object (BMA additions, newer fields).
-    #[serde(flatten)]
-    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct AgentModelOverridePatch {
+    /// A new provider model slug.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub model: Option<String>,
+    /// A new provider for the model.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub provider: Option<AgentModelOverrideProvider>,
+    /// A new key. Write-only. Never returned, logged, or emitted; encrypted at rest.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub api_key: Option<String>,
+    /// A new lifetime in seconds, counted from this update.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ttl_seconds: Option<i64>,
-    /// Members the contract does not declare on this object (BMA additions, newer fields).
-    #[serde(flatten)]
-    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AgentModelOverrideProvider {
+    /// The provider API the model is called with.
     pub api_format: AgentModelOverrideProviderApiFormat,
+    /// The provider dialect of that API; `openrouter` for OpenRouter.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub api_variant: Option<AgentModelOverrideProviderApiVariant>,
     /// HTTPS origin only; must not contain userinfo, query, fragment or a trailing slash. Private and link-local hosts are rejected by provider validation.
     pub base_url: String,
+    /// The path of the provider endpoint, under `base_url`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub endpoint_path: Option<String>,
-    /// Members the contract does not declare on this object (BMA additions, newer fields).
-    #[serde(flatten)]
-    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 string_enum! {
+/// The provider API the model is called with.
 AgentModelOverrideProviderApiFormat {
     OpenaiResponses = "openai-responses",
     OpenaiChatCompletions = "openai-chat-completions",
@@ -837,16 +866,16 @@ AgentModelOverrideProviderApiFormat {
 } }
 
 string_enum! {
+/// The provider dialect of that API; `openrouter` for OpenRouter.
 AgentModelOverrideProviderApiVariant {
     Default = "default",
     Openrouter = "openrouter",
 } }
 
 string_enum! {
+/// Always `active`; an expired or revoked override reads as null.
 AgentModelOverrideStatus {
     Active = "active",
-    Expired = "expired",
-    Revoked = "revoked",
 } }
 
 /// Specification for an Agent. Provide a specific `version` or use the short-form `agent="agent_id"` for the most recent version
@@ -920,15 +949,9 @@ pub struct AgentThinkingEvent {
     pub processed_at: String,
     /// Always `agent.thinking`.
     pub r#type: tags::AgentThinking,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -955,15 +978,9 @@ pub struct AgentThreadContextCompactedEvent {
     pub processed_at: String,
     /// Always `agent.thread_context_compacted`.
     pub r#type: tags::AgentThreadContextCompacted,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -985,15 +1002,9 @@ pub struct AgentThreadMessageReceivedEvent {
     /// Name of the callable agent this message came from. Absent when received from the primary agent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub from_agent_name: Option<String>,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -1025,15 +1036,9 @@ pub struct AgentThreadMessageSentEvent {
     /// Name of the callable agent this message was sent to. Absent when sent to the primary agent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub to_agent_name: Option<String>,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -1138,15 +1143,12 @@ pub struct AgentToolResultEvent {
     /// Whether the tool execution resulted in an error.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub is_error: Option<bool>,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
+    /// Property of an `agent.tool_result` event. The session files the call created (the images of the platform tool `generate_image`), so a client shows them with the call. Absent when it created none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
+    pub files: Option<Vec<ToolResultFile>>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -1184,19 +1186,22 @@ pub struct AgentToolUseEvent {
     /// When set, this event was cross-posted from a subagent's thread to surface its permission request on the primary thread's stream. Empty on the thread's own events. Informational only: the server routes the matching `user.tool_confirmation` or `user.tool_result` by `tool_use_id`, so clients do not send it back.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub session_thread_id: Option<String>,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
+    /// Property of an `agent.tool_use` or `agent.mcp_tool_use` whose `evaluated_permission` is `ask`: the scopes its `user.tool_confirmation` may name, `once` and `session`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
+    pub scopes: Option<Vec<AgentToolUseEventScopesItem>>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
 }
+
+string_enum! {
+AgentToolUseEventScopesItem {
+    Once = "once",
+    Session = "session",
+} }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
@@ -1312,6 +1317,15 @@ pub struct AgentUpdateParams {
     /// The version the update is based on, an integer of at least 1 (from a create, retrieve or update answer). When it is not the agent's current version the update fails with 409. Omit it to update unconditionally.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub version: Option<f64>,
+    /// The brain for the agent. Omitted keeps the current one on update; changing it creates a new agent version.
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
+    pub harness: Option<Option<AgentHarness>>,
+    /// What the agent requires of its hands machine (`hands.os`, `hands.capabilities`), checked against the environment's candidates when a session is created. A constraint, never a location. Omitted keeps the current value on update, null clears it; a change creates a new agent version.
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
+    pub requirements: Option<Option<AgentRequirements>>,
+    /// Property of an entry of `mcp_servers[]`. The project secret the MCP server authenticates with.
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
+    pub auth: Option<Option<MCPServerAuth>>,
 }
 
 /// Model: a model ID string, or an object with `id` and optional `effort` (`low`, `medium`, `high`, `xhigh` or `max`). With the same `id` and no `effort`, the stored effort is kept. `speed` may only be `standard` or null and `inference_geo` must be omitted or null. Omit to keep the model; it cannot be cleared.
@@ -2487,6 +2501,9 @@ pub struct CustomSkill {
     pub r#type: tags::Custom,
     /// The skill version the session uses (`skr_` ID), resolved when the session was created.
     pub version: String,
+    /// Property of each skill reference of an agent (also the agent of a session); the same value as `skill_id`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -2724,15 +2741,6 @@ pub struct DeltaEvent {
     pub event_id: String,
     /// Always `event_delta`.
     pub r#type: tags::EventDelta,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -3404,6 +3412,21 @@ pub struct Environment {
     /// Always `organization` on BMA. It grants no wider visibility: an environment is visible only in the workspace that owns it, and a machine only in the workspaces it is granted to.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scope: Option<EnvironmentScope>,
+    /// Desktop defaults of the environment.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub desktop: Option<EnvironmentDesktop>,
+    /// The machine pool behind a cloud environment (read-only). On the legacy stack an environment is its pool, so it equals the environment `id`; use it as `{machine_pool_id}` of `/v1/machine_pools/{machine_pool_id}`. Absent on an environment projected from a machine (`machine`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub machine_pool_id: Option<MachinePoolID>,
+    /// The environment's brain; omitted when it uses the platform default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub harness: Option<EnvironmentHarness>,
+    /// The placement the environment declares; omitted when it declares none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub placement: Option<EnvironmentPlacement>,
+    /// Present on an environment projected from a machine (read-only, no writes); absent on a cloud environment.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub machine: Option<EnvironmentMachine>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -3417,6 +3440,7 @@ pub struct EnvironmentBrainPlacement {
     pub location: Option<EnvironmentBrainPlacementLocation>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub machines: Option<PlacementMachineSelector>,
+    /// Soft preferences among the candidate machines for the brain.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub prefer: Option<Vec<PlacementPreference>>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
@@ -3457,6 +3481,15 @@ pub struct EnvironmentCreateParams {
     /// Optional. Only `organization` (or null) is accepted; `account` is rejected with `invalid_request`. Either way the environment belongs to the workspace the request acts in.
     #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
     pub scope: Option<Option<EnvironmentCreateParamsScope>>,
+    /// Desktop defaults of the environment, such as the wallpaper of new desktops.
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
+    pub desktop: Option<Option<EnvironmentDesktop>>,
+    /// The brain of the environment's sessions whose session and agent name none. Omitted keeps the current value on update; null or kind `default` clears it (the platform default applies); rejected on an environment projected from a machine. A change only affects sessions created after it.
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
+    pub harness: Option<Option<EnvironmentHarness>>,
+    /// Where the environment puts the brain and where the hands come from, and the scheduling timeouts. Omitted keeps the current value on update, null clears it (the brain location is then derived again); rejected on an environment projected from a machine.
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
+    pub placement: Option<Option<EnvironmentPlacement>>,
 }
 
 /// The configuration: a `cloud` or `self_hosted` object with its `type`. Omitted or null creates a `cloud` environment with `unrestricted` networking and no packages.
@@ -3490,6 +3523,7 @@ pub struct EnvironmentDeleteResponse {
 /// Desktop defaults of an environment (`desktop`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct EnvironmentDesktop {
+    /// The default wallpaper of the environment's new desktops; null when none is set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wallpaper: Option<EnvironmentWallpaper>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
@@ -3502,6 +3536,7 @@ pub struct EnvironmentDesktop {
 pub struct EnvironmentHandsPlacement {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub machines: Option<PlacementMachineSelector>,
+    /// Soft preferences among the candidate machines for the hands.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub prefer: Option<Vec<PlacementPreference>>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
@@ -3574,8 +3609,10 @@ pub struct EnvironmentMachine {
 /// Who runs on a persistent machine; sessions borrowing it run their turns one at a time and the rest wait.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct EnvironmentMachineLease {
+    /// The session whose turn runs on the machine now; null when none does.
     #[serde(default)]
     pub session_id: Option<String>,
+    /// How many sessions wait for the machine.
     pub queued_sessions: i64,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
@@ -3634,6 +3671,15 @@ pub struct EnvironmentUpdateParams {
     /// Only `organization` (or null) is accepted, and it changes nothing; `account` is rejected with `invalid_request`.
     #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
     pub scope: Option<Option<EnvironmentUpdateParamsScope>>,
+    /// Desktop defaults of the environment, such as the wallpaper of new desktops.
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
+    pub desktop: Option<Option<EnvironmentDesktop>>,
+    /// The brain of the environment's sessions whose session and agent name none. Omitted keeps the current value on update; null or kind `default` clears it (the platform default applies); rejected on an environment projected from a machine. A change only affects sessions created after it.
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
+    pub harness: Option<Option<EnvironmentHarness>>,
+    /// Where the environment puts the brain and where the hands come from, and the scheduling timeouts. Omitted keeps the current value on update, null clears it (the brain location is then derived again); rejected on an environment projected from a machine.
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
+    pub placement: Option<Option<EnvironmentPlacement>>,
 }
 
 /// New configuration, with its `type`. Omitted or null keeps the current one. Inside a `cloud` config an omitted or null `networking` or `packages` keeps the current value when the environment is already `cloud` (a switch from `self_hosted` starts from `unrestricted` networking and no packages); a sent one replaces it entirely.
@@ -3712,15 +3758,6 @@ pub struct Error {
     /// ID of the request, to quote when reporting a problem.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub request_id: Option<String>,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -3875,6 +3912,15 @@ pub struct FileMetadata {
     /// When the file expires, as an RFC 3339 timestamp in UTC: the upload time plus `expires_in_seconds`. After it the bytes can no longer be downloaded; the metadata stays readable for 30 more days. null when the file does not expire.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expires_at: Option<String>,
+    /// On the session outputs of a list with scope_id: true when the final reply of a turn names it by its path or file name and this is the version that turn left on the machine (also when its upload landed after the reply; for a path the turn's machine reported nothing for, a version stored no later than the reply), false otherwise. Omitted on other files and on lists without scope_id.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub delivered: Option<bool>,
+    /// Lowercase hex SHA-256 of the file content, when known. Replaces the unprefixed `sha256` (removed 11-12; the official FileMetadata has no digest).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sha256: Option<String>,
+    /// The file's labels (set with the X-Bma-File-Metadata upload header, filtered with the `metadata` list parameter); `{}` when unlabeled. Replaces the unprefixed `metadata` (removed 11-12).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub metadata: Option<FileLabels>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -4174,7 +4220,9 @@ pub enum ImageBlockSource {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct InputExecutionCapabilities {
+    /// Whether an input may ask to plan before acting (`input_controls.mode` `plan` or `plan_with_skills`).
     pub plan: bool,
+    /// Whether an input may give the turn selected skill revisions (`input_controls.mode` `skills` or `plan_with_skills`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub selected_skills: Option<bool>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
@@ -4576,6 +4624,7 @@ MCPOAuthAuthorizationStatus {
 /// The project secret an MCP server authenticates with (`auth`); reads never return the secret.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct MCPServerAuth {
+    /// The kind of credential the secret holds: `bearer`, `oauth` or `sigv4` (AWS Signature Version 4, with `service` and `region`).
     pub r#type: MCPServerAuthType,
     pub secret_id: SecretID,
     /// Required with `sigv4`, rejected otherwise.
@@ -4590,6 +4639,7 @@ pub struct MCPServerAuth {
 }
 
 string_enum! {
+/// The kind of credential the secret holds: `bearer`, `oauth` or `sigv4` (AWS Signature Version 4, with `service` and `region`).
 MCPServerAuthType {
     Bearer = "bearer",
     Oauth = "oauth",
@@ -6261,7 +6311,7 @@ pub struct ModelGrantDeleted {
     pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
-/// A model the caller may use. Besides the fields below, BMA answers `allowed_fallback_models` (always an empty list: no fallback model is declared).
+/// A model the caller may use.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ModelInfo {
     /// The model's id: the name agents, sessions and model calls use. A platform catalog id, or the id of one of the organization's own models.
@@ -6294,6 +6344,9 @@ pub struct ModelInfo {
     ///
     /// For Models, this is always `"model"`.
     pub r#type: tags::Model,
+    /// The models a request may fall back to; always an empty list (BMA declares no fallback model).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub allowed_fallback_models: Option<Vec<String>>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -6360,6 +6413,9 @@ pub struct ModelListResponse {
     /// ID of the last item of this page; null when the page is empty.
     #[serde(default)]
     pub last_id: Option<String>,
+    /// The models a request may fall back to; always an empty list (BMA declares no fallback model).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub allowed_fallback_models: Option<Vec<String>>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -7502,6 +7558,7 @@ pub struct PlacementMachineSelector {
 pub struct PlacementPreference {
     /// Candidates carrying all of these labels score `weight`; the weights of the matching preferences add up.
     pub labels: Vec<String>,
+    /// The score a candidate carrying all `labels` gets, 1 to 100.
     pub weight: i64,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
@@ -8003,6 +8060,27 @@ pub struct Session {
     /// The deployment whose run created the session; null for sessions created through this API.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub deployment_id: Option<String>,
+    /// The active override metadata (without the key) or null; omitted by list and by deployments that cannot read overrides.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model_override: Option<AgentModelOverride>,
+    /// The session's executor turn settings; omitted when it has none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub executor_config: Option<SessionExecutorConfig>,
+    /// The session's non-default brain with where its environment runs it; omitted for the platform brain.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub harness: Option<SessionHarness>,
+    /// Where the session's brain and hands are bound and whether each is waiting; omitted for a session created without a placement.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub placement: Option<SessionPlacement>,
+    /// Present on a session created by POST /v1/sessions/{session_id}/fork (read-only); omitted otherwise. A fork copies the conversation only, never files.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub forked_from: Option<SessionForkedFrom>,
+    /// Present while the session's turn waits for the desktop of a machine (its status stays running). Sessions on one machine run concurrently; a machine's desktop is used by one turn at a time, taken at the turn's first computer use call and held until that turn ends. Omitted when the session does not wait.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub waiting: Option<SessionWaiting>,
+    /// The input controls this session's executor accepts (only the hosted embedded:dsh accepts any). Not on list items.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub input_capabilities: Option<InputExecutionCapabilities>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -8118,6 +8196,18 @@ pub struct SessionCreateParams {
     /// Vaults (`vlt_` IDs) whose credentials the session's agent uses, at most 50, distinct, first vault first. Each must exist in the workspace and not be archived.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vault_ids: Option<Vec<String>>,
+    /// The one shape of a session model override. On create it needs `model` and lasts for the session (`expires_with_session` defaults to true unless `ttl_seconds` is sent); it replaces the deprecated `agent.model.api_url/api_key/api_format/context_window_tokens/max_output_tokens/auto_compact_window_tokens`, which are still accepted (answered with `Deprecation` and a `Link ... rel="successor-version"` header) but cannot be combined with it. On update, an object with `model` replaces the override; an object without `model` patches it; null revokes it. `api_key` is write-only.
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
+    pub model_override: Option<Option<SessionCreateParamsModelOverride>>,
+    /// The session's executor turn settings (`cwd`, `thinking_level`, BYO-only `model`), passed as they are in the `config` of every turn of a brain that runs in an executor. Omitted keeps them on update, an object replaces them as a whole, null clears them.
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
+    pub executor_config: Option<Option<SessionExecutorConfig>>,
+    /// Overrides the brain for this session; omitted, null or kind `default` inherits (the agent's, else the environment's, else the platform default). `placement` is derived from the environment and is not accepted.
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
+    pub harness: Option<Option<SessionHarness>>,
+    /// Chooses the brain and hands machine for this session among the environment's candidates; omitted lets the scheduler choose.
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
+    pub placement: Option<Option<SessionPlacementRequest>>,
 }
 
 /// The agent the session runs: its `aprf_` ID (its latest version), `{"type": "agent", "id", "version"}` to pin a version, or `{"type": "agent_with_overrides", ...}`, whose `model`, `system` and `skills` replace the agent's for this session only. Its `tools` and `mcp_servers` may only be `[]` (clear the list for this session); any other list is refused.
@@ -8134,6 +8224,15 @@ pub enum SessionCreateParamsAgent {
 pub enum SessionCreateParamsInitialEventsItem {
     UserDefineOutcomeEventParams(UserDefineOutcomeEventParams),
     UserMessageEventParams(UserMessageEventParams),
+    Unknown(serde_json::Value),
+}
+
+/// The one shape of a session model override. On create it needs `model` and lasts for the session (`expires_with_session` defaults to true unless `ttl_seconds` is sent); it replaces the deprecated `agent.model.api_url/api_key/api_format/context_window_tokens/max_output_tokens/auto_compact_window_tokens`, which are still accepted (answered with `Deprecation` and a `Link ... rel="successor-version"` header) but cannot be combined with it. On update, an object with `model` replaces the override; an object without `model` patches it; null revokes it. `api_key` is write-only.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum SessionCreateParamsModelOverride {
+    AgentModelOverrideInput(AgentModelOverrideInput),
+    AgentModelOverridePatch(AgentModelOverridePatch),
     Unknown(serde_json::Value),
 }
 
@@ -8155,15 +8254,9 @@ pub struct SessionDeletedEvent {
     pub processed_at: String,
     /// Always `session.deleted`.
     pub r#type: tags::SessionDeleted2,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -8190,15 +8283,9 @@ pub struct SessionErrorEvent {
     pub processed_at: String,
     /// Always `session.error`.
     pub r#type: tags::SessionError,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -8441,8 +8528,10 @@ pub struct SessionExecutorRevocation {
 pub struct SessionForkedFrom {
     /// The source session.
     pub session_id: String,
+    /// The source turn the fork includes last (`through_input_id` of the fork request), else null.
     #[serde(default)]
     pub through_input_id: Option<String>,
+    /// The source turn the fork ends before (`before_input_id` of the fork request), else null.
     #[serde(default)]
     pub before_input_id: Option<String>,
     /// The `sequence` of the last copied event in this session (0 for none); events up to it were inherited, a client draws its "forked here" divider after it.
@@ -8455,7 +8544,9 @@ pub struct SessionForkedFrom {
 /// The session's brain (`harness`). On create it overrides the agent's brain for this session (same values as the agent's; `placement` is not accepted); on read it adds where the environment runs the brain.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SessionHarness {
+    /// The kind of brain, as an agent's `harness.kind`.
     pub kind: SessionHarnessKind,
+    /// The embedded or ACP agent, or the external executor, as an agent's `harness.agent`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub agent: Option<String>,
     /// Where the environment runs an `acp` brain, derived from the environment and read only; `sandbox` for a cloud environment. An `embedded` brain always runs on the server and has none.
@@ -8467,6 +8558,7 @@ pub struct SessionHarness {
 }
 
 string_enum! {
+/// The kind of brain, as an agent's `harness.kind`.
 SessionHarnessKind {
     Default = "default",
     Embedded = "embedded",
@@ -8652,7 +8744,7 @@ pub struct SessionPlacementEvent {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub processed_at: Option<String>,
     pub role: SessionPlacementEventRole,
-    /// `bound`: a machine was chosen. `queued`: no candidate is available now (`reason` says why). `rebound`: pool hands were lost and replaced from the same pool (the user directory and session files are restored from the session's home backup; processes and memory state are not). `released`: the binding ended. `failed`: no binding is possible any more (see the matching `session.error`).
+    /// `bound`: a machine was chosen. `queued`: no candidate is available now (`reason` says why). `rebound`: pool hands were lost and replaced from the same pool (the user directory and session files are restored from the session's home backup; processes and memory state are not). A machine the pool's lifecycle policy deleted (`reason` `machine_reclaimed`) has no backup: its files are gone, and an `agent.message` with `user_notice` `machine_replaced` tells the user. `released`: the binding ended. `failed`: no binding is possible any more (see the matching `session.error`).
     pub outcome: SessionPlacementEventOutcome,
     /// The machine concerned; null for a platform-hosted brain.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -8672,7 +8764,7 @@ pub struct SessionPlacementEvent {
 }
 
 string_enum! {
-/// `bound`: a machine was chosen. `queued`: no candidate is available now (`reason` says why). `rebound`: pool hands were lost and replaced from the same pool (the user directory and session files are restored from the session's home backup; processes and memory state are not). `released`: the binding ended. `failed`: no binding is possible any more (see the matching `session.error`).
+/// `bound`: a machine was chosen. `queued`: no candidate is available now (`reason` says why). `rebound`: pool hands were lost and replaced from the same pool (the user directory and session files are restored from the session's home backup; processes and memory state are not). A machine the pool's lifecycle policy deleted (`reason` `machine_reclaimed`) has no backup: its files are gone, and an `agent.message` with `user_notice` `machine_replaced` tells the user. `released`: the binding ended. `failed`: no binding is possible any more (see the matching `session.error`).
 SessionPlacementEventOutcome {
     Bound = "bound",
     Queued = "queued",
@@ -8696,21 +8788,17 @@ SessionPlacementEventType {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SessionPlacementMachine {
     pub machine_id: MachineID,
-    /// Members the contract does not declare on this object (BMA additions, newer fields).
-    #[serde(flatten)]
-    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Per-session choice of machines (`placement` on session create). Each machine must be among the environment's candidates, else 400 `invalid_request_error` with `error.code` `placement_unsatisfiable`; an unknown or ungranted machine is 404 `not_found_error`. Omitted: the scheduler chooses. A BYO hands machine whose owner has not allowed a remote brain, with the brain on another machine, is 403 `permission_error` with `error.code` `remote_brain_not_allowed` (a platform-hosted brain is not restricted by that switch).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct SessionPlacementRequest {
+    /// The machine to run the brain on.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub brain: Option<SessionPlacementMachine>,
+    /// The machine to run the tools on.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hands: Option<SessionPlacementMachine>,
-    /// Members the contract does not declare on this object (BMA additions, newer fields).
-    #[serde(flatten)]
-    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Where one role of the session is bound, and the role's own status. The values are those of the role's `session.placement` events.
@@ -8910,15 +8998,40 @@ pub struct SessionStatusIdleEvent {
     pub stop_reason: SessionStatusIdleEventStopReason,
     /// Always `session.status_idle`.
     pub r#type: tags::SessionStatusIdle,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
+    /// Property of a `session.status_idle` event: how the turn that ended went, `completed`, `canceled` (interrupted) or `failed` (it ended with an error; a `session.error` precedes the idle). BMA writes the idle event of a turn without `stop_details`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
+    pub turn_outcome: Option<SessionStatusIdleEventTurnOutcome>,
+    /// Property of a `session.status_idle` event that ends a turn whose final reply was cut at its output limit (`stop_reason` `end_turn`): `output_limit_reached`. Absent otherwise.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
+    /// Property of the `session.status_idle` event whose `stop_reason` is `requires_action`: the waiting permission prompts, one per call in `stop_reason.event_ids` that waits for a `user.tool_confirmation`, in that order. `id` is the prompt's ID, `tool_use_id` the call it asks about; `tool_name`, `machine_id` and `expires_at` are present when known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub interactions: Option<Vec<SessionStatusIdleEventInteractionsItem>>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct SessionStatusIdleEventInteractionsItem {
+    /// The ID of the permission prompt.
+    pub id: String,
+    /// The tool call the prompt asks about.
+    pub tool_use_id: String,
+    /// The name of the tool called.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tool_name: Option<String>,
+    /// The machine the call runs on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub machine_id: Option<String>,
+    /// When the prompt was opened.
+    pub created_at: String,
+    /// When the prompt expires unanswered.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expires_at: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -8936,6 +9049,14 @@ pub enum SessionStatusIdleEventStopReason {
     Unknown(serde_json::Value),
 }
 
+string_enum! {
+/// Property of a `session.status_idle` event: how the turn that ended went, `completed`, `canceled` (interrupted) or `failed` (it ended with an error; a `session.error` precedes the idle). BMA writes the idle event of a turn without `stop_details`.
+SessionStatusIdleEventTurnOutcome {
+    Completed = "completed",
+    Canceled = "canceled",
+    Failed = "failed",
+} }
+
 /// Indicates the session is recovering from an error state and is rescheduled for execution.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct SessionStatusRescheduledEvent {
@@ -8945,15 +9066,9 @@ pub struct SessionStatusRescheduledEvent {
     pub processed_at: String,
     /// Always `session.status_rescheduled`.
     pub r#type: tags::SessionStatusRescheduled,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -8968,15 +9083,9 @@ pub struct SessionStatusRunningEvent {
     pub processed_at: String,
     /// Always `session.status_running`.
     pub r#type: tags::SessionStatusRunning,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -8991,15 +9100,9 @@ pub struct SessionStatusTerminatedEvent {
     pub processed_at: String,
     /// Always `session.status_terminated`.
     pub r#type: tags::SessionStatusTerminated,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -9070,15 +9173,9 @@ pub struct SessionThreadCreatedEvent {
     /// Identifier of the workflow run that created the thread, or `null` for any other thread.
     #[serde(default)]
     pub workflow_run_id: Option<String>,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -9102,15 +9199,9 @@ pub struct SessionThreadStatusIdleEvent {
     pub stop_reason: SessionThreadStatusIdleEventStopReason,
     /// Always `session.thread_status_idle`.
     pub r#type: tags::SessionThreadStatusIdle,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -9141,15 +9232,9 @@ pub struct SessionThreadStatusRescheduledEvent {
     pub session_thread_id: String,
     /// Always `session.thread_status_rescheduled`.
     pub r#type: tags::SessionThreadStatusRescheduled,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -9168,15 +9253,9 @@ pub struct SessionThreadStatusRunningEvent {
     pub session_thread_id: String,
     /// Always `session.thread_status_running`.
     pub r#type: tags::SessionThreadStatusRunning,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -9195,15 +9274,9 @@ pub struct SessionThreadStatusTerminatedEvent {
     pub session_thread_id: String,
     /// Always `session.thread_status_terminated`.
     pub r#type: tags::SessionThreadStatusTerminated,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -9243,7 +9316,42 @@ pub struct SessionUpdateParams {
     /// Vault IDs (`vlt_*`) to attach to the session. Not yet supported; requests setting this field are rejected. Reserved for future use.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vault_ids: Option<Vec<String>>,
+    /// The one shape of a session model override. On create it needs `model` and lasts for the session (`expires_with_session` defaults to true unless `ttl_seconds` is sent); it replaces the deprecated `agent.model.api_url/api_key/api_format/context_window_tokens/max_output_tokens/auto_compact_window_tokens`, which are still accepted (answered with `Deprecation` and a `Link ... rel="successor-version"` header) but cannot be combined with it. On update, an object with `model` replaces the override; an object without `model` patches it; null revokes it. `api_key` is write-only.
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
+    pub model_override: Option<Option<SessionUpdateParamsModelOverride>>,
+    /// The session's executor turn settings (`cwd`, `thinking_level`, BYO-only `model`), passed as they are in the `config` of every turn of a brain that runs in an executor. Omitted keeps them on update, an object replaces them as a whole, null clears them.
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
+    pub executor_config: Option<Option<SessionExecutorConfig>>,
+    /// Skills to add to a session that already exists. Each is frozen to the version it resolves to with this request (omitted or `latest` means the latest valid one now) and installed on the session's machine before the next turn's `turn.start`. The list only ever grows: a skill the session runs at that version changes nothing, and another version of it is `skill_version_conflict`. The official `agent.skills` member stays refused, because it replaces what the session already froze.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skills: Option<Vec<SessionUpdateParamsSkillsItem>>,
 }
+
+/// The one shape of a session model override. On create it needs `model` and lasts for the session (`expires_with_session` defaults to true unless `ttl_seconds` is sent); it replaces the deprecated `agent.model.api_url/api_key/api_format/context_window_tokens/max_output_tokens/auto_compact_window_tokens`, which are still accepted (answered with `Deprecation` and a `Link ... rel="successor-version"` header) but cannot be combined with it. On update, an object with `model` replaces the override; an object without `model` patches it; null revokes it. `api_key` is write-only.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum SessionUpdateParamsModelOverride {
+    AgentModelOverrideInput(AgentModelOverrideInput),
+    AgentModelOverridePatch(AgentModelOverridePatch),
+    Unknown(serde_json::Value),
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SessionUpdateParamsSkillsItem {
+    /// Always `custom`.
+    pub r#type: SessionUpdateParamsSkillsItemType,
+    /// The ID of a skill visible to the session's workspace (`skl_` followed by 26 lowercase base32 characters).
+    pub skill_id: String,
+    /// The version to freeze (`skr_` followed by 26 lowercase base32 characters); omitted means the latest valid one at this moment.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
+}
+
+string_enum! {
+/// Always `custom`.
+SessionUpdateParamsSkillsItemType {
+    Custom = "custom",
+} }
 
 /// Emitted when an UpdateSession request changed at least one field. Carries only the fields that changed; absent fields were not part of the update. The new configuration applies from the next turn.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -9266,15 +9374,9 @@ pub struct SessionUpdatedEvent {
     /// The session's new title. Present only when the update changed it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -9323,15 +9425,9 @@ pub struct SessionUsageEvent {
     /// The session's configured budget at the snapshot time, or null when the session has no budget.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub budget: Option<BudgetLimit>,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -9369,7 +9465,9 @@ pub struct SessionUsageSnapshot {
 /// What a session's turn waits for (`waiting` on a session response): `desktop_in_use` is the desktop of `machine_id`, held by another session's turn.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SessionWaiting {
+    /// What the turn waits for; `desktop_in_use`: the desktop of `machine_id` is held by another session.
     pub reason: SessionWaitingReason,
+    /// The machine whose desktop the turn waits for.
     pub machine_id: String,
     /// The session whose turn holds the desktop; null while it is handed to the next waiter.
     #[serde(default)]
@@ -9382,6 +9480,7 @@ pub struct SessionWaiting {
 }
 
 string_enum! {
+/// What the turn waits for; `desktop_in_use`: the desktop of `machine_id` is held by another session.
 SessionWaitingReason {
     DesktopInUse = "desktop_in_use",
 } }
@@ -9617,15 +9716,9 @@ pub struct SpanModelRequestEndEvent {
     pub processed_at: String,
     /// Always `span.model_request_end`.
     pub r#type: tags::SpanModelRequestEnd,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -9640,15 +9733,9 @@ pub struct SpanModelRequestStartEvent {
     pub processed_at: String,
     /// Always `span.model_request_start`.
     pub r#type: tags::SpanModelRequestStart,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -9701,15 +9788,9 @@ pub struct SpanOutcomeEvaluationEndEvent {
     pub r#type: tags::SpanOutcomeEvaluationEnd,
     /// Aggregate token usage for this evaluation cycle. Sums across all grader model requests within the cycle.
     pub usage: SpanModelUsage,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -9728,15 +9809,9 @@ pub struct SpanOutcomeEvaluationOngoingEvent {
     pub processed_at: String,
     /// Always `span.outcome_evaluation_ongoing`.
     pub r#type: tags::SpanOutcomeEvaluationOngoing,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -9755,15 +9830,9 @@ pub struct SpanOutcomeEvaluationStartEvent {
     pub processed_at: String,
     /// Always `span.outcome_evaluation_start`.
     pub r#type: tags::SpanOutcomeEvaluationStart,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -9776,15 +9845,6 @@ pub struct StartEvent {
     pub event: StartEventPreview,
     /// Always `event_start`.
     pub r#type: tags::EventStart,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -9906,15 +9966,9 @@ pub struct SystemMessageEvent {
     /// Timestamp when this system message was processed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub processed_at: Option<String>,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -10238,12 +10292,18 @@ pub struct ToolGrant {
 /// A session file a tool call created (`agent.tool_result.files`), for example an image of the platform tool `generate_image`. Read it with `GET /v1/files/{file_id}/content`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct ToolResultFile {
+    /// The file (`file_…`).
     pub file_id: String,
+    /// The file name.
     pub filename: String,
+    /// The media type of the content, for example `image/png`.
     pub media_type: String,
+    /// Size of the content in bytes.
     pub size_bytes: i64,
+    /// Width in pixels (images only).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub width: Option<i64>,
+    /// Height in pixels (images only).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub height: Option<i64>,
     /// The model that generated the file (generated files only).
@@ -10691,15 +10751,9 @@ pub struct UserCustomToolResultEvent {
     /// Set by the server to the subagent thread this result was routed to. Omitted when it was routed to the primary thread.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub session_thread_id: Option<String>,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -10758,15 +10812,9 @@ pub struct UserDefineOutcomeEvent {
     pub rubric: UserDefineOutcomeEventRubric,
     /// Always `user.define_outcome`.
     pub r#type: tags::UserDefineOutcome,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -10819,19 +10867,22 @@ pub struct UserInterruptEvent {
     /// If absent, interrupts every non-archived thread in a multiagent session (or the primary alone in a single-agent session). If present, interrupts only the named thread.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub session_thread_id: Option<String>,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
+    /// Property of a `user.interrupt` sent while no turn runs: `no_active_turn` (the interrupt had nothing to stop and is processed at once). Absent when it ends a running turn.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
+    pub interrupt_outcome: Option<UserInterruptEventInterruptOutcome>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
 }
+
+string_enum! {
+/// Property of a `user.interrupt` sent while no turn runs: `no_active_turn` (the interrupt had nothing to stop and is processed at once). Absent when it ends a running turn.
+UserInterruptEventInterruptOutcome {
+    NoActiveTurn = "no_active_turn",
+} }
 
 /// Parameters for sending an interrupt to pause the agent.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -10877,15 +10928,33 @@ pub struct UserMessageEvent {
     /// Timestamp when the agent finished processing this message.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub processed_at: Option<String>,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
+    /// On a `user.message` send response only: the `Last-Event-ID` to stream from to receive this message's `user.message` and everything after it. It is the session's last event sequence before the send (0 for an empty session, still sent), because a queued input has no event of its own until it is admitted. For an idempotent replay whose input already has its event it is that event's sequence minus 1. Absent when no safe cursor is known; the caller then locates the turn on the stream by `input_id`. The official send response has no cursor; send first, then subscribe from this cursor.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resume_cursor: Option<i64>,
+    /// The BMA input a `user.message` was accepted as.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
+    /// How a `user.message` was delivered; absent when it was sent without one (queued). `steering` while it waits for or has joined the running turn; `queued` when sent queued, or when a steering message could not join the running turn, or any message was sent while a turn waits for the user (requires_action), and runs as a turn of its own (then with `delivery_reason`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
+    pub delivery_mode: Option<UserMessageEventDeliveryMode>,
+    /// On a `user.message` that runs as a turn of its own other than as sent (`delivery_mode` is then `queued`): `harness_no_steering` (sent `steering`; the brain running the turn takes no message mid-turn), `turn_ended` (sent `steering`; the turn ended before its next step boundary) or `awaiting_action` (sent while a turn of the session waits for the user at `requires_action`, with any delivery mode: it runs after that turn; set on acceptance). For expired target-only steering, `turn_ended` means the target is no longer running and `runtime_rejected` means the runtime refused or cannot steer. `interrupted` (with `steering_outcome` `expired`): a `user.interrupt` ended the turn before it took the steering message, so the stop covers it and it starts no turn of its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub delivery_reason: Option<UserMessageEventDeliveryReason>,
+    /// On a target-only steering `user.message`: `pending` while delivery is unresolved, `adopted` after the runtime acknowledges delivery to the target turn, or `expired` when it will not be delivered. Expired events keep their input identity and carry `delivery_reason` (`turn_ended` or `runtime_rejected`). Any steering `user.message` a `user.interrupt` ends its turn before taking also gets `expired`, with `delivery_reason` `interrupted`. An idempotent POST replay returns the original acceptance with the same input ID. Read the events list for the final result even if the original response or stream frame was pending.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub steering_outcome: Option<UserMessageEventSteeringOutcome>,
+    /// Property of a steering `user.message` sent with `steering_target_input_id`: the `input_id` of the turn it targets.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub steering_target_input_id: Option<String>,
+    /// Property of the `user.message` that answers a `user.controlled_message`: the input controls it was sent with.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub input_controls: Option<UserMessageEventInputControls>,
+    /// Property of the `user.message` that opened a turn with selected skills: what the runtime confirmed it loaded, the `input_id` of that message and, per skill, `skill_id`, `revision_id` and the SHA-256 of the SKILL.md it read (`body_sha256`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub input_skill_receipt: Option<UserMessageEventInputSkillReceipt>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -10901,6 +10970,98 @@ pub enum UserMessageEventContentItem {
     Unknown(serde_json::Value),
 }
 
+string_enum! {
+/// How a `user.message` was delivered; absent when it was sent without one (queued). `steering` while it waits for or has joined the running turn; `queued` when sent queued, or when a steering message could not join the running turn, or any message was sent while a turn waits for the user (requires_action), and runs as a turn of its own (then with `delivery_reason`).
+UserMessageEventDeliveryMode {
+    Queued = "queued",
+    Steering = "steering",
+} }
+
+string_enum! {
+/// On a `user.message` that runs as a turn of its own other than as sent (`delivery_mode` is then `queued`): `harness_no_steering` (sent `steering`; the brain running the turn takes no message mid-turn), `turn_ended` (sent `steering`; the turn ended before its next step boundary) or `awaiting_action` (sent while a turn of the session waits for the user at `requires_action`, with any delivery mode: it runs after that turn; set on acceptance). For expired target-only steering, `turn_ended` means the target is no longer running and `runtime_rejected` means the runtime refused or cannot steer. `interrupted` (with `steering_outcome` `expired`): a `user.interrupt` ended the turn before it took the steering message, so the stop covers it and it starts no turn of its own.
+UserMessageEventDeliveryReason {
+    HarnessNoSteering = "harness_no_steering",
+    TurnEnded = "turn_ended",
+    AwaitingAction = "awaiting_action",
+    RuntimeRejected = "runtime_rejected",
+    Interrupted = "interrupted",
+} }
+
+/// Property of the `user.message` that answers a `user.controlled_message`: the input controls it was sent with.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct UserMessageEventInputControls {
+    /// The execution intent of the input.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mode: Option<UserMessageEventInputControlsMode>,
+    /// The skill revisions selected for the turn (modes `skills` and `plan_with_skills`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skills: Option<Vec<UserMessageEventInputControlsSkillsItem>>,
+    /// With mode `browser`: `existing_profile` uses the machine's browser profile.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub browser_mode: Option<UserMessageEventInputControlsBrowserMode>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+string_enum! {
+/// With mode `browser`: `existing_profile` uses the machine's browser profile.
+UserMessageEventInputControlsBrowserMode {
+    ExistingProfile = "existing_profile",
+} }
+
+string_enum! {
+/// The execution intent of the input.
+UserMessageEventInputControlsMode {
+    Plan = "plan",
+    Skills = "skills",
+    PlanWithSkills = "plan_with_skills",
+    Browser = "browser",
+} }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct UserMessageEventInputControlsSkillsItem {
+    /// The skill.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skill_id: Option<String>,
+    /// The revision of the skill.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub revision_id: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+/// Property of the `user.message` that opened a turn with selected skills: what the runtime confirmed it loaded, the `input_id` of that message and, per skill, `skill_id`, `revision_id` and the SHA-256 of the SKILL.md it read (`body_sha256`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct UserMessageEventInputSkillReceipt {
+    /// The input of the `user.message` that opened the turn.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub input_id: Option<String>,
+    /// The skills the runtime loaded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skills: Option<Vec<UserMessageEventInputSkillReceiptSkillsItem>>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct UserMessageEventInputSkillReceiptSkillsItem {
+    /// The skill.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skill_id: Option<String>,
+    /// The revision of the skill it loaded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub revision_id: Option<String>,
+    /// Lowercase hex SHA-256 of the SKILL.md it read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub body_sha256: Option<String>,
+    /// Members the contract does not declare on this object (BMA additions, newer fields).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
 /// Parameters for sending a user message to the session.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct UserMessageEventParams {
@@ -10908,6 +11069,12 @@ pub struct UserMessageEventParams {
     pub content: Vec<UserMessageEventParamsContentItem>,
     /// Always `user.message`.
     pub r#type: tags::UserMessage,
+    /// On a `user.message` (new stack): how it joins a session whose turn is running. `queued` (the default, the official behavior): it waits with `processed_at` null and runs as its own turn after the running one. `steering`: it joins the running turn, which reads it at its next step boundary (after the results of its current tool calls, before its next model request); it starts no turn of its own and is processed when the turn takes it. One that cannot join the running turn is re-filed as queued and runs as its own turn after it; its event then shows `delivery_mode` `queued` and `delivery_reason`. With no turn running it starts a turn as any message. The content of a steering message is at most 40 KiB. Echoed on the event.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub delivery_mode: Option<UserMessageEventParamsDeliveryMode>,
+    /// Optional on `user.message` with `delivery_mode: steering` (new stack). Only deliver to the running turn opened by this `input_id`. If that turn is no longer running, ends before taking the input, or cannot accept steering, the input expires and does not start its own turn.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub steering_target_input_id: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -10919,6 +11086,21 @@ pub enum UserMessageEventParamsContentItem {
     RedactedBlock(RedactedBlock),
     Unknown(serde_json::Value),
 }
+
+string_enum! {
+/// On a `user.message` (new stack): how it joins a session whose turn is running. `queued` (the default, the official behavior): it waits with `processed_at` null and runs as its own turn after the running one. `steering`: it joins the running turn, which reads it at its next step boundary (after the results of its current tool calls, before its next model request); it starts no turn of its own and is processed when the turn takes it. One that cannot join the running turn is re-filed as queued and runs as its own turn after it; its event then shows `delivery_mode` `queued` and `delivery_reason`. With no turn running it starts a turn as any message. The content of a steering message is at most 40 KiB. Echoed on the event.
+UserMessageEventParamsDeliveryMode {
+    Queued = "queued",
+    Steering = "steering",
+} }
+
+string_enum! {
+/// On a target-only steering `user.message`: `pending` while delivery is unresolved, `adopted` after the runtime acknowledges delivery to the target turn, or `expired` when it will not be delivered. Expired events keep their input identity and carry `delivery_reason` (`turn_ended` or `runtime_rejected`). Any steering `user.message` a `user.interrupt` ends its turn before taking also gets `expired`, with `delivery_reason` `interrupted`. An idempotent POST replay returns the original acceptance with the same input ID. Read the events list for the final result even if the original response or stream frame was pending.
+UserMessageEventSteeringOutcome {
+    Pending = "pending",
+    Adopted = "adopted",
+    Expired = "expired",
+} }
 
 /// A user profile: an entity the caller's platform serves through the API, kept per workspace with the facts the platform states about it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -11126,15 +11308,18 @@ pub struct UserToolConfirmationEvent {
     /// Set by the server to the subagent thread this confirmation was routed to. Omitted when it was routed to the primary thread.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub session_thread_id: Option<String>,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
+    /// Property of a `user.tool_confirmation`: the scope it was sent with, `once` or `session`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
+    pub scope: Option<UserToolConfirmationEventScope>,
+    /// Property of a `user.tool_confirmation` the platform wrote: `platform`, when a session tool grant (`tool_grant_id`) answered the call `allow` on the user's behalf. Absent on a client's confirmation.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
+    pub responder: Option<UserToolConfirmationEventResponder>,
+    /// Property of a `user.tool_confirmation` the platform wrote (`responder` `platform`): the ID of the session tool grant that covered the call.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tool_grant_id: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -11152,6 +11337,9 @@ pub struct UserToolConfirmationEventParams {
     /// Optional message providing context for a 'deny' decision. Only allowed when result is 'deny'.
     #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
     pub deny_message: Option<Option<String>>,
+    /// Optional on a `user.tool_confirmation`: `once` (default) answers this call only; `session` with `result` `allow` also grants the call's rule for the rest of the session, so later calls it covers are allowed by the platform. `session` with `deny` is 400.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scope: Option<UserToolConfirmationEventParamsScope>,
 }
 
 string_enum! {
@@ -11162,10 +11350,30 @@ UserToolConfirmationEventParamsResult {
 } }
 
 string_enum! {
+/// Optional on a `user.tool_confirmation`: `once` (default) answers this call only; `session` with `result` `allow` also grants the call's rule for the rest of the session, so later calls it covers are allowed by the platform. `session` with `deny` is 400.
+UserToolConfirmationEventParamsScope {
+    Once = "once",
+    Session = "session",
+} }
+
+string_enum! {
+/// Property of a `user.tool_confirmation` the platform wrote: `platform`, when a session tool grant (`tool_grant_id`) answered the call `allow` on the user's behalf. Absent on a client's confirmation.
+UserToolConfirmationEventResponder {
+    Platform = "platform",
+} }
+
+string_enum! {
 /// The confirmation result: 'allow' or 'deny'.
 UserToolConfirmationEventResult {
     Allow = "allow",
     Deny = "deny",
+} }
+
+string_enum! {
+/// Property of a `user.tool_confirmation`: the scope it was sent with, `once` or `session`.
+UserToolConfirmationEventScope {
+    Once = "once",
+    Session = "session",
 } }
 
 /// Event sent by the client providing the result of an agent-toolset tool execution. Only valid on `self_hosted` environments, where sandbox-routed tools are executed by the client rather than the server.
@@ -11189,15 +11397,9 @@ pub struct UserToolResultEvent {
     /// Set by the server to the subagent thread this result was routed to. Omitted when it was routed to the primary thread.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub session_thread_id: Option<String>,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -12069,15 +12271,9 @@ pub struct WorkflowRunCreatedEvent {
     pub r#type: tags::WorkflowRunCreated,
     /// Identifier of the run. The same value is on all of the run's `workflow_run.*` events.
     pub workflow_run_id: String,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -12109,15 +12305,9 @@ pub struct WorkflowRunErrorEvent {
     /// Identifier of the run that met the error, or `null` when the error kept a run from being created.
     #[serde(default)]
     pub workflow_run_id: Option<String>,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -12153,15 +12343,9 @@ pub struct WorkflowRunPhaseEndedEvent {
     pub workflow_run_id: String,
     /// Identifier of the phase, as in `phases` on the run's `workflow_run.created` event.
     pub workflow_run_phase_id: String,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -12180,15 +12364,9 @@ pub struct WorkflowRunPhaseStartedEvent {
     pub workflow_run_id: String,
     /// Identifier of the phase, as in `phases` on the run's `workflow_run.created` event.
     pub workflow_run_phase_id: String,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -12249,15 +12427,9 @@ pub struct WorkflowRunStatusEndedEvent {
     pub r#type: tags::WorkflowRunStatusEnded,
     /// Identifier of the run. The same value is on all of the run's `workflow_run.*` events.
     pub workflow_run_id: String,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -12274,15 +12446,9 @@ pub struct WorkflowRunStatusIdleEvent {
     pub r#type: tags::WorkflowRunStatusIdle,
     /// Identifier of the run. The same value is on all of the run's `workflow_run.*` events.
     pub workflow_run_id: String,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -12299,15 +12465,9 @@ pub struct WorkflowRunStatusRunningEvent {
     pub r#type: tags::WorkflowRunStatusRunning,
     /// Identifier of the run. The same value is on all of the run's `workflow_run.*` events.
     pub workflow_run_id: String,
-    /// BMA: orders the events of a session; Last-Event-ID and the list cursor use it. Several events can share one sequence.
+    /// Durable position of the BMA event an event is projected from. One BMA event can project to several events (frames) that share its `sequence`, so it is a cursor between BMA events, not a unique frame id. `Last-Event-ID: <n>` and the history cursor resume strictly after sequence n; a caller that must not lose a frame of the last sequence it saw resumes from n-1 and drops the frames it already applied by event `id`. Absent on events that are not projected from a durable event (for example a stream `error`). On the `user.message` send response it is the cursor to subscribe from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i64>,
-    /// BMA: the input (`ain_...`) of a user.message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub input_id: Option<String>,
-    /// BMA: the reason of a session.status_idle whose reply was cut at its output limit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error_code: Option<String>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,

@@ -192,7 +192,7 @@ describe('BmaClient', () => {
       type: 'session',
       status: 'idle',
       harness: { kind: 'acp', agent: 'claude-code', placement: 'sandbox' },
-      model_override: { agent_id: 'agt_1', api_format: 'openai', model: 'm1', provider_id: 'p', expires_with_session: true },
+      model_override: { model: 'm1', api_format: 'openai-chat-completions', api_variant: 'default', base_url: 'https://api.example.com', endpoint_path: '/v1/chat/completions', fingerprint: '0123456789abcdef', key_hint: 'cret', status: 'active', expires_at: null, expires_with_session: true, created_at: '2026-12-01T00:00:00Z' },
     };
     const s = await startServer((res, r) =>
       json(res, 200, r.path.startsWith('/v1/environments') ? { id: 'env_1', desktop: { wallpaper: { file_id: 'file_1' } }, machine: { machine_id: 'mch_1', source_kind: 'machine', lease: { session_id: null, queued_sessions: 0 } } } : r.path.startsWith('/v1/agents') ? { id: 'agt_1', harness: { kind: 'dsh' } } : session),

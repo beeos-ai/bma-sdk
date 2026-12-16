@@ -237,6 +237,15 @@ class APIKeyParam(TypedDict, total=False):
     For API Keys, this is always `"api_key"`.
     """
 
+    last_used_at: Optional[Union[str, datetime]]
+    """When the key last authenticated (at most a minute stale); null when it never has."""
+
+    role: str
+    """`member`: a key of the workspaces in `workspace_ids`; `admin`: a key of the whole organization."""
+
+    workspace_ids: List[str]
+    """The workspaces (`proj_…`) a `member` key acts in; empty for an `admin` key."""
+
 
 class APIKeyServiceAccountActorParam(TypedDict, total=False):
     """Never returned by BMA (API keys have no principal and BMA has no service accounts)."""
@@ -283,11 +292,13 @@ class AgentModelOverrideInputParam(TypedDict, total=False):
     """Provider model slug (for example gpt-4.1-mini)."""
 
     provider: AgentModelOverrideProviderParam
+    """The provider the model is called at; required with `model`."""
 
     api_key: str
     """Write-only. Never returned, logged, or emitted; encrypted at rest."""
 
     ttl_seconds: int
+    """Seconds the override stays active; omitted, it lasts as long as the session."""
 
     expires_with_session: bool
     """Keep the override active until the session is archived instead of a TTL."""
@@ -303,62 +314,68 @@ class AgentModelOverrideInputParam(TypedDict, total=False):
 
 
 class AgentModelOverrideParam(TypedDict, total=False):
-    id: Required[str]
-
-    agent_id: Required[str]
-
-    session_id: Required[str]
+    """A session's model override as reads show it; never the key."""
 
     model: Required[str]
+    """The provider model slug the session's turns use."""
 
     api_format: Required[str]
+    """The provider API the model is called with (`provider.api_format` of the override)."""
 
-    api_variant: str
+    api_variant: Required[str]
+    """The provider dialect of that API (`provider.api_variant` of the override)."""
 
     base_url: Required[str]
+    """The provider origin the model is called at."""
 
-    endpoint_path: str
+    endpoint_path: Required[str]
+    """The path of the provider endpoint, under `base_url`."""
 
     fingerprint: Required[str]
     """First 16 hex chars of sha256(key)."""
 
-    key_hint: str
-    """Last 4 characters of the key, never the key."""
+    key_hint: Required[Optional[str]]
+    """Last 4 characters of the key, never the key; null when not recorded."""
 
-    status: Required[Literal["active", "expired", "revoked"]]
+    status: Required[Literal["active"]]
+    """Always `active`; an expired or revoked override reads as null."""
 
-    consume_after_turn: bool
-
-    created_at: Required[Union[str, datetime]]
+    expires_at: Required[Optional[Union[str, datetime]]]
+    """When the override expires; null for a session-lifetime override."""
 
     expires_with_session: Required[bool]
     """The override stays active until its session is archived."""
 
-    expires_at: Optional[Union[str, datetime]]
-    """Absent for a session-lifetime override."""
-
-    revoked_at: Union[str, datetime]
+    created_at: Required[Union[str, datetime]]
+    """When the override was set."""
 
 
 class AgentModelOverridePatchParam(TypedDict, total=False):
     model: str
+    """A new provider model slug."""
 
     provider: AgentModelOverrideProviderParam
+    """A new provider for the model."""
 
     api_key: str
+    """A new key. Write-only. Never returned, logged, or emitted; encrypted at rest."""
 
     ttl_seconds: int
+    """A new lifetime in seconds, counted from this update."""
 
 
 class AgentModelOverrideProviderParam(TypedDict, total=False):
     api_format: Required[Literal["openai-responses", "openai-chat-completions", "anthropic-messages"]]
+    """The provider API the model is called with."""
 
     api_variant: Literal["default", "openrouter"]
+    """The provider dialect of that API; `openrouter` for OpenRouter."""
 
     base_url: Required[str]
     """HTTPS origin only; must not contain userinfo, query, fragment or a trailing slash. Private and link-local hosts are rejected by provider validation."""
 
     endpoint_path: str
+    """The path of the provider endpoint, under `base_url`."""
 
 
 class AgentRequirementsParam(TypedDict, total=False):
@@ -739,6 +756,15 @@ class CreateOrganizationAPIKeyResponseParam(TypedDict, total=False):
 
     For API Keys, this is always `"api_key"`.
     """
+
+    last_used_at: Optional[Union[str, datetime]]
+    """When the key last authenticated (at most a minute stale); null when it never has."""
+
+    role: str
+    """`member`: a key of the workspaces in `workspace_ids`; `admin`: a key of the whole organization."""
+
+    workspace_ids: List[str]
+    """The workspaces (`proj_…`) a `member` key acts in; empty for an `admin` key."""
 
     value: Required[str]
     """The key itself (`bma_org_v1_…`), returned only in this answer; send it as `x-api-key`. Store it safely: it cannot be retrieved again."""
@@ -1289,12 +1315,14 @@ class EnvironmentBrainPlacementParam(TypedDict, total=False):
     machines: PlacementMachineSelectorParam
 
     prefer: List[PlacementPreferenceParam]
+    """Soft preferences among the candidate machines for the brain."""
 
 
 class EnvironmentDesktopParam(TypedDict, total=False):
     """Desktop defaults of an environment (`desktop`)."""
 
     wallpaper: Optional[EnvironmentWallpaperParam]
+    """The default wallpaper of the environment's new desktops; null when none is set."""
 
 
 class EnvironmentHandsPlacementParam(TypedDict, total=False):
@@ -1303,6 +1331,7 @@ class EnvironmentHandsPlacementParam(TypedDict, total=False):
     machines: PlacementMachineSelectorParam
 
     prefer: List[PlacementPreferenceParam]
+    """Soft preferences among the candidate machines for the hands."""
 
 
 class EnvironmentHarnessParam(TypedDict, total=False):
@@ -1319,8 +1348,10 @@ class EnvironmentMachineLeaseParam(TypedDict, total=False):
     """Who runs on a persistent machine; sessions borrowing it run their turns one at a time and the rest wait."""
 
     session_id: Required[Optional[str]]
+    """The session whose turn runs on the machine now; null when none does."""
 
     queued_sessions: Required[int]
+    """How many sessions wait for the machine."""
 
 
 class EnvironmentMachineParam(TypedDict, total=False):
@@ -1455,8 +1486,10 @@ class HandsRequirementsParam(TypedDict, total=False):
 
 class InputExecutionCapabilitiesParam(TypedDict, total=False):
     plan: Required[bool]
+    """Whether an input may ask to plan before acting (`input_controls.mode` `plan` or `plan_with_skills`)."""
 
     selected_skills: bool
+    """Whether an input may give the turn selected skill revisions (`input_controls.mode` `skills` or `plan_with_skills`)."""
 
 
 class ListExecutorTokenParam(TypedDict, total=False):
@@ -1608,6 +1641,7 @@ class MCPServerAuthParam(TypedDict, total=False):
     """The project secret an MCP server authenticates with (`auth`); reads never return the secret."""
 
     type: Required[Literal["bearer", "oauth", "sigv4"]]
+    """The kind of credential the secret holds: `bearer`, `oauth` or `sigv4` (AWS Signature Version 4, with `service` and `region`)."""
 
     secret_id: Required[SecretID]
 
@@ -2437,6 +2471,7 @@ class PlacementPreferenceParam(TypedDict, total=False):
     """Candidates carrying all of these labels score `weight`; the weights of the matching preferences add up."""
 
     weight: Required[int]
+    """The score a candidate carrying all `labels` gets, 1 to 100."""
 
 
 class ProjectMachineGrantParam(TypedDict, total=False):
@@ -2519,8 +2554,10 @@ class SessionForkedFromParam(TypedDict, total=False):
     """The source session."""
 
     through_input_id: Required[Optional[str]]
+    """The source turn the fork includes last (`through_input_id` of the fork request), else null."""
 
     before_input_id: Required[Optional[str]]
+    """The source turn the fork ends before (`before_input_id` of the fork request), else null."""
 
     inherited_through_sequence: Required[int]
     """The `sequence` of the last copied event in this session (0 for none); events up to it were inherited, a client draws its "forked here" divider after it."""
@@ -2530,8 +2567,10 @@ class SessionHarnessParam(TypedDict, total=False):
     """The session's brain (`harness`). On create it overrides the agent's brain for this session (same values as the agent's; `placement` is not accepted); on read it adds where the environment runs the brain."""
 
     kind: Required[Literal["default", "embedded", "acp", "executor"]]
+    """The kind of brain, as an agent's `harness.kind`."""
 
     agent: str
+    """The embedded or ACP agent, or the external executor, as an agent's `harness.agent`."""
 
     placement: str
     """Where the environment runs an `acp` brain, derived from the environment and read only; `sandbox` for a cloud environment. An `embedded` brain always runs on the server and has none."""
@@ -2556,8 +2595,10 @@ class SessionPlacementRequestParam(TypedDict, total=False):
     """Per-session choice of machines (`placement` on session create). Each machine must be among the environment's candidates, else 400 `invalid_request_error` with `error.code` `placement_unsatisfiable`; an unknown or ungranted machine is 404 `not_found_error`. Omitted: the scheduler chooses. A BYO hands machine whose owner has not allowed a remote brain, with the brain on another machine, is 403 `permission_error` with `error.code` `remote_brain_not_allowed` (a platform-hosted brain is not restricted by that switch)."""
 
     brain: SessionPlacementMachineParam
+    """The machine to run the brain on."""
 
     hands: SessionPlacementMachineParam
+    """The machine to run the tools on."""
 
 
 class SessionPlacementRoleParam(TypedDict, total=False):
@@ -2583,8 +2624,10 @@ class SessionWaitingParam(TypedDict, total=False):
     """What a session's turn waits for (`waiting` on a session response): `desktop_in_use` is the desktop of `machine_id`, held by another session's turn."""
 
     reason: Required[Literal["desktop_in_use"]]
+    """What the turn waits for; `desktop_in_use`: the desktop of `machine_id` is held by another session."""
 
     machine_id: Required[str]
+    """The machine whose desktop the turn waits for."""
 
     holder_session_id: Required[Optional[str]]
     """The session whose turn holds the desktop; null while it is handed to the next waiter."""
@@ -2800,16 +2843,22 @@ class ToolResultFileParam(TypedDict, total=False):
     """A session file a tool call created (`agent.tool_result.files`), for example an image of the platform tool `generate_image`. Read it with `GET /v1/files/{file_id}/content`."""
 
     file_id: Required[str]
+    """The file (`file_…`)."""
 
     filename: Required[str]
+    """The file name."""
 
     media_type: Required[str]
+    """The media type of the content, for example `image/png`."""
 
     size_bytes: Required[int]
+    """Size of the content in bytes."""
 
     width: int
+    """Width in pixels (images only)."""
 
     height: int
+    """Height in pixels (images only)."""
 
     model: str
     """The model that generated the file (generated files only)."""
