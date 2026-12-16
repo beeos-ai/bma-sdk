@@ -438,9 +438,6 @@ pub struct Agent {
     /// The agent's hands requirements; omitted when there are none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub requirements: Option<AgentRequirements>,
-    /// Property of an entry of `mcp_servers[]`; the secret reference, never the secret.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub auth: Option<MCPServerAuth>,
     /// Separately advertises input controls available when a NEW session explicitly overrides the default kernel with embedded:dsh. This is not the current profile default or an existing session capability, and never authorizes input acceptance or dispatch. A client must freeze the chosen override at creation.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub harness_capabilities: Option<InputSessionHarnessCapabilities>,
@@ -532,9 +529,6 @@ pub struct AgentCreateParams {
     /// What the agent requires of its hands machine (`hands.os`, `hands.capabilities`), checked against the environment's candidates when a session is created. A constraint, never a location. Omitted keeps the current value on update, null clears it; a change creates a new agent version.
     #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
     pub requirements: Option<Option<AgentRequirements>>,
-    /// Property of an entry of `mcp_servers[]`. The project secret the MCP server authenticates with.
-    #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
-    pub auth: Option<Option<MCPServerAuth>>,
 }
 
 /// Model of the agent: a model ID string, or an object with `id` and optional `effort` (`low`, `medium`, `high`, `xhigh` or `max`, as a string or `{"type": ...}`). `speed` may only be `standard` or null, and `inference_geo` must be omitted or null; other members are rejected. The model must be available to the workspace.
@@ -1323,9 +1317,6 @@ pub struct AgentUpdateParams {
     /// What the agent requires of its hands machine (`hands.os`, `hands.capabilities`), checked against the environment's candidates when a session is created. A constraint, never a location. Omitted keeps the current value on update, null clears it; a change creates a new agent version.
     #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
     pub requirements: Option<Option<AgentRequirements>>,
-    /// Property of an entry of `mcp_servers[]`. The project secret the MCP server authenticates with.
-    #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
-    pub auth: Option<Option<MCPServerAuth>>,
 }
 
 /// Model: a model ID string, or an object with `id` and optional `effort` (`low`, `medium`, `high`, `xhigh` or `max`). With the same `id` and no `effort`, the stored effort is kept. `speed` may only be `standard` or null and `inference_geo` must be omitted or null. Omit to keep the model; it cannot be cleared.
@@ -4668,6 +4659,9 @@ pub struct MCPServerURLDefinition {
     pub r#type: tags::Url,
     /// The MCP server's URL.
     pub url: String,
+    /// Property of an entry of `mcp_servers[]`; the secret reference, never the secret.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub auth: Option<MCPServerAuth>,
     /// Members the contract does not declare on this object (BMA additions, newer fields).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -10371,6 +10365,9 @@ pub struct URLMCPServerParams {
     pub r#type: tags::Url,
     /// Endpoint URL for the MCP server.
     pub url: String,
+    /// Property of an entry of `mcp_servers[]`. The project secret the MCP server authenticates with.
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "crate::support::double_option")]
+    pub auth: Option<Option<MCPServerAuth>>,
 }
 
 /// An unknown or unexpected error occurred during session execution. A fallback variant; clients that don't recognize a new error code can match on `retry_status` and `message` alone.

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Contract synced to beeos-managed-agents c0f7dfd72. BMA's own members of the official objects are declared in the schemas, so the Rust types carry
+- Contract synced to beeos-managed-agents a597834f4. BMA's own members of the official objects are declared in the schemas, so the Rust types carry
   them as fields instead of in `extra` (an environment's `machine_pool_id` and `machine`, a session's
   `harness`, `model_override` and `forked_from`, a file's `sha256` and `metadata`, an event's `sequence`,
   `input_id` and the rest). Go, TypeScript and Python `APIKey` gain `last_used_at`, `role` and
