@@ -138,17 +138,26 @@ jobs:
           rustup toolchain install "${{ matrix.toolchain }}" --profile minimal --component rustfmt,clippy
           rustup default "${{ matrix.toolchain }}"
 
+      # Dev-dependencies (the mock server) need a newer Rust than the crate itself.
+      - name: Builds with the minimum Rust
+        if: matrix.toolchain != 'stable'
+        run: cargo check --locked
+
       - name: Format
         run: cargo fmt --check
 
       - name: Clippy
+        if: matrix.toolchain == 'stable'
         run: cargo clippy --locked --all-targets -- -D warnings
 
       - name: Tests (unit, mock server, contract examples, doc examples)
+        if: matrix.toolchain == 'stable'
         run: cargo test --locked
 
       - name: Docs
+        if: matrix.toolchain == 'stable'
         run: cargo doc --locked --no-deps
 
       - name: Package
+        if: matrix.toolchain == 'stable'
         run: cargo package --locked --no-verify
