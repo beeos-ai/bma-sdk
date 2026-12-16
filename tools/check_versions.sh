@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Every SDK version must be the same: typescript/package.json (npm),
+# Every SDK version must be the same: rust/Cargo.toml and rust/Cargo.lock (crates.io), typescript/package.json (npm),
 # python/pyproject.toml (PyPI; the Python client reads it from the installed
 # metadata), the TypeScript and Go 4.0 version constants, and, when given, the
 # release tag (vX.Y.Z; the Go module version is the tag itself). The Go 1.x and 2.x
@@ -14,6 +14,8 @@ found[typescript/package.json]="$(node -p "require('./typescript/package.json').
 found[typescript/package-lock.json]="$(node -p "require('./typescript/package-lock.json').version")"
 found[python/pyproject.toml]="$(python3 -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"])')"
 found[typescript/src/version.ts]="$(sed -n 's/^export const SDK_VERSION = "\(.*\)";$/\1/p' typescript/src/version.ts)"
+found[rust/Cargo.toml]="$(python3 -c 'import tomllib; print(tomllib.load(open("rust/Cargo.toml", "rb"))["package"]["version"])')"
+found[rust/Cargo.lock]="$(python3 -c 'import tomllib; print(next(p["version"] for p in tomllib.load(open("rust/Cargo.lock", "rb"))["package"] if p["name"] == "bma-sdk"))')"
 found[v5/client.go]="$(sed -n 's/^[[:space:]]*SDKVersion = "\(.*\)"$/\1/p' v5/client.go)"
 want="${1:-}"; want="${want#v}"
 [ -n "${1:-}" ] || want="${found[typescript/package.json]}"

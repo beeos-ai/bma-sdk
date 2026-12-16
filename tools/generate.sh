@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Regenerate every SDK surface from contracts/bma/*.openapi.yaml.
 #
-# Requires: python3 with PyYAML, Go 1.25+, Node 20+ with npm, and uv. The
+# Requires: python3 with PyYAML, Go 1.25+, Node 20+ with npm, and uv.
+# The Rust output needs Python only. The
 # generator versions are pinned here and in typescript/package-lock.json.
 # Generated files must never be edited by hand.
 set -euo pipefail
@@ -94,3 +95,8 @@ echo "wrote typescript/src/generated"
 # official client, formatted.
 python3 tools/sdkgen/py2gen.py "$contract" contracts/bma/v5/sdk.resources.yaml python/src/bma_sdk/_generated
 uvx --quiet "$RUFF" format --quiet --line-length 120 python/src/bma_sdk/_generated
+
+# Rust: no official SDK to build on, so every operation of the contract,
+# named by sdk.resources.yaml (extensions) and sdk.core-resources.yaml (core).
+python3 tools/sdkgen/rsgen.py "$public" contracts/bma/v5/sdk.resources.yaml \
+  contracts/bma/v5/sdk.core-resources.yaml rust/src/generated

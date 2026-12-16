@@ -1,6 +1,6 @@
 # bma-sdk
 
-Go, TypeScript and Python clients for the BMA (BeeOS Managed Agents) API,
+Go, TypeScript, Python and Rust clients for the BMA (BeeOS Managed Agents) API,
 version 5.0. The client covers the whole public API under `client.beta`:
 agents, environments, sessions and their events, files, skills, vaults and
 memory stores, plus machines, machine pools and grants, desktop and terminal
@@ -15,6 +15,7 @@ errors) is the dependency listed per language below.
 | Go | [`github.com/beeos-ai/bma-sdk/v5`](v5) | `anthropic-sdk-go/v2` v2.7.0 | `bmasdk.NewClient(...)` |
 | TypeScript | [`@beeos-ai/bma-sdk`](typescript) | `@anthropic-ai/sdk` 1.6.0 | `new BmaClient({ apiKey, baseURL })` |
 | Python | [`bma-sdk`](python) | `anthropic` 2.6.0 | `Bma(...)` / `AsyncBma(...)` |
+| Rust | [`bma-sdk`](rust) (crates.io) | this crate (reqwest, Tokio); every operation is generated | `bma_sdk::Client::new()` |
 
 The SDKs are for **servers** only (ADR 0025 B1): the API key is a tenant
 credential. End users get scoped desktop or terminal tickets instead. BMA-owned
@@ -25,7 +26,7 @@ WebSocket tickets are single-use; LiveKit access tokens support SDK reconnect.
 
 ## Quick start
 
-All three read `BMA_API_KEY`, `BMA_BASE_URL` (the origin, e.g.
+All four read `BMA_API_KEY`, `BMA_BASE_URL` (the origin, e.g.
 `http://127.0.0.1:58080` for a self-hosted stack; default `https://api.beeos.ai`) and
 `BMA_PROJECT_ID` (header `bma-workspace-id`, needed when the key can see more
 than one project). They never read the `ANTHROPIC_*` variables or the
@@ -88,8 +89,16 @@ session, err := client.Beta.Sessions.New(ctx, anthropic.BetaSessionNewParams{ /*
 pager := client.Beta.Machines.ListAutoPaging(ctx, bmasdk.MachineListParams{})
 ```
 
-See [`v5/README.md`](v5/README.md), [`typescript/README.md`](typescript/README.md)
-and [`python/README.md`](python/README.md) for each language.
+Rust (`cargo add bma-sdk`; Rust 1.85+, Tokio):
+
+```rust
+let client = bma_sdk::Client::new()?; // BMA_API_KEY, BMA_BASE_URL, BMA_PROJECT_ID
+let session = client.beta().sessions().create(params).await?;
+let machines = client.beta().machines().list(Default::default()).into_stream(); // auto-paging
+```
+
+See [`v5/README.md`](v5/README.md), [`typescript/README.md`](typescript/README.md),
+[`python/README.md`](python/README.md) and [`rust/README.md`](rust/README.md) for each language.
 
 ## Typed fields, streams, idempotency
 

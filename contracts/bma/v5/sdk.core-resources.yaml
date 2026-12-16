@@ -1,0 +1,149 @@
+# bma-sdk 5.x resource map of the core operations (x-bma-extension: false),
+# Rust only. Go, TypeScript and Python take these services from the official
+# SDKs; Rust has no official SDK to build on, so tools/sdkgen/rsgen.py
+# generates them with the official SDK's names (anthropic-sdk-typescript
+# client.beta.*). Same format as sdk.resources.yaml: services map a path under
+# client.beta() to the type stem of its parameter types; New is create and Get
+# is retrieve, every other method is its name in snake_case. rsgen.py fails on
+# an operation that neither map names.
+services:
+  Agents: Agent
+  Agents.Versions: AgentVersion
+  Environments: Environment
+  Files: File
+  MemoryStores: MemoryStore
+  MemoryStores.Memories: Memory
+  MemoryStores.MemoryVersions: MemoryVersion
+  Models: Model
+  Organization: Organization
+  Organization.APIKeys: OrganizationAPIKey
+  Organization.CostReport: CostReport
+  Organization.UsageReport: UsageReport
+  Organization.Invites: OrganizationInvite
+  Organization.Users: OrganizationUser
+  Organization.Webhooks: WebhookEndpoint
+  Organization.Workspaces: Workspace
+  Organization.Workspaces.Members: WorkspaceMember
+  Sessions: Session
+  Sessions.Events: SessionEvent
+  Sessions.Resources: SessionResource
+  Skills: Skill
+  Skills.Versions: SkillVersion
+  UserProfiles: UserProfile
+  Vaults: Vault
+  Vaults.Credentials: VaultCredential
+
+operations:
+  agents.create: Agents.New
+  agents.list: Agents.List
+  agents.retrieve: Agents.Get
+  agents.update: Agents.Update
+  agents.archive: Agents.Archive
+  listAgentVersions: Agents.Versions.List
+
+  environments.create: Environments.New
+  environments.list: Environments.List
+  environments.retrieve: Environments.Get
+  environments.update: Environments.Update
+  environments.delete: Environments.Delete
+  environments.archive: Environments.Archive
+
+  files.list: Files.List
+  files.upload: Files.Upload
+  files.retrieve_metadata: Files.RetrieveMetadata
+  files.delete: Files.Delete
+  files.download: Files.Download
+
+  memory_stores.create: MemoryStores.New
+  memory_stores.list: MemoryStores.List
+  memory_stores.retrieve: MemoryStores.Get
+  memory_stores.update: MemoryStores.Update
+  memory_stores.delete: MemoryStores.Delete
+  archiveMemoryStore: MemoryStores.Archive
+  memory_stores.memories.create: MemoryStores.Memories.New
+  memory_stores.memories.list: MemoryStores.Memories.List
+  memory_stores.memories.retrieve: MemoryStores.Memories.Get
+  memory_stores.memories.update: MemoryStores.Memories.Update
+  memory_stores.memories.delete: MemoryStores.Memories.Delete
+  listMemoryVersions: MemoryStores.MemoryVersions.List
+  getMemoryVersion: MemoryStores.MemoryVersions.Get
+  redactMemoryVersion: MemoryStores.MemoryVersions.Redact
+
+  models.list: Models.List
+  models.retrieve: Models.Get
+
+  organization.retrieve: Organization.Get
+  organization.api_keys.list: Organization.APIKeys.List
+  organization.api_keys.retrieve: Organization.APIKeys.Get
+  organization.api_keys.update: Organization.APIKeys.Update
+  getCostReport: Organization.CostReport.Get
+  getMessagesUsageReport: Organization.UsageReport.Messages
+  organization.invites.list: Organization.Invites.List
+  organization.invites.create: Organization.Invites.New
+  organization.invites.retrieve: Organization.Invites.Get
+  organization.invites.delete: Organization.Invites.Delete
+  organization.users.list: Organization.Users.List
+  organization.users.retrieve: Organization.Users.Get
+  organization.users.update: Organization.Users.Update
+  organization.users.remove: Organization.Users.Remove
+  listWebhookEndpoints: Organization.Webhooks.List
+  createWebhookEndpoint: Organization.Webhooks.New
+  getWebhookEndpoint: Organization.Webhooks.Get
+  updateWebhookEndpoint: Organization.Webhooks.Update
+  deleteWebhookEndpoint: Organization.Webhooks.Delete
+  regenerateWebhookEndpointSigningSecret: Organization.Webhooks.RegenerateSigningSecret
+  organization.workspaces.list: Organization.Workspaces.List
+  organization.workspaces.create: Organization.Workspaces.New
+  organization.workspaces.retrieve: Organization.Workspaces.Get
+  organization.workspaces.update: Organization.Workspaces.Update
+  organization.workspaces.archive: Organization.Workspaces.Archive
+  organization.workspaces.members.list: Organization.Workspaces.Members.List
+  organization.workspaces.members.add: Organization.Workspaces.Members.Add
+  organization.workspaces.members.retrieve: Organization.Workspaces.Members.Get
+  organization.workspaces.members.update: Organization.Workspaces.Members.Update
+  organization.workspaces.members.remove: Organization.Workspaces.Members.Remove
+
+  sessions.create: Sessions.New
+  sessions.list: Sessions.List
+  sessions.retrieve: Sessions.Get
+  sessions.update: Sessions.Update
+  sessions.delete: Sessions.Delete
+  sessions.archive: Sessions.Archive
+  sessions.events.list: Sessions.Events.List
+  sessions.events.send: Sessions.Events.Send
+  sessions.events.stream: Sessions.Events.Stream
+  sessions.resources.list: Sessions.Resources.List
+  sessions.resources.add: Sessions.Resources.Add
+  sessions.resources.retrieve: Sessions.Resources.Get
+  sessions.resources.update: Sessions.Resources.Update
+  sessions.resources.delete: Sessions.Resources.Delete
+
+  listSkills: Skills.List
+  createSkill: Skills.New
+  getSkill: Skills.Get
+  deleteSkill: Skills.Delete
+  listSkillVersions: Skills.Versions.List
+  createSkillVersion: Skills.Versions.New
+  getSkillVersion: Skills.Versions.Get
+  deleteSkillVersion: Skills.Versions.Delete
+  getSkillVersionContent: Skills.Versions.Content
+
+  listUserProfiles: UserProfiles.List
+  createUserProfile: UserProfiles.New
+  getUserProfile: UserProfiles.Get
+  updateUserProfile: UserProfiles.Update
+  deleteUserProfile: UserProfiles.Delete
+
+  listVaults: Vaults.List
+  createVault: Vaults.New
+  getVault: Vaults.Get
+  updateVault: Vaults.Update
+  deleteVault: Vaults.Delete
+  archiveVault: Vaults.Archive
+  listVaultCredentials: Vaults.Credentials.List
+  createVaultCredential: Vaults.Credentials.New
+  getVaultCredential: Vaults.Credentials.Get
+  updateVaultCredential: Vaults.Credentials.Update
+  deleteVaultCredential: Vaults.Credentials.Delete
+  archiveVaultCredential: Vaults.Credentials.Archive
+  validateVaultCredentialMCPOAuth: Vaults.Credentials.MCPOAuthValidate
