@@ -1,0 +1,3954 @@
+{
+ "acceptMyInvite": {
+  "accepted_at": "2026-11-24 08:12:40.007000+00:00",
+  "email": "dana@example.com",
+  "expires_at": "2126-10-31 07:05:11.204000+00:00",
+  "id": "invite_agray2nefbyrledxoyw4o7fo74",
+  "invited_at": "2026-11-24 07:05:11.204000+00:00",
+  "organization_id": "org_agray2nefbym7axe2fkjdnf44e",
+  "organization_name": "Acme Robotics",
+  "rbac_group_ids": [],
+  "role": "user",
+  "status": "accepted",
+  "type": "invite"
+ },
+ "acquireDesktopControl": {
+  "agent_state": "paused",
+  "epoch": 2,
+  "generation": 2,
+  "holder": "0195a3c2-6f1e-7b44-9a0d-3c5e8f2b1a77",
+  "lease_expires_at": "2026-11-24 07:16:10.902311+00:00",
+  "lease_id": "0195a3c4-0b7d-7e21-8c6f-5d2a9e4b3c10",
+  "mode": "human",
+  "type": "desktop_control_status"
+ },
+ "addMachineAgent": {
+  "agent_ids": [
+   "aprf_agq5b3kwm7zq2xtnp4rdhvcjfa",
+   "aprf_agq5b3kxn2pz6wqmt4rdhjcvea"
+  ],
+  "capabilities": null,
+  "connection_state": "online",
+  "created_at": "2026-11-21 08:01:47.215093+00:00",
+  "cwd": "/home/user",
+  "delete_attempts": 0,
+  "deleted_at": null,
+  "description": "",
+  "display_name": "Design workstation",
+  "env": {
+   "TZ": "UTC"
+  },
+  "id": "mch_agq5d4mpz6wxr2kqtnh7vbfcya",
+  "last_observed_at": "2026-11-21 08:02:11.904512+00:00",
+  "lifecycle_reason_code": "",
+  "lifecycle_reason_message": "",
+  "lifecycle_state": "active",
+  "machine_pool_id": "mpo_agq5c3xk7m2pqrwv4nd6hbjyte",
+  "metadata": {
+   "owner": "design"
+  },
+  "next_reconcile_after": null,
+  "org_id": "org_agq5b2nw4xk7rjm3pdq6tfyvhe",
+  "power_state": "running",
+  "provider": "e2b",
+  "provision_attempts": 1,
+  "secret_env": {},
+  "source_kind": "pool",
+  "type": "machine",
+  "updated_at": "2026-11-23 11:30:02.774815+00:00"
+ },
+ "agents.archive": {
+  "archived_at": "2026-11-24 06:30:00.120544+00:00",
+  "created_at": "2026-11-20 09:41:27.318204+00:00",
+  "description": "Triages inbound support tickets and drafts replies.",
+  "execution_identity": {
+   "type": "service_account"
+  },
+  "id": "aprf_aydkq2m5x7b3wz4ncp6rtj2vhe",
+  "mcp_servers": [
+   {
+    "name": "tickets",
+    "type": "url",
+    "url": "https://mcp.example.com/tickets"
+   }
+  ],
+  "metadata": {
+   "team": "support",
+   "tier": "gold"
+  },
+  "model": {
+   "effort": {
+    "type": "high"
+   },
+   "id": "claude-opus-5-5"
+  },
+  "multiagent": null,
+  "name": "Support triage",
+  "skills": [
+   {
+    "id": "skl_h3rq7mzk2xw4bnc5tdp6yjvagu",
+    "skill_id": "skl_h3rq7mzk2xw4bnc5tdp6yjvagu",
+    "type": "custom",
+    "version": "latest"
+   }
+  ],
+  "system": "You triage customer support tickets. Ask before closing or escalating a ticket.",
+  "tools": [
+   {
+    "configs": [
+     {
+      "enabled": true,
+      "name": "search_tickets",
+      "permission_policy": {
+       "type": "always_allow"
+      }
+     }
+    ],
+    "default_config": {
+     "enabled": true,
+     "permission_policy": {
+      "type": "always_ask"
+     }
+    },
+    "mcp_server_name": "tickets",
+    "type": "mcp_toolset"
+   },
+   {
+    "description": "Look up an order by its order number.",
+    "input_schema": {
+     "properties": {
+      "order_number": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "order_number"
+     ],
+     "type": "object"
+    },
+    "name": "lookup_order",
+    "type": "custom"
+   }
+  ],
+  "type": "agent",
+  "updated_at": "2026-11-24 06:30:00.120544+00:00",
+  "version": 2
+ },
+ "agents.create": {
+  "archived_at": null,
+  "created_at": "2026-11-20 09:41:27.318204+00:00",
+  "description": "Triages inbound support tickets and drafts replies.",
+  "execution_identity": {
+   "type": "service_account"
+  },
+  "id": "aprf_aydkq2m5x7b3wz4ncp6rtj2vhe",
+  "mcp_servers": [
+   {
+    "name": "tickets",
+    "type": "url",
+    "url": "https://mcp.example.com/tickets"
+   }
+  ],
+  "metadata": {
+   "team": "support"
+  },
+  "model": {
+   "effort": {
+    "type": "high"
+   },
+   "id": "claude-opus-5-5"
+  },
+  "multiagent": null,
+  "name": "Support triage",
+  "skills": [
+   {
+    "id": "skl_h3rq7mzk2xw4bnc5tdp6yjvagu",
+    "skill_id": "skl_h3rq7mzk2xw4bnc5tdp6yjvagu",
+    "type": "custom",
+    "version": "latest"
+   }
+  ],
+  "system": "You triage customer support tickets. Ask before closing a ticket.",
+  "tools": [
+   {
+    "configs": [
+     {
+      "enabled": true,
+      "name": "search_tickets",
+      "permission_policy": {
+       "type": "always_allow"
+      }
+     }
+    ],
+    "default_config": {
+     "enabled": true,
+     "permission_policy": {
+      "type": "always_ask"
+     }
+    },
+    "mcp_server_name": "tickets",
+    "type": "mcp_toolset"
+   },
+   {
+    "description": "Look up an order by its order number.",
+    "input_schema": {
+     "properties": {
+      "order_number": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "order_number"
+     ],
+     "type": "object"
+    },
+    "name": "lookup_order",
+    "type": "custom"
+   }
+  ],
+  "type": "agent",
+  "updated_at": "2026-11-20 09:41:27.318204+00:00",
+  "version": 1
+ },
+ "agents.list": {
+  "data": [
+   {
+    "archived_at": null,
+    "created_at": "2026-11-20 09:41:27.318204+00:00",
+    "description": "Triages inbound support tickets and drafts replies.",
+    "execution_identity": {
+     "type": "service_account"
+    },
+    "id": "aprf_aydkq2m5x7b3wz4ncp6rtj2vhe",
+    "mcp_servers": [
+     {
+      "name": "tickets",
+      "type": "url",
+      "url": "https://mcp.example.com/tickets"
+     }
+    ],
+    "metadata": {
+     "team": "support",
+     "tier": "gold"
+    },
+    "model": {
+     "effort": {
+      "type": "high"
+     },
+     "id": "claude-opus-5-5"
+    },
+    "multiagent": null,
+    "name": "Support triage",
+    "skills": [
+     {
+      "id": "skl_h3rq7mzk2xw4bnc5tdp6yjvagu",
+      "skill_id": "skl_h3rq7mzk2xw4bnc5tdp6yjvagu",
+      "type": "custom",
+      "version": "latest"
+     }
+    ],
+    "system": "You triage customer support tickets. Ask before closing or escalating a ticket.",
+    "tools": [
+     {
+      "configs": [
+       {
+        "enabled": true,
+        "name": "search_tickets",
+        "permission_policy": {
+         "type": "always_allow"
+        }
+       }
+      ],
+      "default_config": {
+       "enabled": true,
+       "permission_policy": {
+        "type": "always_ask"
+       }
+      },
+      "mcp_server_name": "tickets",
+      "type": "mcp_toolset"
+     },
+     {
+      "description": "Look up an order by its order number.",
+      "input_schema": {
+       "properties": {
+        "order_number": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "order_number"
+       ],
+       "type": "object"
+      },
+      "name": "lookup_order",
+      "type": "custom"
+     }
+    ],
+    "type": "agent",
+    "updated_at": "2026-11-21 14:02:11.905377+00:00",
+    "version": 2
+   }
+  ],
+  "next_page": "MTc5NTE2NzY4NzMxODIwNDphcHJmX2F5ZGtxMm01eDdiM3d6NG5jcDZydGoydmhl"
+ },
+ "agents.retrieve": {
+  "archived_at": null,
+  "created_at": "2026-11-20 09:41:27.318204+00:00",
+  "description": "Triages inbound support tickets and drafts replies.",
+  "execution_identity": {
+   "type": "service_account"
+  },
+  "id": "aprf_aydkq2m5x7b3wz4ncp6rtj2vhe",
+  "mcp_servers": [
+   {
+    "name": "tickets",
+    "type": "url",
+    "url": "https://mcp.example.com/tickets"
+   }
+  ],
+  "metadata": {
+   "team": "support"
+  },
+  "model": {
+   "effort": {
+    "type": "high"
+   },
+   "id": "claude-opus-5-5"
+  },
+  "multiagent": null,
+  "name": "Support triage",
+  "skills": [
+   {
+    "id": "skl_h3rq7mzk2xw4bnc5tdp6yjvagu",
+    "skill_id": "skl_h3rq7mzk2xw4bnc5tdp6yjvagu",
+    "type": "custom",
+    "version": "latest"
+   }
+  ],
+  "system": "You triage customer support tickets. Ask before closing a ticket.",
+  "tools": [
+   {
+    "configs": [
+     {
+      "enabled": true,
+      "name": "search_tickets",
+      "permission_policy": {
+       "type": "always_allow"
+      }
+     }
+    ],
+    "default_config": {
+     "enabled": true,
+     "permission_policy": {
+      "type": "always_ask"
+     }
+    },
+    "mcp_server_name": "tickets",
+    "type": "mcp_toolset"
+   },
+   {
+    "description": "Look up an order by its order number.",
+    "input_schema": {
+     "properties": {
+      "order_number": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "order_number"
+     ],
+     "type": "object"
+    },
+    "name": "lookup_order",
+    "type": "custom"
+   }
+  ],
+  "type": "agent",
+  "updated_at": "2026-11-20 09:41:27.318204+00:00",
+  "version": 1
+ },
+ "agents.update": {
+  "archived_at": null,
+  "created_at": "2026-11-20 09:41:27.318204+00:00",
+  "description": "Triages inbound support tickets and drafts replies.",
+  "execution_identity": {
+   "type": "service_account"
+  },
+  "id": "aprf_aydkq2m5x7b3wz4ncp6rtj2vhe",
+  "mcp_servers": [
+   {
+    "name": "tickets",
+    "type": "url",
+    "url": "https://mcp.example.com/tickets"
+   }
+  ],
+  "metadata": {
+   "team": "support",
+   "tier": "gold"
+  },
+  "model": {
+   "effort": {
+    "type": "high"
+   },
+   "id": "claude-opus-5-5"
+  },
+  "multiagent": null,
+  "name": "Support triage",
+  "skills": [
+   {
+    "id": "skl_h3rq7mzk2xw4bnc5tdp6yjvagu",
+    "skill_id": "skl_h3rq7mzk2xw4bnc5tdp6yjvagu",
+    "type": "custom",
+    "version": "latest"
+   }
+  ],
+  "system": "You triage customer support tickets. Ask before closing or escalating a ticket.",
+  "tools": [
+   {
+    "configs": [
+     {
+      "enabled": true,
+      "name": "search_tickets",
+      "permission_policy": {
+       "type": "always_allow"
+      }
+     }
+    ],
+    "default_config": {
+     "enabled": true,
+     "permission_policy": {
+      "type": "always_ask"
+     }
+    },
+    "mcp_server_name": "tickets",
+    "type": "mcp_toolset"
+   },
+   {
+    "description": "Look up an order by its order number.",
+    "input_schema": {
+     "properties": {
+      "order_number": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "order_number"
+     ],
+     "type": "object"
+    },
+    "name": "lookup_order",
+    "type": "custom"
+   }
+  ],
+  "type": "agent",
+  "updated_at": "2026-11-21 14:02:11.905377+00:00",
+  "version": 2
+ },
+ "archiveMemoryStore": {
+  "archived_at": "2026-11-24 07:10:14+00:00",
+  "created_at": "2026-11-20 09:14:03+00:00",
+  "description": "Long-lived preferences of the end user: tone, language and units.",
+  "id": "memstore_agqys6jwtnyidfmkqmgthung4e",
+  "metadata": {
+   "customer_id": "cus_4821"
+  },
+  "name": "Customer preferences",
+  "type": "memory_store",
+  "updated_at": "2026-11-24 07:10:14+00:00"
+ },
+ "archiveVault": {
+  "archived_at": "2026-11-23 16:40:12.004518+00:00",
+  "created_at": "2026-11-20 08:14:03.512947+00:00",
+  "display_name": "Production MCP servers",
+  "id": "vlt_zppdgwodanyrnl7ee7tsokkpta",
+  "metadata": {
+   "team": "platform"
+  },
+  "type": "vault",
+  "updated_at": "2026-11-23 16:40:12.004518+00:00"
+ },
+ "archiveVaultCredential": {
+  "archived_at": "2026-11-23 16:38:09.552108+00:00",
+  "auth": {
+   "mcp_server_url": "https://mcp.example.com/search",
+   "type": "static_bearer"
+  },
+  "created_at": "2026-11-20 08:16:20.731460+00:00",
+  "display_name": "Internal search",
+  "id": "vcrd_mbsufxqjmv7g7jlwt754emmmfi",
+  "metadata": {},
+  "type": "vault_credential",
+  "updated_at": "2026-11-23 16:38:09.552108+00:00",
+  "vault_id": "vlt_zppdgwodanyrnl7ee7tsokkpta"
+ },
+ "captureDesktopScreenshot": {
+  "captured_at": "2026-11-24 07:14:22.031958+00:00",
+  "content_type": "image/jpeg",
+  "height": 800,
+  "image_base64": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/",
+  "type": "desktop_screenshot",
+  "width": 1280
+ },
+ "closeDesktopSession": {
+  "closed": true,
+  "id": "dsn_o7kz4t34tzmp4jwfc6dp5ayopy",
+  "state": "closed",
+  "type": "desktop_session_closed"
+ },
+ "closeTerminalSession": {
+  "close_reason": "closed_by_user",
+  "closed_at": "2026-11-24 07:41:56.273490+00:00",
+  "cols": 120,
+  "created_at": "2026-11-24 07:30:11.802546+00:00",
+  "cwd": "/home/user",
+  "id": "tsn_wi5at5l2xlf3hmcmnacvfsawnp",
+  "machine_id": "mch_5litd6cy6bqsd6apzqg53ptiso",
+  "org_id": "org_ibwqit3njkb2mwquggpsns65sx",
+  "project_id": "proj_mvn54w6ybm4sytmuddlydotvmt",
+  "rows": 32,
+  "shell": "/bin/bash",
+  "state": "closed",
+  "type": "terminal_session"
+ },
+ "completeMCPOAuthAuthorization": {
+  "completed_at": "2026-11-21 09:06:40+00:00",
+  "created_at": "2026-11-21 09:05:12+00:00",
+  "credential_id": "vcrd_5gcylxgccz62vh57oz32pprj44",
+  "expires_at": "2026-11-21 09:15:12+00:00",
+  "id": "mcpoa_4ovckc4765y3rgoaz52fds36xe",
+  "mcp_server_url": "https://mcp.linear.app/mcp",
+  "status": "completed",
+  "type": "mcp_oauth_authorization",
+  "vault_id": "vlt_zppdgwodanyrnl7ee7tsokkpta"
+ },
+ "createDesktopSession": {
+  "capabilities": {
+   "control_version": 1,
+   "height": 800,
+   "keyboard": true,
+   "max_actions_per_second": 30,
+   "native_webrtc": false,
+   "pointer": true,
+   "protocol_version": 1,
+   "rfb_fallback": true,
+   "screen_live": false,
+   "screenshot": true,
+   "takeover": true,
+   "text": true,
+   "transport_fallback_generation": 2,
+   "webrtc": true,
+   "width": 1280
+  },
+  "closed": false,
+  "control": {
+   "agent_state": "running",
+   "epoch": 1,
+   "generation": 1,
+   "holder": "",
+   "mode": "agent"
+  },
+  "created_at": "2026-11-24 07:12:03.418226+00:00",
+  "id": "dsn_o7kz4t34tzmp4jwfc6dp5ayopy",
+  "machine_id": "mch_5litd6cy6bqsd6apzqg53ptiso",
+  "org_id": "org_ibwqit3njkb2mwquggpsns65sx",
+  "owner_id": "0195a3c2-6f1e-7b44-9a0d-3c5e8f2b1a77",
+  "project_id": "proj_mvn54w6ybm4sytmuddlydotvmt",
+  "read_only": false,
+  "state": "open",
+  "ticket": {
+   "desktop_session_id": "dsn_o7kz4t34tzmp4jwfc6dp5ayopy",
+   "expires_at": "2026-11-24 07:13:03.521070+00:00",
+   "id": "tkt_ceoauxvpsl5tiukgg243oudt27",
+   "machine_id": "mch_5litd6cy6bqsd6apzqg53ptiso",
+   "permissions": [
+    "desktop.watch"
+   ],
+   "purpose": "watch",
+   "subprotocol": "bma.desktop.v1",
+   "ticket": "q3Vb8xN2kLm5Pz7RtY1wE4cU6iO9aS0dF2gH4jK6lZx",
+   "type": "ticket",
+   "ws_url": "wss://desktop.example.com/watch"
+  },
+  "type": "desktop_session"
+ },
+ "createDesktopSessionTicket": {
+  "desktop_session_id": "dsn_o7kz4t34tzmp4jwfc6dp5ayopy",
+  "expires_at": "2026-11-24 07:15:30.204417+00:00",
+  "id": "tkt_ku76ijlwvq2rth5ugraibr6nk7",
+  "machine_id": "mch_5litd6cy6bqsd6apzqg53ptiso",
+  "permissions": [
+   "desktop.watch"
+  ],
+  "purpose": "watch",
+  "subprotocol": "bma.desktop.v1",
+  "ticket": "q3Vb8xN2kLm5Pz7RtY1wE4cU6iO9aS0dF2gH4jK6lZx",
+  "type": "ticket",
+  "ws_url": "wss://desktop.example.com/watch"
+ },
+ "createExecutorToken": {
+  "created_at": "2026-11-23 14:07:36.580217+00:00",
+  "id": "mdt_agq5f2tnw4kz7qpxm3rdhvjcba",
+  "machine_id": "mch_agq5e7rkw3nzp4xqmd2tjhvcsa",
+  "name": "build-laptop-2",
+  "revoked_at": null,
+  "token": "bma_daemon_v1_...",
+  "type": "executor_token"
+ },
+ "createMCPOAuthAuthorization": {
+  "authorization_url": "https://linear.app/oauth/authorize?client_id=bma-linear-client&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&redirect_uri=https%3A%2F%2Fexample.com%2Fmcp%2Foauth%2Fcallback&resource=https%3A%2F%2Fmcp.linear.app%2Fmcp&response_type=code&scope=read+write&state=Qm9va2luZ0V4YW1wbGVTdGF0ZVZhbHVl",
+  "created_at": "2026-11-21 09:05:12+00:00",
+  "expires_at": "2026-11-21 09:15:12+00:00",
+  "id": "mcpoa_4ovckc4765y3rgoaz52fds36xe",
+  "mcp_server_url": "https://mcp.linear.app/mcp",
+  "status": "pending",
+  "type": "mcp_oauth_authorization",
+  "vault_id": "vlt_zppdgwodanyrnl7ee7tsokkpta"
+ },
+ "createMachine": {
+  "agent_ids": [
+   "aprf_agq5b3kwm7zq2xtnp4rdhvcjfa"
+  ],
+  "capabilities": {
+   "desktop": {
+    "control": true,
+    "livekit": true,
+    "reason": "executor_not_reported",
+    "rfb": false,
+    "supported": true,
+    "webrtc": false
+   },
+   "machine_id": "mch_agq5d4mpz6wxr2kqtnh7vbfcya",
+   "permissions": {
+    "desktop_control": true,
+    "desktop_watch": true,
+    "terminal": true
+   },
+   "protocol_versions": {
+    "desktop": 1,
+    "terminal": 1
+   },
+   "session_files": {
+    "declared": false
+   },
+   "terminal": {
+    "supported": true
+   }
+  },
+  "connection_state": "offline",
+  "created_at": "2026-11-21 08:01:47.215093+00:00",
+  "cwd": "/home/user",
+  "delete_attempts": 0,
+  "deleted_at": null,
+  "description": "",
+  "display_name": "Design workstation",
+  "env": {
+   "TZ": "UTC"
+  },
+  "id": "mch_agq5d4mpz6wxr2kqtnh7vbfcya",
+  "last_observed_at": null,
+  "lifecycle_reason_code": "",
+  "lifecycle_reason_message": "",
+  "lifecycle_state": "active",
+  "machine_pool_id": "mpo_agq5c3xk7m2pqrwv4nd6hbjyte",
+  "metadata": {
+   "owner": "design"
+  },
+  "next_reconcile_after": null,
+  "org_id": "org_agq5b2nw4xk7rjm3pdq6tfyvhe",
+  "power_state": "running",
+  "provider": "e2b",
+  "provision_attempts": 1,
+  "secret_env": {},
+  "source_kind": "pool",
+  "type": "machine",
+  "updated_at": "2026-11-21 08:01:58.630771+00:00"
+ },
+ "createMachinePool": {
+  "archive_after_paused_days": null,
+  "created_at": "2026-11-20 09:14:03.512408+00:00",
+  "default_cwd": "/home/user",
+  "default_machine_cpu": 2,
+  "default_machine_env": {
+   "TZ": "UTC"
+  },
+  "default_machine_memory_mb": 4096,
+  "default_machine_provider_options": {
+   "template": "base-v3"
+  },
+  "default_machine_secret_env": {},
+  "delete_after_idle_minutes": null,
+  "delete_after_paused_days": 14,
+  "description": "E2B sandboxes for the platform team",
+  "id": "mpo_agq5c3xk7m2pqrwv4nd6hbjyte",
+  "management_kind": "tenant",
+  "max_machine_cpu": 8,
+  "max_machine_memory_mb": 16384,
+  "max_total_cpu": 64,
+  "max_total_machines": 20,
+  "max_total_memory_mb": 131072,
+  "metadata": {
+   "team": "platform"
+  },
+  "min_machine_cpu": 1,
+  "min_machine_memory_mb": 1024,
+  "name": "Linux sandboxes",
+  "org_id": "org_agq5b2nw4xk7rjm3pdq6tfyvhe",
+  "pause_after_idle_minutes": 30,
+  "provider": "e2b",
+  "provider_config": {
+   "allowed_templates": [
+    "base-v3"
+   ],
+   "api_base_url": "https://api.e2b.dev"
+  },
+  "runtime_protection_enabled": false,
+  "type": "machine_pool",
+  "updated_at": "2026-11-20 09:14:03.512408+00:00",
+  "usage": {
+   "cpu": 0,
+   "machines": 0,
+   "memory_mb": 0
+  }
+ },
+ "createModelGrant": {
+  "model_id": "acme-large",
+  "type": "model_grant",
+  "workspace_id": "proj_agngwpsmef6yvhyqfm6e2xtpoa"
+ },
+ "createModelProvider": {
+  "api_format": "openai-chat-completions",
+  "api_key_fingerprint": "0000000000000001",
+  "api_key_hint": "9xQz",
+  "base_url": "https://llm.acme.example/v1",
+  "created_at": "2026-11-20 08:15:30.123456+00:00",
+  "endpoint_path": "/chat/completions",
+  "id": "acme-gateway",
+  "type": "model_provider",
+  "updated_at": "2026-11-20 08:15:30.123456+00:00"
+ },
+ "createModelProviderModel": {
+  "context_window_tokens": 262144,
+  "created_at": "2026-11-20 08:20:11.402000+00:00",
+  "id": "acme-large",
+  "max_output_tokens": 32768,
+  "provider_id": "acme-gateway",
+  "type": "model_provider_model",
+  "updated_at": "2026-11-20 08:20:11.402000+00:00",
+  "upstream_model": "acme/large-2026-10"
+ },
+ "createMyOrganization": {
+  "id": "org_agq5b2nw4xk7rjm3pdq6tfyvhe",
+  "name": "Acme Research",
+  "type": "organization"
+ },
+ "createOrganizationAPIKey": {
+  "created_at": "2026-11-20 09:15:02.481000+00:00",
+  "created_by": {
+   "id": "user_agray2nefbyovf34ykzj3nvz3a",
+   "type": "user"
+  },
+  "expires_at": null,
+  "id": "oak_agray2nefbysdo2ig4evef747a",
+  "last_used_at": null,
+  "name": "ci-deploy",
+  "partial_key_hint": "bma_org_v1_k4T...9xQe",
+  "principal": null,
+  "role": "member",
+  "scope": {
+   "type": "workspace",
+   "workspace_id": "proj_agray2nefbyoffalkjbebq62ei"
+  },
+  "status": "active",
+  "type": "api_key",
+  "value": "bma_org_v1_...",
+  "workspace_ids": [
+   "proj_agray2nefbyoffalkjbebq62ei"
+  ]
+ },
+ "createPersonalAccessToken": {
+  "created_at": "2026-11-23 18:04:51.370000+00:00",
+  "expires_at": "2027-02-21 00:00:00+00:00",
+  "id": "pat_agray2nefbysrgs62blemfc67q",
+  "name": "laptop-cli",
+  "partial_key_hint": "bma_pat_v1_XXX...XXXX",
+  "status": "active",
+  "type": "personal_access_token",
+  "value": "bma_pat_v1_..."
+ },
+ "createSkill": {
+  "created_at": "2026-11-20 09:14:03.530412+00:00",
+  "description": "Extract text and tables from PDF files with the bundled scripts.",
+  "display_name": "PDF tools",
+  "files": [
+   {
+    "path": "SKILL.md",
+    "size": 184
+   },
+   {
+    "path": "scripts/extract.py",
+    "size": 2381
+   }
+  ],
+  "id": "skl_agq7qo75pb6s5gqqjnxy4li4a4",
+  "latest_version_id": "skr_agq7qo75rj5bddb6f6owwsq6ku",
+  "name": "pdf-tools",
+  "owner": {
+   "kind": "project",
+   "project_id": "01a0fba0-9400-7c9e-8f41-0d2b7a6c3e18"
+  },
+  "revision": 1,
+  "skill_md": "---\nname: pdf-tools\ndescription: Extract text and tables from PDF files with the bundled scripts.\n---\n# PDF tools\n\nRun `scripts/extract.py <file.pdf>` to print the text of every page.\n",
+  "source": {
+   "type": "custom"
+  },
+  "type": "skill",
+  "updated_at": "2026-11-20 09:14:03.530412+00:00"
+ },
+ "createSkillVersion": {
+  "created_at": "2026-11-22 16:40:11.207593+00:00",
+  "description": "Extract text and tables from PDF files with the bundled scripts.",
+  "id": "skr_agraiijgy55wfjpqnqpd3czpsa",
+  "name": "pdf-tools",
+  "revision": 2,
+  "skill_id": "skl_agq7qo75pb6s5gqqjnxy4li4a4",
+  "type": "skill_version"
+ },
+ "createTerminalSession": {
+  "cols": 120,
+  "created_at": "2026-11-24 07:30:11.802546+00:00",
+  "cwd": "/home/user",
+  "id": "tsn_wi5at5l2xlf3hmcmnacvfsawnp",
+  "machine_id": "mch_5litd6cy6bqsd6apzqg53ptiso",
+  "org_id": "org_ibwqit3njkb2mwquggpsns65sx",
+  "project_id": "proj_mvn54w6ybm4sytmuddlydotvmt",
+  "rows": 32,
+  "shell": "/bin/bash",
+  "state": "starting",
+  "type": "terminal_session"
+ },
+ "createTerminalSessionTicket": {
+  "expires_at": "2026-11-24 07:31:12.405810+00:00",
+  "id": "tkt_yyycegouoconwuyipewjumyfnd",
+  "permissions": [
+   "terminal.attach",
+   "terminal.input",
+   "terminal.resize",
+   "terminal.close"
+  ],
+  "purpose": "connect",
+  "subprotocol": "bma.terminal.v1",
+  "ticket": "EXAMPLE-TERMINAL-TICKET",
+  "type": "ticket",
+  "ws_url": "wss://terminal.example.com/v1/relay"
+ },
+ "createUserProfile": {
+  "access_type": "application",
+  "created_at": "2026-11-18 09:12:44.150000+00:00",
+  "external_user_details": {
+   "account_status": null,
+   "country": null,
+   "email_hash": null,
+   "entity_type": null,
+   "name_hash": null,
+   "onboarded_at": null,
+   "reference_id": null
+  },
+  "id": "uprof_agray2nefbytbbjt7cslohtp2q",
+  "metadata": {
+   "plan": "enterprise"
+  },
+  "name": "Northwind Traders",
+  "trust_grants": {},
+  "type": "user_profile",
+  "updated_at": "2026-11-18 09:12:44.150000+00:00"
+ },
+ "createVault": {
+  "archived_at": null,
+  "created_at": "2026-11-20 08:14:03.512947+00:00",
+  "display_name": "Production MCP servers",
+  "id": "vlt_zppdgwodanyrnl7ee7tsokkpta",
+  "metadata": {
+   "team": "platform"
+  },
+  "type": "vault",
+  "updated_at": "2026-11-20 08:14:03.512947+00:00"
+ },
+ "createVaultCredential": {
+  "archived_at": null,
+  "auth": {
+   "injection_location": {
+    "body": false,
+    "header": true
+   },
+   "networking": {
+    "allowed_hosts": [
+     "api.github.com"
+    ],
+    "type": "limited"
+   },
+   "secret_name": "GITHUB_TOKEN",
+   "type": "environment_variable"
+  },
+  "created_at": "2026-11-21 09:30:55.270113+00:00",
+  "display_name": "GitHub API token",
+  "id": "vcrd_pdkul5ljnr2o5b3ijqmnv4zkka",
+  "metadata": {},
+  "type": "vault_credential",
+  "updated_at": "2026-11-21 09:30:55.270113+00:00",
+  "vault_id": "vlt_zppdgwodanyrnl7ee7tsokkpta"
+ },
+ "createWebFetch": {
+  "content": "# Example Domain\n\nThis domain is for use in illustrative examples in documents.",
+  "content_chars": 84,
+  "content_type": "text/html",
+  "created_at": "2026-11-24 08:00:00+00:00",
+  "final_url": "https://example.com/",
+  "format": "markdown",
+  "id": "wfetch_agq7b3l2m4n5p6q7r8s9t0u1v2",
+  "title": "Example Domain",
+  "truncated": false,
+  "type": "web_fetch",
+  "url": "https://example.com/",
+  "usage": {
+   "web_fetch_requests": 1
+  }
+ },
+ "createWebSearch": {
+  "created_at": "2026-11-24 08:00:00+00:00",
+  "id": "wsrch_agq7b3l2m4n5p6q7r8s9t0u1v2",
+  "provider": "tavily",
+  "query": "Model Context Protocol authorization",
+  "results": [
+   {
+    "published_at": "2025-11-25 00:00:00+00:00",
+    "rank": 1,
+    "snippet": "Authorization is optional for MCP implementations. When supported, HTTP transports should conform to this specification.",
+    "title": "Authorization - Model Context Protocol",
+    "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization"
+   },
+   {
+    "rank": 2,
+    "title": "RFC 9728: OAuth 2.0 Protected Resource Metadata",
+    "url": "https://datatracker.ietf.org/doc/html/rfc9728"
+   }
+  ],
+  "type": "web_search",
+  "usage": {
+   "web_search_requests": 1
+  }
+ },
+ "createWebhookEndpoint": {
+  "created_at": "2026-11-21 16:40:27+00:00",
+  "description": "Pages the trust and safety on-call rotation.",
+  "disabled_reason": "",
+  "enabled_events": [
+   "user_profile.enforcement_action_opened",
+   "user_profile.enforcement_action_resolved"
+  ],
+  "id": "wep_agq756yipb2ybgzwshwepix5la",
+  "name": "Enforcement alerts",
+  "signing_secret": "whsec_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+  "state": "enabled",
+  "updated_at": "2026-11-21 16:40:27+00:00",
+  "url": "https://hooks.example.com/bma/enforcement"
+ },
+ "declineMyInvite": {
+  "accepted_at": null,
+  "email": "dana@example.com",
+  "expires_at": "2126-10-31 07:05:11.204000+00:00",
+  "id": "invite_agray2nefbyrledxoyw4o7fo74",
+  "invited_at": "2026-11-24 07:05:11.204000+00:00",
+  "organization_id": "org_agray2nefbym7axe2fkjdnf44e",
+  "organization_name": "Acme Robotics",
+  "rbac_group_ids": [],
+  "role": "user",
+  "status": "deleted",
+  "type": "invite"
+ },
+ "deleteMachine": {
+  "id": "mch_agq5d4mpz6wxr2kqtnh7vbfcya",
+  "type": "machine_deleted"
+ },
+ "deleteMachinePool": {
+  "id": "mpo_agq5c3xk7m2pqrwv4nd6hbjyte",
+  "type": "machine_pool_deleted"
+ },
+ "deleteModelGrant": {
+  "model_id": "acme-large",
+  "type": "model_grant_deleted",
+  "workspace_id": "proj_agngwpsmef6yvhyqfm6e2xtpoa"
+ },
+ "deleteModelProvider": {
+  "id": "acme-gateway",
+  "type": "model_provider_deleted"
+ },
+ "deleteModelProviderModel": {
+  "id": "acme-large",
+  "type": "model_provider_model_deleted"
+ },
+ "deleteSkill": {
+  "id": "skl_agq7qo75pb6s5gqqjnxy4li4a4",
+  "type": "skill_deleted"
+ },
+ "deleteSkillVersion": {
+  "id": "skr_agraiijgy55wfjpqnqpd3czpsa",
+  "type": "skill_version_deleted"
+ },
+ "deleteUserProfile": {
+  "id": "uprof_agray2nefbytbbjt7cslohtp2q",
+  "type": "user_profile_deleted"
+ },
+ "deleteVault": {
+  "id": "vlt_zppdgwodanyrnl7ee7tsokkpta",
+  "type": "vault_deleted"
+ },
+ "deleteVaultCredential": {
+  "id": "vcrd_5gcylxgccz62vh57oz32pprj44",
+  "type": "vault_credential_deleted"
+ },
+ "deleteWebhookEndpoint": {
+  "id": "wep_agq756yipb2ybgzwshwepix5la",
+  "type": "webhook_endpoint_deleted"
+ },
+ "environments.archive": {
+  "archived_at": "2026-11-23 17:04:51+00:00",
+  "config": {
+   "networking": {
+    "allow_mcp_servers": false,
+    "allow_package_managers": true,
+    "allowed_hosts": [
+     "api.example.com",
+     "*.githubusercontent.com"
+    ],
+    "type": "limited"
+   },
+   "packages": {
+    "apt": [
+     "jq"
+    ],
+    "cargo": [],
+    "gem": [],
+    "go": [],
+    "npm": [],
+    "pip": [
+     "pandas==2.2.3",
+     "requests"
+    ],
+    "type": "packages"
+   },
+   "type": "cloud"
+  },
+  "created_at": "2026-11-20 08:15:42+00:00",
+  "description": "Python sandbox for the nightly import",
+  "id": "env_agnlf5d4gf7cvhklh5vbzds3ea",
+  "machine_pool_id": "env_agnlf5d4gf7cvhklh5vbzds3ea",
+  "metadata": {
+   "owner": "data-platform"
+  },
+  "name": "data-pipeline",
+  "scope": "organization",
+  "type": "environment",
+  "updated_at": "2026-11-23 17:04:51+00:00"
+ },
+ "environments.create": {
+  "archived_at": null,
+  "config": {
+   "networking": {
+    "allow_mcp_servers": false,
+    "allow_package_managers": true,
+    "allowed_hosts": [
+     "api.example.com",
+     "*.githubusercontent.com"
+    ],
+    "type": "limited"
+   },
+   "packages": {
+    "apt": [],
+    "cargo": [],
+    "gem": [],
+    "go": [],
+    "npm": [],
+    "pip": [
+     "pandas==2.2.3",
+     "requests"
+    ],
+    "type": "packages"
+   },
+   "type": "cloud"
+  },
+  "created_at": "2026-11-20 08:15:42+00:00",
+  "description": "Python sandbox with egress limited to the company API",
+  "id": "env_agnlf5d4gf7cvhklh5vbzds3ea",
+  "machine_pool_id": "env_agnlf5d4gf7cvhklh5vbzds3ea",
+  "metadata": {
+   "team": "analytics"
+  },
+  "name": "data-pipeline",
+  "scope": "organization",
+  "type": "environment",
+  "updated_at": "2026-11-20 08:15:42+00:00"
+ },
+ "environments.delete": {
+  "id": "env_agnlf5d4gf7cvhklh5vbzds3ea",
+  "type": "environment_deleted"
+ },
+ "environments.list": {
+  "data": [
+   {
+    "archived_at": null,
+    "config": {
+     "networking": {
+      "allow_mcp_servers": false,
+      "allow_package_managers": true,
+      "allowed_hosts": [
+       "api.example.com",
+       "*.githubusercontent.com"
+      ],
+      "type": "limited"
+     },
+     "packages": {
+      "apt": [],
+      "cargo": [],
+      "gem": [],
+      "go": [],
+      "npm": [],
+      "pip": [
+       "pandas==2.2.3",
+       "requests"
+      ],
+      "type": "packages"
+     },
+     "type": "cloud"
+    },
+    "created_at": "2026-11-20 08:15:42+00:00",
+    "description": "Python sandbox with egress limited to the company API",
+    "id": "env_agnlf5d4gf7cvhklh5vbzds3ea",
+    "machine_pool_id": "env_agnlf5d4gf7cvhklh5vbzds3ea",
+    "metadata": {
+     "team": "analytics"
+    },
+    "name": "data-pipeline",
+    "scope": "organization",
+    "type": "environment",
+    "updated_at": "2026-11-20 08:15:42+00:00"
+   },
+   {
+    "archived_at": null,
+    "config": {
+     "type": "self_hosted"
+    },
+    "created_at": "2026-11-18 10:02:11+00:00",
+    "description": null,
+    "id": "mch_agnj6er3ir6i3hqpugzmhvhf6y",
+    "machine": {
+     "harnesses": [
+      "claude-code"
+     ],
+     "lease": {
+      "queued_sessions": 0,
+      "session_id": null
+     },
+     "machine_id": "mch_agnj6er3ir6i3hqpugzmhvhf6y",
+     "remote_brain_allowed": true,
+     "source_kind": "byo"
+    },
+    "metadata": {},
+    "name": "laptop",
+    "scope": "organization",
+    "type": "environment",
+    "updated_at": "2026-11-18 10:02:11+00:00"
+   }
+  ],
+  "next_page": null
+ },
+ "environments.retrieve": {
+  "archived_at": null,
+  "config": {
+   "networking": {
+    "allow_mcp_servers": false,
+    "allow_package_managers": true,
+    "allowed_hosts": [
+     "api.example.com",
+     "*.githubusercontent.com"
+    ],
+    "type": "limited"
+   },
+   "packages": {
+    "apt": [],
+    "cargo": [],
+    "gem": [],
+    "go": [],
+    "npm": [],
+    "pip": [
+     "pandas==2.2.3",
+     "requests"
+    ],
+    "type": "packages"
+   },
+   "type": "cloud"
+  },
+  "created_at": "2026-11-20 08:15:42+00:00",
+  "description": "Python sandbox with egress limited to the company API",
+  "id": "env_agnlf5d4gf7cvhklh5vbzds3ea",
+  "machine_pool_id": "env_agnlf5d4gf7cvhklh5vbzds3ea",
+  "metadata": {
+   "team": "analytics"
+  },
+  "name": "data-pipeline",
+  "scope": "organization",
+  "type": "environment",
+  "updated_at": "2026-11-20 08:15:42+00:00"
+ },
+ "environments.update": {
+  "archived_at": null,
+  "config": {
+   "networking": {
+    "allow_mcp_servers": false,
+    "allow_package_managers": true,
+    "allowed_hosts": [
+     "api.example.com",
+     "*.githubusercontent.com"
+    ],
+    "type": "limited"
+   },
+   "packages": {
+    "apt": [
+     "jq"
+    ],
+    "cargo": [],
+    "gem": [],
+    "go": [],
+    "npm": [],
+    "pip": [
+     "pandas==2.2.3",
+     "requests"
+    ],
+    "type": "packages"
+   },
+   "type": "cloud"
+  },
+  "created_at": "2026-11-20 08:15:42+00:00",
+  "description": "Python sandbox for the nightly import",
+  "id": "env_agnlf5d4gf7cvhklh5vbzds3ea",
+  "machine_pool_id": "env_agnlf5d4gf7cvhklh5vbzds3ea",
+  "metadata": {
+   "owner": "data-platform"
+  },
+  "name": "data-pipeline",
+  "scope": "organization",
+  "type": "environment",
+  "updated_at": "2026-11-21 09:30:05+00:00"
+ },
+ "files.delete": {
+  "id": "file_agq7jc6uvf5ihe5s3xfiq43ts4",
+  "type": "file_deleted"
+ },
+ "files.list": {
+  "data": [
+   {
+    "created_at": "2026-11-20 09:14:03.512417+00:00",
+    "downloadable": true,
+    "expires_at": null,
+    "filename": "q3-revenue.csv",
+    "id": "file_agq7qo75pb4ibl36r4ltbu4c3q",
+    "metadata": {
+     "source": "crm-export"
+    },
+    "mime_type": "text/csv; charset=utf-8",
+    "sha256": "50d858e0985ecc7f60418aaf0cc5ab587f42c2570a884095a9e8ccacd0f6545c",
+    "size_bytes": 48213,
+    "type": "file"
+   },
+   {
+    "created_at": "2026-11-19 16:02:47.081203+00:00",
+    "downloadable": true,
+    "expires_at": "2026-11-26 16:02:47.081203+00:00",
+    "filename": "contract.pdf",
+    "id": "file_agq7jc6uvf5ihe5s3xfiq43ts4",
+    "metadata": {},
+    "mime_type": "application/pdf",
+    "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+    "size_bytes": 1048576,
+    "type": "file"
+   }
+  ],
+  "next_page": "file_agq7jc6uvf5ihe5s3xfiq43ts4"
+ },
+ "files.retrieve_metadata": {
+  "created_at": "2026-11-19 16:02:47.081203+00:00",
+  "downloadable": true,
+  "expires_at": "2026-11-26 16:02:47.081203+00:00",
+  "filename": "contract.pdf",
+  "id": "file_agq7jc6uvf5ihe5s3xfiq43ts4",
+  "metadata": {
+   "matter": "acme-renewal"
+  },
+  "mime_type": "application/pdf",
+  "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+  "size_bytes": 1048576,
+  "type": "file"
+ },
+ "files.upload": {
+  "created_at": "2026-11-19 16:02:47.081203+00:00",
+  "downloadable": true,
+  "expires_at": "2026-11-26 16:02:47.081203+00:00",
+  "filename": "contract.pdf",
+  "id": "file_agq7jc6uvf5ihe5s3xfiq43ts4",
+  "metadata": {
+   "matter": "acme-renewal"
+  },
+  "mime_type": "application/pdf",
+  "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+  "size_bytes": 1048576,
+  "type": "file"
+ },
+ "forkSession": {
+  "agent": {
+   "description": null,
+   "execution_identity": {
+    "type": "service_account"
+   },
+   "id": "aprf_agraykcw4b72rovnat42tptw5e",
+   "mcp_servers": [],
+   "model": {
+    "id": "claude-sonnet-4-5",
+    "speed": "standard"
+   },
+   "multiagent": null,
+   "name": "Release notes writer",
+   "skills": [],
+   "system": "Write concise release notes from the merged changes.",
+   "tools": [
+    {
+     "configs": [],
+     "default_config": {
+      "enabled": true,
+      "permission_policy": {
+       "type": "always_allow"
+      }
+     },
+     "type": "agent_toolset_20260401"
+    }
+   ],
+   "type": "agent",
+   "version": 3
+  },
+  "archived_at": null,
+  "budget": null,
+  "created_at": "2026-11-24 06:12:40.512345+00:00",
+  "deployment_id": null,
+  "environment_id": "env_agraykkbib2cnilh6qqj6vsclq",
+  "forked_from": {
+   "before_input_id": "ain_agrayj3mqb4mjnn5r3bv5rbg2a",
+   "inherited_through_sequence": 6,
+   "session_id": "ses_agrayjfnmb7flboqsiyvw37baa",
+   "through_input_id": null
+  },
+  "harness": {
+   "agent": "go",
+   "kind": "embedded"
+  },
+  "id": "ses_agrayjmxyb3mbmwsqloarkzuia",
+  "metadata": {
+   "experiment": "shorter-summary"
+  },
+  "model_override": null,
+  "outcome_evaluations": [],
+  "resources": [],
+  "stats": {},
+  "status": "idle",
+  "title": "Release notes (fork)",
+  "type": "session",
+  "updated_at": "2026-11-24 06:12:40.512345+00:00",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_read_input_tokens": 0,
+   "input_tokens": 0,
+   "list_cost": {
+    "amount": "0",
+    "currency": "USD"
+   },
+   "output_tokens": 0
+  },
+  "vault_ids": [
+   "vlt_agraykrlub7rjhoewlhuwalagi"
+  ]
+ },
+ "getCostReport": {
+  "data": [
+   {
+    "ending_at": "2026-11-23 00:00:00+00:00",
+    "results": [
+     {
+      "amount": "412.8",
+      "context_window": null,
+      "cost_type": "session_usage",
+      "currency": "USD",
+      "description": "Machine Compute Usage",
+      "inference_geo": null,
+      "model": null,
+      "service_tier": null,
+      "speed": null,
+      "token_type": null,
+      "workspace_id": "proj_agray2nefbyoffalkjbebq62ei"
+     },
+     {
+      "amount": "1834.25",
+      "context_window": null,
+      "cost_type": "tokens",
+      "currency": "USD",
+      "description": "claude-sonnet-4-5 Usage",
+      "inference_geo": null,
+      "model": "claude-sonnet-4-5",
+      "service_tier": null,
+      "speed": null,
+      "token_type": null,
+      "workspace_id": "proj_agray2nefbyoffalkjbebq62ei"
+     }
+    ],
+    "starting_at": "2026-11-22 00:00:00+00:00"
+   }
+  ],
+  "has_more": false,
+  "next_page": null
+ },
+ "getDesktopSession": {
+  "capabilities": {
+   "control_version": 1,
+   "height": 800,
+   "keyboard": true,
+   "max_actions_per_second": 30,
+   "native_webrtc": false,
+   "pointer": true,
+   "protocol_version": 1,
+   "rfb_fallback": true,
+   "screen_live": false,
+   "screenshot": true,
+   "takeover": true,
+   "text": true,
+   "transport_fallback_generation": 2,
+   "webrtc": true,
+   "width": 1280
+  },
+  "closed": false,
+  "control": {
+   "agent_state": "paused",
+   "epoch": 2,
+   "generation": 2,
+   "holder": "0195a3c2-6f1e-7b44-9a0d-3c5e8f2b1a77",
+   "lease_expires_at": "2026-11-24 07:16:10.902311+00:00",
+   "lease_id": "0195a3c4-0b7d-7e21-8c6f-5d2a9e4b3c10",
+   "mode": "human"
+  },
+  "created_at": "2026-11-24 07:12:03.418226+00:00",
+  "id": "dsn_o7kz4t34tzmp4jwfc6dp5ayopy",
+  "machine_id": "mch_5litd6cy6bqsd6apzqg53ptiso",
+  "org_id": "org_ibwqit3njkb2mwquggpsns65sx",
+  "owner_id": "0195a3c2-6f1e-7b44-9a0d-3c5e8f2b1a77",
+  "project_id": "proj_mvn54w6ybm4sytmuddlydotvmt",
+  "read_only": false,
+  "state": "open",
+  "type": "desktop_session"
+ },
+ "getMCPOAuthAuthorization": {
+  "completed_at": "2026-11-21 09:06:40+00:00",
+  "created_at": "2026-11-21 09:05:12+00:00",
+  "credential_id": "vcrd_5gcylxgccz62vh57oz32pprj44",
+  "expires_at": "2026-11-21 09:15:12+00:00",
+  "id": "mcpoa_4ovckc4765y3rgoaz52fds36xe",
+  "mcp_server_url": "https://mcp.linear.app/mcp",
+  "status": "completed",
+  "type": "mcp_oauth_authorization",
+  "vault_id": "vlt_zppdgwodanyrnl7ee7tsokkpta"
+ },
+ "getMachine": {
+  "agent_ids": [
+   "aprf_agq5b3kwm7zq2xtnp4rdhvcjfa"
+  ],
+  "capabilities": {
+   "desktop": {
+    "control": true,
+    "rfb": true,
+    "supported": true,
+    "webrtc": false
+   },
+   "harnesses": [
+    "dsh"
+   ],
+   "machine_id": "mch_agq5d4mpz6wxr2kqtnh7vbfcya",
+   "permissions": {
+    "desktop_control": true,
+    "desktop_watch": true,
+    "terminal": true
+   },
+   "protocol_versions": {
+    "desktop": 1,
+    "terminal": 1
+   },
+   "session_files": {
+    "declared": true
+   },
+   "terminal": {
+    "supported": true
+   }
+  },
+  "connection_state": "online",
+  "created_at": "2026-11-21 08:01:47.215093+00:00",
+  "cwd": "/home/user",
+  "delete_attempts": 0,
+  "deleted_at": null,
+  "description": "",
+  "display_name": "Design workstation",
+  "env": {
+   "TZ": "UTC"
+  },
+  "id": "mch_agq5d4mpz6wxr2kqtnh7vbfcya",
+  "last_observed_at": "2026-11-21 08:02:11.904512+00:00",
+  "lifecycle_reason_code": "",
+  "lifecycle_reason_message": "",
+  "lifecycle_state": "active",
+  "machine_pool_id": "mpo_agq5c3xk7m2pqrwv4nd6hbjyte",
+  "metadata": {
+   "owner": "design"
+  },
+  "next_reconcile_after": null,
+  "org_id": "org_agq5b2nw4xk7rjm3pdq6tfyvhe",
+  "power_state": "running",
+  "provider": "e2b",
+  "provision_attempts": 1,
+  "secret_env": {},
+  "source_kind": "pool",
+  "type": "machine",
+  "updated_at": "2026-11-21 08:01:58.630771+00:00"
+ },
+ "getMachineCapabilities": {
+  "desktop": {
+   "control": true,
+   "rfb": true,
+   "supported": true,
+   "webrtc": false
+  },
+  "harnesses": [
+   "dsh"
+  ],
+  "machine_id": "mch_agq5d4mpz6wxr2kqtnh7vbfcya",
+  "permissions": {
+   "desktop_control": true,
+   "desktop_watch": true,
+   "terminal": true
+  },
+  "protocol_versions": {
+   "desktop": 1,
+   "terminal": 1
+  },
+  "session_files": {
+   "declared": true
+  },
+  "terminal": {
+   "supported": true
+  },
+  "type": "machine_capabilities"
+ },
+ "getMachinePool": {
+  "archive_after_paused_days": null,
+  "created_at": "2026-11-20 09:14:03.512408+00:00",
+  "default_cwd": "/home/user",
+  "default_machine_cpu": 2,
+  "default_machine_env": {
+   "TZ": "UTC"
+  },
+  "default_machine_memory_mb": 4096,
+  "default_machine_provider_options": {
+   "template": "base-v3"
+  },
+  "default_machine_secret_env": {},
+  "delete_after_idle_minutes": null,
+  "delete_after_paused_days": 14,
+  "description": "E2B sandboxes for the platform team",
+  "id": "mpo_agq5c3xk7m2pqrwv4nd6hbjyte",
+  "management_kind": "tenant",
+  "max_machine_cpu": 8,
+  "max_machine_memory_mb": 16384,
+  "max_total_cpu": 64,
+  "max_total_machines": 20,
+  "max_total_memory_mb": 131072,
+  "metadata": {
+   "team": "platform"
+  },
+  "min_machine_cpu": 1,
+  "min_machine_memory_mb": 1024,
+  "name": "Linux sandboxes",
+  "org_id": "org_agq5b2nw4xk7rjm3pdq6tfyvhe",
+  "pause_after_idle_minutes": 30,
+  "provider": "e2b",
+  "provider_config": {
+   "allowed_templates": [
+    "base-v3"
+   ],
+   "api_base_url": "https://api.e2b.dev"
+  },
+  "runtime_protection_enabled": false,
+  "type": "machine_pool",
+  "updated_at": "2026-11-20 09:14:03.512408+00:00",
+  "usage": {
+   "cpu": 0,
+   "machines": 3,
+   "memory_mb": 0
+  }
+ },
+ "getMachinePoolGrant": {
+  "created_at": "2026-11-20 09:20:41.118275+00:00",
+  "default_cwd": "",
+  "default_machine_cpu": null,
+  "default_machine_env_overlay": {
+   "LOG_LEVEL": "debug"
+  },
+  "default_machine_memory_mb": null,
+  "default_machine_provider_options_overlay": {},
+  "default_machine_secret_env_overlay": {},
+  "delete_after_idle_minutes": null,
+  "description": "Platform team workspace",
+  "id": "pmpg_agq5c3xm4qtz7nwr2kdpvhjbfa",
+  "machine_pool_id": "mpo_agq5c3xk7m2pqrwv4nd6hbjyte",
+  "max_machine_cpu": null,
+  "max_machine_memory_mb": null,
+  "max_total_cpu": null,
+  "max_total_machines": 5,
+  "max_total_memory_mb": null,
+  "metadata": {},
+  "min_machine_cpu": null,
+  "min_machine_memory_mb": null,
+  "org_id": "org_agq5b2nw4xk7rjm3pdq6tfyvhe",
+  "project_id": "proj_agq5b2nw6tq4xmz7kd3rhpclua",
+  "type": "machine_pool_grant",
+  "updated_at": "2026-11-20 09:20:41.118275+00:00"
+ },
+ "getMemoryVersion": {
+  "content": "The user prefers concise answers in British English and metric units.\n",
+  "content_sha256": "544fbc45129b29bfbf3e2cdaf9e67cc3bdccb4edb09f4e32f8b3233b8b9b5bc6",
+  "content_size_bytes": 70,
+  "created_at": "2026-11-21 10:03:12.270115+00:00",
+  "created_by": {
+   "api_key_id": "oak_agqys5t2xkmfq4zhbn7wlr3vje",
+   "type": "api_actor"
+  },
+  "id": "memver_agqys7cr2mfw4ylsa5nbt6qjxu",
+  "memory_id": "mem_agqys7bq4nhe3fmkq2xw5tlcai",
+  "memory_store_id": "memstore_agqys6jwtnyidfmkqmgthung4e",
+  "operation": "modified",
+  "path": "/preferences/style.md",
+  "redacted_at": null,
+  "redacted_by": null,
+  "type": "memory_version"
+ },
+ "getMessagesUsageReport": {
+  "data": [
+   {
+    "ending_at": "2026-11-23 00:00:00+00:00",
+    "results": [
+     {
+      "account_id": null,
+      "api_key_id": null,
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 24100
+      },
+      "cache_read_input_tokens": 951200,
+      "context_window": null,
+      "inference_geo": null,
+      "model": "claude-sonnet-4-5",
+      "output_tokens": 40388,
+      "server_tool_use": {
+       "web_search_requests": 0
+      },
+      "service_account_id": null,
+      "service_tier": null,
+      "speed": null,
+      "uncached_input_tokens": 182340,
+      "workspace_id": "proj_agray2nefbyoffalkjbebq62ei"
+     }
+    ],
+    "starting_at": "2026-11-22 00:00:00+00:00"
+   },
+   {
+    "ending_at": "2026-11-24 00:00:00+00:00",
+    "results": [],
+    "starting_at": "2026-11-23 00:00:00+00:00"
+   }
+  ],
+  "has_more": true,
+  "next_page": "page_MjAyNi0xMS0yNFQwMDowMDowMFo="
+ },
+ "getModelProvider": {
+  "api_format": "openai-chat-completions",
+  "api_key_fingerprint": "0000000000000001",
+  "api_key_hint": "9xQz",
+  "base_url": "https://llm.acme.example/v1",
+  "created_at": "2026-11-20 08:15:30.123456+00:00",
+  "endpoint_path": "/chat/completions",
+  "id": "acme-gateway",
+  "type": "model_provider",
+  "updated_at": "2026-11-21 10:02:44.500000+00:00"
+ },
+ "getModelProviderModel": {
+  "context_window_tokens": 262144,
+  "created_at": "2026-11-20 08:20:11.402000+00:00",
+  "id": "acme-large",
+  "max_output_tokens": 32768,
+  "provider_id": "acme-gateway",
+  "type": "model_provider_model",
+  "updated_at": "2026-11-20 08:20:11.402000+00:00",
+  "upstream_model": "acme/large-2026-10"
+ },
+ "getSkill": {
+  "created_at": "2026-11-20 09:14:03.530412+00:00",
+  "description": "Extract text and tables from PDF files with the bundled scripts.",
+  "display_name": "PDF tools",
+  "files": [
+   {
+    "path": "SKILL.md",
+    "size": 248
+   },
+   {
+    "path": "scripts/extract.py",
+    "size": 2381
+   },
+   {
+    "path": "scripts/tables.py",
+    "size": 3127
+   }
+  ],
+  "id": "skl_agq7qo75pb6s5gqqjnxy4li4a4",
+  "latest_version_id": "skr_agraiijgy55wfjpqnqpd3czpsa",
+  "name": "pdf-tools",
+  "owner": {
+   "kind": "project",
+   "project_id": "01a0fba0-9400-7c9e-8f41-0d2b7a6c3e18"
+  },
+  "revision": 2,
+  "skill_md": "---\nname: pdf-tools\ndescription: Extract text and tables from PDF files with the bundled scripts.\n---\n# PDF tools\n\nRun `scripts/extract.py <file.pdf>` to print the text of every page.\nRun `scripts/tables.py <file.pdf>` to export its tables as CSV.\n",
+  "source": {
+   "type": "custom"
+  },
+  "type": "skill",
+  "updated_at": "2026-11-22 16:40:11.231877+00:00"
+ },
+ "getSkillVersion": {
+  "created_at": "2026-11-22 16:40:11.207593+00:00",
+  "description": "Extract text and tables from PDF files with the bundled scripts.",
+  "id": "skr_agraiijgy55wfjpqnqpd3czpsa",
+  "name": "pdf-tools",
+  "revision": 2,
+  "skill_id": "skl_agq7qo75pb6s5gqqjnxy4li4a4",
+  "type": "skill_version"
+ },
+ "getTerminalSession": {
+  "cols": 120,
+  "created_at": "2026-11-24 07:30:11.802546+00:00",
+  "cwd": "/home/user",
+  "id": "tsn_wi5at5l2xlf3hmcmnacvfsawnp",
+  "machine_id": "mch_5litd6cy6bqsd6apzqg53ptiso",
+  "org_id": "org_ibwqit3njkb2mwquggpsns65sx",
+  "project_id": "proj_mvn54w6ybm4sytmuddlydotvmt",
+  "rows": 32,
+  "shell": "/bin/bash",
+  "state": "running",
+  "type": "terminal_session"
+ },
+ "getUserProfile": {
+  "access_type": "application",
+  "created_at": "2026-11-18 09:12:44.150000+00:00",
+  "external_user_details": {
+   "account_status": "active",
+   "country": "DE",
+   "email_hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+   "entity_type": "business",
+   "name_hash": null,
+   "onboarded_at": "2026-09-14 10:00:00+00:00",
+   "reference_id": "cust_48213"
+  },
+  "id": "uprof_agray2nefbytbbjt7cslohtp2q",
+  "metadata": {
+   "plan": "enterprise"
+  },
+  "name": "Northwind Traders",
+  "trust_grants": {},
+  "type": "user_profile",
+  "updated_at": "2026-11-22 16:03:10.027000+00:00"
+ },
+ "getVault": {
+  "archived_at": null,
+  "created_at": "2026-11-20 08:14:03.512947+00:00",
+  "display_name": "Production MCP servers",
+  "id": "vlt_zppdgwodanyrnl7ee7tsokkpta",
+  "metadata": {
+   "team": "platform"
+  },
+  "type": "vault",
+  "updated_at": "2026-11-20 08:14:03.512947+00:00"
+ },
+ "getVaultCredential": {
+  "archived_at": null,
+  "auth": {
+   "expires_at": "2026-11-21 10:15:00+00:00",
+   "mcp_server_url": "https://mcp.linear.app/mcp",
+   "refresh": {
+    "client_id": "bma-linear-client",
+    "scope": "read write",
+    "token_endpoint": "https://linear.app/oauth/token",
+    "token_endpoint_auth": {
+     "type": "none"
+    }
+   },
+   "type": "mcp_oauth"
+  },
+  "created_at": "2026-11-20 08:20:41.993021+00:00",
+  "display_name": "Linear",
+  "id": "vcrd_5gcylxgccz62vh57oz32pprj44",
+  "metadata": {
+   "owner": "alice"
+  },
+  "type": "vault_credential",
+  "updated_at": "2026-11-21 09:15:02.441276+00:00",
+  "vault_id": "vlt_zppdgwodanyrnl7ee7tsokkpta"
+ },
+ "getWebhookEndpoint": {
+  "created_at": "2026-11-21 16:40:27+00:00",
+  "description": "Pages the trust and safety on-call rotation.",
+  "disabled_reason": "",
+  "enabled_events": [
+   "user_profile.enforcement_action_opened",
+   "user_profile.enforcement_action_resolved"
+  ],
+  "id": "wep_agq756yipb2ybgzwshwepix5la",
+  "name": "Enforcement alerts",
+  "state": "enabled",
+  "updated_at": "2026-11-21 16:40:27+00:00",
+  "url": "https://hooks.example.com/bma/enforcement"
+ },
+ "handbackDesktopControl": {
+  "agent_state": "paused",
+  "epoch": 2,
+  "generation": 3,
+  "holder": "",
+  "mode": "paused",
+  "type": "desktop_control_status"
+ },
+ "keepaliveDesktopSession": {
+  "desktop_session_id": "dsn_o7kz4t34tzmp4jwfc6dp5ayopy",
+  "expires_at": "2026-11-24 07:24:30.651203+00:00",
+  "state": "live",
+  "type": "desktop_session_media"
+ },
+ "listAgentVersions": {
+  "data": [
+   {
+    "archived_at": null,
+    "created_at": "2026-11-20 09:41:27.318204+00:00",
+    "description": "Triages inbound support tickets and drafts replies.",
+    "execution_identity": {
+     "type": "service_account"
+    },
+    "id": "aprf_aydkq2m5x7b3wz4ncp6rtj2vhe",
+    "mcp_servers": [
+     {
+      "name": "tickets",
+      "type": "url",
+      "url": "https://mcp.example.com/tickets"
+     }
+    ],
+    "metadata": {
+     "team": "support",
+     "tier": "gold"
+    },
+    "model": {
+     "effort": {
+      "type": "high"
+     },
+     "id": "claude-opus-5-5",
+     "inference_geo": null,
+     "speed": null
+    },
+    "multiagent": null,
+    "name": "Support triage",
+    "skills": [],
+    "system": "You triage customer support tickets. Ask before closing or escalating a ticket.",
+    "tools": [
+     {
+      "configs": [
+       {
+        "enabled": true,
+        "name": "search_tickets",
+        "permission_policy": {
+         "type": "always_allow"
+        }
+       }
+      ],
+      "default_config": {
+       "enabled": true,
+       "permission_policy": {
+        "type": "always_ask"
+       }
+      },
+      "mcp_server_name": "tickets",
+      "type": "mcp_toolset"
+     }
+    ],
+    "type": "agent",
+    "updated_at": "2026-11-21 14:02:11.905377+00:00",
+    "version": 2
+   },
+   {
+    "archived_at": null,
+    "created_at": "2026-11-20 09:41:27.318204+00:00",
+    "description": "Triages inbound support tickets and drafts replies.",
+    "execution_identity": {
+     "type": "service_account"
+    },
+    "id": "aprf_aydkq2m5x7b3wz4ncp6rtj2vhe",
+    "mcp_servers": [
+     {
+      "name": "tickets",
+      "type": "url",
+      "url": "https://mcp.example.com/tickets"
+     }
+    ],
+    "metadata": {
+     "team": "support"
+    },
+    "model": {
+     "effort": {
+      "type": "high"
+     },
+     "id": "claude-opus-5-5",
+     "inference_geo": null,
+     "speed": null
+    },
+    "multiagent": null,
+    "name": "Support triage",
+    "skills": [],
+    "system": "You triage customer support tickets. Ask before closing a ticket.",
+    "tools": [
+     {
+      "configs": [
+       {
+        "enabled": true,
+        "name": "search_tickets",
+        "permission_policy": {
+         "type": "always_allow"
+        }
+       }
+      ],
+      "default_config": {
+       "enabled": true,
+       "permission_policy": {
+        "type": "always_ask"
+       }
+      },
+      "mcp_server_name": "tickets",
+      "type": "mcp_toolset"
+     }
+    ],
+    "type": "agent",
+    "updated_at": "2026-11-20 09:41:27.318204+00:00",
+    "version": 1
+   }
+  ],
+  "next_page": null
+ },
+ "listExecutorTokens": {
+  "data": [
+   {
+    "created_at": "2026-11-23 14:07:36.580217+00:00",
+    "id": "mdt_agq5f2tnw4kz7qpxm3rdhvjcba",
+    "machine_id": "mch_agq5e7rkw3nzp4xqmd2tjhvcsa",
+    "name": "build-laptop-2",
+    "revoked_at": null,
+    "type": "executor_token"
+   },
+   {
+    "created_at": "2026-11-22 10:05:12.441903+00:00",
+    "id": "mdt_agq5e7rky6pz3nqwm2tkdvhcja",
+    "machine_id": "mch_agq5e7rkw3nzp4xqmd2tjhvcsa",
+    "name": "daemon",
+    "revoked_at": "2026-11-23 14:10:02.193554+00:00",
+    "type": "executor_token"
+   }
+  ],
+  "next_page": null
+ },
+ "listMachineBackups": {
+  "data": [
+   {
+    "completed_at": "2026-11-23 14:00:41.208913+00:00",
+    "created_at": "2026-11-23 14:00:05.731044+00:00",
+    "digest": "sha256:9f2c4e1a7b3d5f60812a4c6e8b0d2f41635a7c9e0b1d3f5a7c9e1b3d5f7a9c0e",
+    "error": "",
+    "exclude": [
+     "/home/user/.cache",
+     "node_modules",
+     ".venv",
+     "/home/user/.ICEauthority",
+     "/home/user/.config/bma/desktop-session-env"
+    ],
+    "id": "mbk_agq5g6mpr3tzw2nqkx4dhvcjya",
+    "machine_id": "mch_agq5d4mpz6wxr2kqtnh7vbfcya",
+    "paths": [
+     "/home/user"
+    ],
+    "reason": "periodic",
+    "size_bytes": 48213504,
+    "state": "ready"
+   }
+  ]
+ },
+ "listMachinePoolGrants": {
+  "data": [],
+  "next_page": null
+ },
+ "listMachinePools": {
+  "data": [
+   {
+    "archive_after_paused_days": null,
+    "created_at": "2026-11-20 09:14:03.512408+00:00",
+    "default_cwd": "/home/user",
+    "default_machine_cpu": 2,
+    "default_machine_env": {
+     "TZ": "UTC"
+    },
+    "default_machine_memory_mb": 4096,
+    "default_machine_provider_options": {
+     "template": "base-v3"
+    },
+    "default_machine_secret_env": {},
+    "delete_after_idle_minutes": null,
+    "delete_after_paused_days": 14,
+    "description": "E2B sandboxes for the platform team",
+    "id": "mpo_agq5c3xk7m2pqrwv4nd6hbjyte",
+    "management_kind": "tenant",
+    "max_machine_cpu": 8,
+    "max_machine_memory_mb": 16384,
+    "max_total_cpu": 64,
+    "max_total_machines": 20,
+    "max_total_memory_mb": 131072,
+    "metadata": {
+     "team": "platform"
+    },
+    "min_machine_cpu": 1,
+    "min_machine_memory_mb": 1024,
+    "name": "Linux sandboxes",
+    "org_id": "org_agq5b2nw4xk7rjm3pdq6tfyvhe",
+    "pause_after_idle_minutes": 30,
+    "provider": "e2b",
+    "provider_config": {
+     "allowed_templates": [
+      "base-v3"
+     ],
+     "api_base_url": "https://api.e2b.dev"
+    },
+    "runtime_protection_enabled": false,
+    "type": "machine_pool",
+    "updated_at": "2026-11-20 09:14:03.512408+00:00",
+    "usage": {
+     "cpu": 0,
+     "machines": 3,
+     "memory_mb": 0
+    }
+   }
+  ],
+  "next_page": null
+ },
+ "listMachines": {
+  "data": [
+   {
+    "connection_state": "offline",
+    "created_at": "2026-11-22 10:05:12.441903+00:00",
+    "deleted_at": null,
+    "description": "",
+    "display_name": "Build laptop",
+    "id": "mch_agq5e7rkw3nzp4xqmd2tjhvcsa",
+    "last_observed_at": null,
+    "lifecycle_state": "active",
+    "org_id": "org_agq5b2nw4xk7rjm3pdq6tfyvhe",
+    "provider": "byo",
+    "source_kind": "byo",
+    "type": "machine",
+    "updated_at": "2026-11-22 10:05:12.441903+00:00"
+   },
+   {
+    "connection_state": "online",
+    "created_at": "2026-11-21 08:01:47.215093+00:00",
+    "deleted_at": null,
+    "description": "",
+    "display_name": "Design workstation",
+    "id": "mch_agq5d4mpz6wxr2kqtnh7vbfcya",
+    "last_observed_at": "2026-11-21 08:02:11.904512+00:00",
+    "lifecycle_state": "active",
+    "org_id": "org_agq5b2nw4xk7rjm3pdq6tfyvhe",
+    "provider": "e2b",
+    "source_kind": "pool",
+    "type": "machine",
+    "updated_at": "2026-11-21 08:01:58.630771+00:00"
+   }
+  ],
+  "next_page": null
+ },
+ "listMemoryVersions": {
+  "data": [
+   {
+    "content": null,
+    "content_sha256": "544fbc45129b29bfbf3e2cdaf9e67cc3bdccb4edb09f4e32f8b3233b8b9b5bc6",
+    "content_size_bytes": 70,
+    "created_at": "2026-11-21 10:03:12.270115+00:00",
+    "created_by": {
+     "api_key_id": "oak_agqys5t2xkmfq4zhbn7wlr3vje",
+     "type": "api_actor"
+    },
+    "id": "memver_agqys7cr2mfw4ylsa5nbt6qjxu",
+    "memory_id": "mem_agqys7bq4nhe3fmkq2xw5tlcai",
+    "memory_store_id": "memstore_agqys6jwtnyidfmkqmgthung4e",
+    "operation": "modified",
+    "path": "/preferences/style.md",
+    "redacted_at": null,
+    "redacted_by": null,
+    "type": "memory_version"
+   }
+  ],
+  "next_page": "MTc5NTE2NjUyNzAzMTg3NzowMWExODk3OS00YzM4LTdkMWUtOWYzYS0wYjJjNGQ1ZTZmNzA"
+ },
+ "listModelGrants": {
+  "data": [
+   {
+    "model_id": "acme-large",
+    "type": "model_grant",
+    "workspace_id": "proj_agngwpsmef6yvhyqfm6e2xtpoa"
+   },
+   {
+    "model_id": "acme-large",
+    "type": "model_grant",
+    "workspace_id": "proj_agngwpur6r5afdcvnz7ybencwm"
+   }
+  ],
+  "next_page": null
+ },
+ "listModelProviderModels": {
+  "data": [
+   {
+    "context_window_tokens": 262144,
+    "created_at": "2026-11-20 08:20:11.402000+00:00",
+    "id": "acme-large",
+    "max_output_tokens": 32768,
+    "provider_id": "acme-gateway",
+    "type": "model_provider_model",
+    "updated_at": "2026-11-20 08:20:11.402000+00:00",
+    "upstream_model": "acme/large-2026-10"
+   },
+   {
+    "context_window_tokens": 128000,
+    "created_at": "2026-11-20 08:21:05.770000+00:00",
+    "id": "acme-small",
+    "max_output_tokens": null,
+    "provider_id": "acme-gateway",
+    "type": "model_provider_model",
+    "updated_at": "2026-11-20 08:21:05.770000+00:00",
+    "upstream_model": "acme-small"
+   }
+  ],
+  "next_page": null
+ },
+ "listModelProviders": {
+  "data": [
+   {
+    "api_format": "openai-chat-completions",
+    "api_key_fingerprint": "0000000000000001",
+    "api_key_hint": "9xQz",
+    "base_url": "https://llm.acme.example/v1",
+    "created_at": "2026-11-20 08:15:30.123456+00:00",
+    "endpoint_path": "/chat/completions",
+    "id": "acme-gateway",
+    "type": "model_provider",
+    "updated_at": "2026-11-21 10:02:44.500000+00:00"
+   }
+  ],
+  "next_page": null
+ },
+ "listMyInvites": {
+  "data": [
+   {
+    "accepted_at": null,
+    "email": "dana@example.com",
+    "expires_at": "2126-10-31 07:05:11.204000+00:00",
+    "id": "invite_agray2nefbyrledxoyw4o7fo74",
+    "invited_at": "2026-11-24 07:05:11.204000+00:00",
+    "organization_id": "org_agray2nefbym7axe2fkjdnf44e",
+    "organization_name": "Acme Robotics",
+    "rbac_group_ids": [],
+    "role": "user",
+    "status": "pending",
+    "type": "invite"
+   }
+  ],
+  "first_id": "invite_agray2nefbyrledxoyw4o7fo74",
+  "has_more": false,
+  "last_id": "invite_agray2nefbyrledxoyw4o7fo74"
+ },
+ "listPersonalAccessTokens": {
+  "data": [
+   {
+    "created_at": "2026-11-23 18:04:51.370000+00:00",
+    "expires_at": "2027-02-21 00:00:00+00:00",
+    "id": "pat_agray2nefbysrgs62blemfc67q",
+    "name": "laptop-cli",
+    "partial_key_hint": "bma_pat_v1_XXX...XXXX",
+    "status": "active",
+    "type": "personal_access_token"
+   },
+   {
+    "created_at": "2026-10-05 09:30:00+00:00",
+    "expires_at": null,
+    "id": "pat_agray2nefbystmcqj7esktd6ba",
+    "name": "old-script",
+    "partial_key_hint": "bma_pat_v1_YYY...YYYY",
+    "status": "archived",
+    "type": "personal_access_token"
+   }
+  ],
+  "first_id": "pat_agray2nefbysrgs62blemfc67q",
+  "has_more": false,
+  "last_id": "pat_agray2nefbystmcqj7esktd6ba"
+ },
+ "listSessionToolGrants": {
+  "data": [
+   {
+    "granted_at": "2026-11-24 07:12:03.418211+00:00",
+    "granted_by": "0193f0b2-6c1d-7a4e-9b2f-5d8e3a1c7f40",
+    "id": "tgr_3f9a1c7e5b2d4086a1e9c3b7",
+    "input_pattern": "npm:*",
+    "revoked_at": null,
+    "revoked_by": null,
+    "session_id": "ses_agray3h7xf3w5ihioo7wojxbd4",
+    "tool_name": "bash",
+    "tool_use_id": "sevt_agray3h7xf3xvh3ikvm2dxwz6u",
+    "type": "tool_grant"
+   },
+   {
+    "granted_at": "2026-11-24 07:20:41.902556+00:00",
+    "granted_by": "0193f0b2-6c1d-7a4e-9b2f-5d8e3a1c7f40",
+    "id": "tgr_8d2e6b4a0c9f17e35b8a2d6c",
+    "input_pattern": "",
+    "revoked_at": "2026-11-24 08:02:17.115034+00:00",
+    "revoked_by": "0193f0b2-6c1d-7a4e-9b2f-5d8e3a1c7f40",
+    "session_id": "ses_agray3h7xf3w5ihioo7wojxbd4",
+    "tool_name": "web_fetch",
+    "tool_use_id": "sevt_agray3h7xf3x3lryoqtyfltwou",
+    "type": "tool_grant"
+   }
+  ],
+  "next_page": null
+ },
+ "listSkillVersions": {
+  "data": [
+   {
+    "created_at": "2026-11-22 16:40:11.207593+00:00",
+    "description": "Extract text and tables from PDF files with the bundled scripts.",
+    "id": "skr_agraiijgy55wfjpqnqpd3czpsa",
+    "name": "pdf-tools",
+    "revision": 2,
+    "skill_id": "skl_agq7qo75pb6s5gqqjnxy4li4a4",
+    "type": "skill_version"
+   },
+   {
+    "created_at": "2026-11-20 09:14:03.530412+00:00",
+    "description": "Extract text and tables from PDF files with the bundled scripts.",
+    "id": "skr_agq7qo75rj5bddb6f6owwsq6ku",
+    "name": "pdf-tools",
+    "revision": 1,
+    "skill_id": "skl_agq7qo75pb6s5gqqjnxy4li4a4",
+    "type": "skill_version"
+   }
+  ],
+  "next_page": null
+ },
+ "listSkills": {
+  "data": [
+   {
+    "created_at": "2026-11-20 09:14:03.530412+00:00",
+    "description": "Extract text and tables from PDF files with the bundled scripts.",
+    "display_name": "PDF tools",
+    "id": "skl_agq7qo75pb6s5gqqjnxy4li4a4",
+    "latest_version_id": "skr_agraiijgy55wfjpqnqpd3czpsa",
+    "name": "pdf-tools",
+    "owner": {
+     "kind": "project",
+     "project_id": "01a0fba0-9400-7c9e-8f41-0d2b7a6c3e18"
+    },
+    "revision": 2,
+    "source": {
+     "type": "custom"
+    },
+    "type": "skill",
+    "updated_at": "2026-11-22 16:40:11.231877+00:00"
+   },
+   {
+    "created_at": "2026-11-18 11:02:45.334208+00:00",
+    "description": "Draft release notes from merged pull requests and the changelog.",
+    "display_name": "release-notes",
+    "id": "skl_agq64uwjiz2mbmpjfvnh6peoiy",
+    "latest_version_id": "skr_agq64uwjkz7alkguhmxzy3q2oa",
+    "name": "release-notes",
+    "owner": {
+     "kind": "project",
+     "project_id": "01a0fba0-9400-7c9e-8f41-0d2b7a6c3e18"
+    },
+    "revision": 1,
+    "source": {
+     "type": "custom"
+    },
+    "type": "skill",
+    "updated_at": "2026-11-18 11:02:45.334208+00:00"
+   }
+  ],
+  "next_page": null
+ },
+ "listTerminalSessions": {
+  "data": [
+   {
+    "cols": 120,
+    "created_at": "2026-11-24 07:30:11.802546+00:00",
+    "cwd": "/home/user",
+    "id": "tsn_wi5at5l2xlf3hmcmnacvfsawnp",
+    "machine_id": "mch_5litd6cy6bqsd6apzqg53ptiso",
+    "org_id": "org_ibwqit3njkb2mwquggpsns65sx",
+    "project_id": "proj_mvn54w6ybm4sytmuddlydotvmt",
+    "rows": 32,
+    "shell": "/bin/bash",
+    "state": "running",
+    "type": "terminal_session"
+   },
+   {
+    "close_reason": "exited",
+    "closed_at": "2026-11-24 06:20:03.511200+00:00",
+    "cols": 80,
+    "created_at": "2026-11-24 06:02:47.119340+00:00",
+    "exit_code": 0,
+    "id": "tsn_cdm33ffkwxaunelwig33wvy2rp",
+    "machine_id": "mch_5litd6cy6bqsd6apzqg53ptiso",
+    "org_id": "org_ibwqit3njkb2mwquggpsns65sx",
+    "project_id": "proj_mvn54w6ybm4sytmuddlydotvmt",
+    "rows": 24,
+    "state": "closed",
+    "type": "terminal_session"
+   }
+  ],
+  "next_page": null
+ },
+ "listUserProfiles": {
+  "data": [
+   {
+    "access_type": "application",
+    "created_at": "2026-11-18 09:12:44.150000+00:00",
+    "external_user_details": {
+     "account_status": "active",
+     "country": "DE",
+     "email_hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+     "entity_type": "business",
+     "name_hash": null,
+     "onboarded_at": "2026-09-14 10:00:00+00:00",
+     "reference_id": "cust_48213"
+    },
+    "id": "uprof_agray2nefbytbbjt7cslohtp2q",
+    "metadata": {
+     "plan": "enterprise"
+    },
+    "name": "Northwind Traders",
+    "trust_grants": {},
+    "type": "user_profile",
+    "updated_at": "2026-11-22 16:03:10.027000+00:00"
+   }
+  ],
+  "next_page": "eyJjIjoiMjAyNi0xMS0xOFQwOToxMjo0NC4xNVoiLCJpIjoiMDFhMjBjNjktYTQyOC03MTMwLTg1MzMtZjhhNGI3MWU2ZmQ0In0"
+ },
+ "listVaultCredentials": {
+  "data": [
+   {
+    "archived_at": null,
+    "auth": {
+     "injection_location": {
+      "body": false,
+      "header": true
+     },
+     "networking": {
+      "allowed_hosts": [
+       "api.github.com"
+      ],
+      "type": "limited"
+     },
+     "secret_name": "GITHUB_TOKEN",
+     "type": "environment_variable"
+    },
+    "created_at": "2026-11-21 09:30:55.270113+00:00",
+    "display_name": "GitHub API token",
+    "id": "vcrd_pdkul5ljnr2o5b3ijqmnv4zkka",
+    "metadata": {},
+    "type": "vault_credential",
+    "updated_at": "2026-11-21 09:30:55.270113+00:00",
+    "vault_id": "vlt_zppdgwodanyrnl7ee7tsokkpta"
+   },
+   {
+    "archived_at": null,
+    "auth": {
+     "expires_at": "2026-11-21 10:15:00+00:00",
+     "mcp_server_url": "https://mcp.linear.app/mcp",
+     "refresh": {
+      "client_id": "bma-linear-client",
+      "scope": "read write",
+      "token_endpoint": "https://linear.app/oauth/token",
+      "token_endpoint_auth": {
+       "type": "none"
+      }
+     },
+     "type": "mcp_oauth"
+    },
+    "created_at": "2026-11-20 08:20:41.993021+00:00",
+    "display_name": "Linear",
+    "id": "vcrd_5gcylxgccz62vh57oz32pprj44",
+    "metadata": {
+     "owner": "alice"
+    },
+    "type": "vault_credential",
+    "updated_at": "2026-11-21 09:15:02.441276+00:00",
+    "vault_id": "vlt_zppdgwodanyrnl7ee7tsokkpta"
+   }
+  ],
+  "next_page": null
+ },
+ "listVaults": {
+  "data": [
+   {
+    "archived_at": null,
+    "created_at": "2026-11-20 08:14:03.512947+00:00",
+    "display_name": "Production MCP servers",
+    "id": "vlt_zppdgwodanyrnl7ee7tsokkpta",
+    "metadata": {
+     "team": "platform"
+    },
+    "type": "vault",
+    "updated_at": "2026-11-20 08:14:03.512947+00:00"
+   }
+  ],
+  "next_page": null
+ },
+ "listWebhookEndpoints": {
+  "data": [
+   {
+    "created_at": "2026-11-22 08:05:51+00:00",
+    "description": "",
+    "disabled_reason": "",
+    "enabled_events": [
+     "user_profile.enforcement_action_opened"
+    ],
+    "id": "wep_agraessddb4rjl6kewanwnur5q",
+    "name": "Agent lifecycle",
+    "state": "enabled",
+    "updated_at": "2026-11-22 08:05:51+00:00",
+    "url": "https://hooks.example.com/bma/agents"
+   },
+   {
+    "created_at": "2026-11-21 16:40:27+00:00",
+    "description": "Pages the trust and safety on-call rotation.",
+    "disabled_reason": "auto-disabled after sustained delivery failures",
+    "enabled_events": [
+     "user_profile.enforcement_action_opened",
+     "user_profile.enforcement_action_resolved"
+    ],
+    "id": "wep_agq756yipb2ybgzwshwepix5la",
+    "name": "Enforcement alerts",
+    "state": "disabled",
+    "updated_at": "2026-11-23 02:11:09+00:00",
+    "url": "https://hooks.example.com/bma/enforcement"
+   }
+  ],
+  "first_id": "wep_agraessddb4rjl6kewanwnur5q",
+  "has_more": true,
+  "last_id": "wep_agq756yipb2ybgzwshwepix5la"
+ },
+ "memory_stores.create": {
+  "archived_at": null,
+  "created_at": "2026-11-20 09:14:03+00:00",
+  "description": "Long-lived preferences of the end user: tone, language and units.",
+  "id": "memstore_agqys6jwtnyidfmkqmgthung4e",
+  "metadata": {
+   "customer_id": "cus_4821"
+  },
+  "name": "Customer preferences",
+  "type": "memory_store",
+  "updated_at": "2026-11-20 09:14:03+00:00"
+ },
+ "memory_stores.delete": {
+  "id": "memstore_agqys6jwtnyidfmkqmgthung4e",
+  "type": "memory_store_deleted"
+ },
+ "memory_stores.list": {
+  "data": [
+   {
+    "archived_at": null,
+    "created_at": "2026-11-20 09:14:03+00:00",
+    "description": "Long-lived preferences of the end user: tone, language and units.",
+    "id": "memstore_agqys6jwtnyidfmkqmgthung4e",
+    "metadata": {
+     "customer_id": "cus_4821"
+    },
+    "name": "Customer preferences",
+    "type": "memory_store",
+    "updated_at": "2026-11-20 09:14:03+00:00"
+   }
+  ],
+  "next_page": "bWVtc3RvcmVfYWdxeXM2and0bnlpZGZta3FtZ3RodW5nNGUAQ3VzdG9tZXIgcHJlZmVyZW5jZXM"
+ },
+ "memory_stores.memories.create": {
+  "content": null,
+  "content_sha256": "b70b280902e38e8b2d118c8a807ac3dd00af95067e14b7cc07e580cae643cea9",
+  "content_size_bytes": 53,
+  "created_at": "2026-11-20 09:15:41.512304+00:00",
+  "id": "mem_agqys7bq4nhe3fmkq2xw5tlcai",
+  "memory_store_id": "memstore_agqys6jwtnyidfmkqmgthung4e",
+  "memory_version_id": "memver_agqys7bq5ahu2rvzfm6kxp3dqe",
+  "path": "/preferences/style.md",
+  "type": "memory",
+  "updated_at": "2026-11-20 09:15:41.512304+00:00"
+ },
+ "memory_stores.memories.delete": {
+  "id": "mem_agqys7bq4nhe3fmkq2xw5tlcai",
+  "type": "memory_deleted"
+ },
+ "memory_stores.memories.list": {
+  "data": [
+   {
+    "path": "/preferences/archive/",
+    "type": "memory_prefix"
+   },
+   {
+    "content": null,
+    "content_sha256": "544fbc45129b29bfbf3e2cdaf9e67cc3bdccb4edb09f4e32f8b3233b8b9b5bc6",
+    "content_size_bytes": 70,
+    "created_at": "2026-11-20 09:15:41.512304+00:00",
+    "id": "mem_agqys7bq4nhe3fmkq2xw5tlcai",
+    "memory_store_id": "memstore_agqys6jwtnyidfmkqmgthung4e",
+    "memory_version_id": "memver_agqys7cr2mfw4ylsa5nbt6qjxu",
+    "path": "/preferences/style.md",
+    "type": "memory",
+    "updated_at": "2026-11-21 10:03:12.270115+00:00"
+   }
+  ],
+  "next_page": "L3ByZWZlcmVuY2VzL3N0eWxlLm1k"
+ },
+ "memory_stores.memories.retrieve": {
+  "content": "The user prefers concise answers in British English.\n",
+  "content_sha256": "b70b280902e38e8b2d118c8a807ac3dd00af95067e14b7cc07e580cae643cea9",
+  "content_size_bytes": 53,
+  "created_at": "2026-11-20 09:15:41.512304+00:00",
+  "id": "mem_agqys7bq4nhe3fmkq2xw5tlcai",
+  "memory_store_id": "memstore_agqys6jwtnyidfmkqmgthung4e",
+  "memory_version_id": "memver_agqys7bq5ahu2rvzfm6kxp3dqe",
+  "path": "/preferences/style.md",
+  "type": "memory",
+  "updated_at": "2026-11-20 09:15:41.512304+00:00"
+ },
+ "memory_stores.memories.update": {
+  "content": null,
+  "content_sha256": "544fbc45129b29bfbf3e2cdaf9e67cc3bdccb4edb09f4e32f8b3233b8b9b5bc6",
+  "content_size_bytes": 70,
+  "created_at": "2026-11-20 09:15:41.512304+00:00",
+  "id": "mem_agqys7bq4nhe3fmkq2xw5tlcai",
+  "memory_store_id": "memstore_agqys6jwtnyidfmkqmgthung4e",
+  "memory_version_id": "memver_agqys7cr2mfw4ylsa5nbt6qjxu",
+  "path": "/preferences/style.md",
+  "type": "memory",
+  "updated_at": "2026-11-21 10:03:12.270115+00:00"
+ },
+ "memory_stores.retrieve": {
+  "archived_at": null,
+  "created_at": "2026-11-20 09:14:03+00:00",
+  "description": "Long-lived preferences of the end user: tone, language and units.",
+  "id": "memstore_agqys6jwtnyidfmkqmgthung4e",
+  "metadata": {
+   "customer_id": "cus_4821"
+  },
+  "name": "Customer preferences",
+  "type": "memory_store",
+  "updated_at": "2026-11-20 09:14:03+00:00"
+ },
+ "memory_stores.update": {
+  "archived_at": null,
+  "created_at": "2026-11-20 09:14:03+00:00",
+  "description": "Long-lived preferences of the end user: tone, language, units and time zone.",
+  "id": "memstore_agqys6jwtnyidfmkqmgthung4e",
+  "metadata": {
+   "tier": "gold"
+  },
+  "name": "Customer preferences",
+  "type": "memory_store",
+  "updated_at": "2026-11-21 16:02:48+00:00"
+ },
+ "models.list": {
+  "data": [
+   {
+    "allowed_fallback_models": [],
+    "capabilities": null,
+    "created_at": "2026-11-20 08:20:11+00:00",
+    "deprecated_at": null,
+    "display_name": "acme-large",
+    "id": "acme-large",
+    "lifecycle": "active",
+    "line": null,
+    "max_input_tokens": 262144,
+    "max_tokens": 32768,
+    "retires_at": null,
+    "type": "model"
+   },
+   {
+    "allowed_fallback_models": [],
+    "capabilities": {
+     "effort": {
+      "high": {
+       "supported": true
+      },
+      "low": {
+       "supported": false
+      },
+      "max": {
+       "supported": true
+      },
+      "medium": {
+       "supported": false
+      },
+      "supported": true,
+      "xhigh": {
+       "supported": false
+      }
+     }
+    },
+    "created_at": "1970-01-01 00:00:00+00:00",
+    "deprecated_at": null,
+    "display_name": "claude-sonnet-4-5",
+    "id": "claude-sonnet-4-5",
+    "lifecycle": "active",
+    "line": null,
+    "max_input_tokens": 1048576,
+    "max_tokens": 393216,
+    "retires_at": null,
+    "type": "model"
+   }
+  ],
+  "first_id": "acme-large",
+  "has_more": false,
+  "last_id": "claude-sonnet-4-5"
+ },
+ "models.retrieve": {
+  "allowed_fallback_models": [],
+  "capabilities": {
+   "effort": {
+    "high": {
+     "supported": true
+    },
+    "low": {
+     "supported": false
+    },
+    "max": {
+     "supported": true
+    },
+    "medium": {
+     "supported": false
+    },
+    "supported": true,
+    "xhigh": {
+     "supported": false
+    }
+   }
+  },
+  "created_at": "1970-01-01 00:00:00+00:00",
+  "deprecated_at": null,
+  "display_name": "claude-sonnet-4-5",
+  "id": "claude-sonnet-4-5",
+  "lifecycle": "active",
+  "line": null,
+  "max_input_tokens": 1048576,
+  "max_tokens": 393216,
+  "retires_at": null,
+  "type": "model"
+ },
+ "organization.api_keys.list": {
+  "data": [
+   {
+    "created_at": "2026-11-20 09:15:02.481000+00:00",
+    "created_by": {
+     "id": "user_agray2nefbyovf34ykzj3nvz3a",
+     "type": "user"
+    },
+    "expires_at": null,
+    "id": "oak_agray2nefbysdo2ig4evef747a",
+    "last_used_at": "2026-11-24 06:58:40.112000+00:00",
+    "name": "ci-deploy",
+    "partial_key_hint": "bma_org_v1_k4T...9xQe",
+    "principal": null,
+    "role": "member",
+    "scope": {
+     "type": "workspace",
+     "workspace_id": "proj_agray2nefbyoffalkjbebq62ei"
+    },
+    "status": "active",
+    "type": "api_key",
+    "workspace_ids": [
+     "proj_agray2nefbyoffalkjbebq62ei"
+    ]
+   },
+   {
+    "created_at": "2026-11-21 13:30:00+00:00",
+    "created_by": {
+     "id": "user_agray2nefbyovf34ykzj3nvz3a",
+     "type": "user"
+    },
+    "expires_at": null,
+    "id": "oak_agray2nefbysfila5ojrvfulcm",
+    "last_used_at": null,
+    "name": "org-admin",
+    "partial_key_hint": "bma_org_v1_Pz8...a1Lm",
+    "principal": null,
+    "role": "admin",
+    "scope": {
+     "type": "organization"
+    },
+    "status": "archived",
+    "type": "api_key",
+    "workspace_ids": []
+   }
+  ],
+  "first_id": "oak_agray2nefbysdo2ig4evef747a",
+  "has_more": false,
+  "last_id": "oak_agray2nefbysfila5ojrvfulcm"
+ },
+ "organization.api_keys.retrieve": {
+  "created_at": "2026-11-20 09:15:02.481000+00:00",
+  "created_by": {
+   "id": "user_agray2nefbyovf34ykzj3nvz3a",
+   "type": "user"
+  },
+  "expires_at": null,
+  "id": "oak_agray2nefbysdo2ig4evef747a",
+  "last_used_at": "2026-11-24 06:58:40.112000+00:00",
+  "name": "ci-deploy",
+  "partial_key_hint": "bma_org_v1_k4T...9xQe",
+  "principal": null,
+  "role": "member",
+  "scope": {
+   "type": "workspace",
+   "workspace_id": "proj_agray2nefbyoffalkjbebq62ei"
+  },
+  "status": "active",
+  "type": "api_key",
+  "workspace_ids": [
+   "proj_agray2nefbyoffalkjbebq62ei"
+  ]
+ },
+ "organization.api_keys.update": {
+  "created_at": "2026-11-20 09:15:02.481000+00:00",
+  "created_by": {
+   "id": "user_agray2nefbyovf34ykzj3nvz3a",
+   "type": "user"
+  },
+  "expires_at": null,
+  "id": "oak_agray2nefbysdo2ig4evef747a",
+  "last_used_at": "2026-11-24 06:58:40.112000+00:00",
+  "name": "ci-deploy-2026",
+  "partial_key_hint": "bma_org_v1_k4T...9xQe",
+  "principal": null,
+  "role": "member",
+  "scope": {
+   "type": "workspace",
+   "workspace_id": "proj_agray2nefbyoffalkjbebq62ei"
+  },
+  "status": "archived",
+  "type": "api_key",
+  "workspace_ids": [
+   "proj_agray2nefbyoffalkjbebq62ei"
+  ]
+ },
+ "organization.invites.create": {
+  "accepted_at": null,
+  "email": "dana@example.com",
+  "expires_at": "2126-10-31 07:05:11.204000+00:00",
+  "id": "invite_agray2nefbyrledxoyw4o7fo74",
+  "invited_at": "2026-11-24 07:05:11.204000+00:00",
+  "rbac_group_ids": [],
+  "role": "user",
+  "status": "pending",
+  "type": "invite"
+ },
+ "organization.invites.delete": {
+  "id": "invite_agray2nefbyrledxoyw4o7fo74",
+  "type": "invite_deleted"
+ },
+ "organization.invites.list": {
+  "data": [
+   {
+    "accepted_at": null,
+    "email": "dana@example.com",
+    "expires_at": "2126-10-31 07:05:11.204000+00:00",
+    "id": "invite_agray2nefbyrledxoyw4o7fo74",
+    "invited_at": "2026-11-24 07:05:11.204000+00:00",
+    "rbac_group_ids": [],
+    "role": "user",
+    "status": "pending",
+    "type": "invite"
+   }
+  ],
+  "first_id": "invite_agray2nefbyrledxoyw4o7fo74",
+  "has_more": false,
+  "last_id": "invite_agray2nefbyrledxoyw4o7fo74"
+ },
+ "organization.invites.retrieve": {
+  "accepted_at": "2026-11-24 08:12:40.007000+00:00",
+  "email": "dana@example.com",
+  "expires_at": "2126-10-31 07:05:11.204000+00:00",
+  "id": "invite_agray2nefbyrledxoyw4o7fo74",
+  "invited_at": "2026-11-24 07:05:11.204000+00:00",
+  "rbac_group_ids": [],
+  "role": "user",
+  "status": "accepted",
+  "type": "invite"
+ },
+ "organization.retrieve": {
+  "id": "org_agray2nefbym7axe2fkjdnf44e",
+  "name": "Acme Robotics",
+  "type": "organization"
+ },
+ "organization.users.list": {
+  "data": [
+   {
+    "added_at": "2026-11-21 10:42:07.318000+00:00",
+    "email": "dana@example.com",
+    "id": "user_agray2nefbyoxksubntjrlfr5y",
+    "name": "Dana Lee",
+    "role": "user",
+    "type": "user"
+   },
+   {
+    "added_at": "2026-10-02 08:00:00+00:00",
+    "email": "sam@example.com",
+    "id": "user_agray2nefbyovf34ykzj3nvz3a",
+    "name": "Sam Ortiz",
+    "role": "owner",
+    "type": "user"
+   }
+  ],
+  "first_id": "user_agray2nefbyoxksubntjrlfr5y",
+  "has_more": false,
+  "last_id": "user_agray2nefbyovf34ykzj3nvz3a"
+ },
+ "organization.users.remove": {
+  "id": "user_agray2nefbyoxksubntjrlfr5y",
+  "type": "user_deleted"
+ },
+ "organization.users.retrieve": {
+  "added_at": "2026-11-21 10:42:07.318000+00:00",
+  "email": "dana@example.com",
+  "id": "user_agray2nefbyoxksubntjrlfr5y",
+  "name": "Dana Lee",
+  "role": "user",
+  "type": "user"
+ },
+ "organization.users.update": {
+  "added_at": "2026-11-21 10:42:07.318000+00:00",
+  "email": "dana@example.com",
+  "id": "user_agray2nefbyoxksubntjrlfr5y",
+  "name": "Dana Lee",
+  "role": "user",
+  "type": "user"
+ },
+ "organization.workspaces.archive": {
+  "archived_at": "2026-11-24 07:31:09.415000+00:00",
+  "compartment_id": "",
+  "created_at": "2026-11-03 15:20:44.902000+00:00",
+  "data_residency": {
+   "allowed_inference_geos": "unrestricted",
+   "default_inference_geo": "global",
+   "workspace_geo": "us"
+  },
+  "display_color": "#6C5BB9",
+  "external_key_id": null,
+  "id": "proj_agray2nefbyoniv6lf4sommsjm",
+  "name": "Analytics",
+  "tags": {},
+  "type": "workspace",
+  "user_profile_id": null
+ },
+ "organization.workspaces.create": {
+  "archived_at": null,
+  "compartment_id": "",
+  "created_at": "2026-11-24 07:20:15.663000+00:00",
+  "data_residency": {
+   "allowed_inference_geos": "unrestricted",
+   "default_inference_geo": "global",
+   "workspace_geo": "us"
+  },
+  "display_color": "#6C5BB9",
+  "external_key_id": null,
+  "id": "proj_agray2nefbyoniv6lf4sommsjm",
+  "name": "Analytics",
+  "tags": {},
+  "type": "workspace",
+  "user_profile_id": null
+ },
+ "organization.workspaces.list": {
+  "data": [
+   {
+    "archived_at": null,
+    "compartment_id": "",
+    "created_at": "2026-10-02 08:00:00+00:00",
+    "data_residency": {
+     "allowed_inference_geos": "unrestricted",
+     "default_inference_geo": "global",
+     "workspace_geo": "us"
+    },
+    "display_color": "#6C5BB9",
+    "external_key_id": null,
+    "id": "proj_agray2nefbyoffalkjbebq62ei",
+    "name": "Production",
+    "tags": {},
+    "type": "workspace",
+    "user_profile_id": null
+   },
+   {
+    "archived_at": null,
+    "compartment_id": "",
+    "created_at": "2026-11-03 15:20:44.902000+00:00",
+    "data_residency": {
+     "allowed_inference_geos": "unrestricted",
+     "default_inference_geo": "global",
+     "workspace_geo": "us"
+    },
+    "display_color": "#6C5BB9",
+    "external_key_id": null,
+    "id": "proj_agray2nefbyoniv6lf4sommsjm",
+    "name": "Analytics",
+    "tags": {},
+    "type": "workspace",
+    "user_profile_id": null
+   }
+  ],
+  "first_id": "proj_agray2nefbyoffalkjbebq62ei",
+  "has_more": false,
+  "last_id": "proj_agray2nefbyoniv6lf4sommsjm"
+ },
+ "organization.workspaces.members.add": {
+  "type": "workspace_member",
+  "user_id": "user_agray2nefbyoxksubntjrlfr5y",
+  "workspace_id": "proj_agray2nefbyoffalkjbebq62ei",
+  "workspace_role": "workspace_developer"
+ },
+ "organization.workspaces.members.list": {
+  "data": [
+   {
+    "type": "workspace_member",
+    "user_id": "user_agray2nefbyoxksubntjrlfr5y",
+    "workspace_id": "proj_agray2nefbyoffalkjbebq62ei",
+    "workspace_role": "workspace_developer"
+   },
+   {
+    "type": "workspace_member",
+    "user_id": "user_agray2nefbyq3dpz2cvqkiekoq",
+    "workspace_id": "proj_agray2nefbyoffalkjbebq62ei",
+    "workspace_role": "workspace_user"
+   }
+  ],
+  "first_id": "user_agray2nefbyoxksubntjrlfr5y",
+  "has_more": false,
+  "last_id": "user_agray2nefbyq3dpz2cvqkiekoq"
+ },
+ "organization.workspaces.members.remove": {
+  "type": "workspace_member_deleted",
+  "user_id": "user_agray2nefbyoxksubntjrlfr5y",
+  "workspace_id": "proj_agray2nefbyoffalkjbebq62ei"
+ },
+ "organization.workspaces.members.retrieve": {
+  "type": "workspace_member",
+  "user_id": "user_agray2nefbyoxksubntjrlfr5y",
+  "workspace_id": "proj_agray2nefbyoffalkjbebq62ei",
+  "workspace_role": "workspace_developer"
+ },
+ "organization.workspaces.members.update": {
+  "type": "workspace_member",
+  "user_id": "user_agray2nefbyoxksubntjrlfr5y",
+  "workspace_id": "proj_agray2nefbyoffalkjbebq62ei",
+  "workspace_role": "workspace_admin"
+ },
+ "organization.workspaces.retrieve": {
+  "archived_at": null,
+  "compartment_id": "",
+  "created_at": "2026-10-02 08:00:00+00:00",
+  "data_residency": {
+   "allowed_inference_geos": "unrestricted",
+   "default_inference_geo": "global",
+   "workspace_geo": "us"
+  },
+  "display_color": "#6C5BB9",
+  "external_key_id": null,
+  "id": "proj_agray2nefbyoffalkjbebq62ei",
+  "name": "Production",
+  "tags": {},
+  "type": "workspace",
+  "user_profile_id": null
+ },
+ "organization.workspaces.update": {
+  "archived_at": null,
+  "compartment_id": "",
+  "created_at": "2026-11-03 15:20:44.902000+00:00",
+  "data_residency": {
+   "allowed_inference_geos": "unrestricted",
+   "default_inference_geo": "global",
+   "workspace_geo": "us"
+  },
+  "display_color": "#6C5BB9",
+  "external_key_id": null,
+  "id": "proj_agray2nefbyoniv6lf4sommsjm",
+  "name": "Analytics (EU team)",
+  "tags": {},
+  "type": "workspace",
+  "user_profile_id": null
+ },
+ "pauseMachine": {
+  "connection_state": "asleep",
+  "machine_id": "mch_agq5d4mpz6wxr2kqtnh7vbfcya",
+  "power_state": "paused",
+  "type": "machine_power_status"
+ },
+ "redactMemoryVersion": {
+  "content": null,
+  "content_sha256": null,
+  "content_size_bytes": null,
+  "created_at": "2026-11-20 09:15:41.512304+00:00",
+  "created_by": {
+   "api_key_id": "oak_agqys5t2xkmfq4zhbn7wlr3vje",
+   "type": "api_actor"
+  },
+  "id": "memver_agqys7bq5ahu2rvzfm6kxp3dqe",
+  "memory_id": "mem_agqys7bq4nhe3fmkq2xw5tlcai",
+  "memory_store_id": "memstore_agqys6jwtnyidfmkqmgthung4e",
+  "operation": "created",
+  "path": null,
+  "redacted_at": "2026-11-24 07:10:14.093551+00:00",
+  "redacted_by": {
+   "api_key_id": "oak_agqys5t2xkmfq4zhbn7wlr3vje",
+   "type": "api_actor"
+  },
+  "type": "memory_version"
+ },
+ "refreshMCPServers": {
+  "mcp_servers": [
+   {
+    "name": "workspace-tools",
+    "tool_count": 12,
+    "url": "https://mcp.example.com/mcp"
+   },
+   {
+    "error": {
+     "message": "the MCP server rejected the credential or requires authentication",
+     "type": "mcp_authentication_failed_error"
+    },
+    "name": "tickets",
+    "url": "https://tickets.example.com/mcp"
+   }
+  ],
+  "type": "mcp_servers_refresh"
+ },
+ "regenerateWebhookEndpointSigningSecret": {
+  "signing_secret": "whsec_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+ },
+ "releaseDesktopControl": {
+  "agent_state": "paused",
+  "epoch": 2,
+  "generation": 3,
+  "holder": "",
+  "mode": "paused",
+  "type": "desktop_control_status"
+ },
+ "removeMachineAgent": {
+  "agent_ids": [
+   "aprf_agq5b3kwm7zq2xtnp4rdhvcjfa"
+  ],
+  "capabilities": null,
+  "connection_state": "online",
+  "created_at": "2026-11-21 08:01:47.215093+00:00",
+  "cwd": "/home/user",
+  "delete_attempts": 0,
+  "deleted_at": null,
+  "description": "",
+  "display_name": "Design workstation",
+  "env": {
+   "TZ": "UTC"
+  },
+  "id": "mch_agq5d4mpz6wxr2kqtnh7vbfcya",
+  "last_observed_at": "2026-11-21 08:02:11.904512+00:00",
+  "lifecycle_reason_code": "",
+  "lifecycle_reason_message": "",
+  "lifecycle_state": "active",
+  "machine_pool_id": "mpo_agq5c3xk7m2pqrwv4nd6hbjyte",
+  "metadata": {
+   "owner": "design"
+  },
+  "next_reconcile_after": null,
+  "org_id": "org_agq5b2nw4xk7rjm3pdq6tfyvhe",
+  "power_state": "running",
+  "provider": "e2b",
+  "provision_attempts": 1,
+  "secret_env": {},
+  "source_kind": "pool",
+  "type": "machine",
+  "updated_at": "2026-11-23 11:42:19.302664+00:00"
+ },
+ "renewDesktopControl": {
+  "agent_state": "paused",
+  "epoch": 2,
+  "generation": 2,
+  "holder": "0195a3c2-6f1e-7b44-9a0d-3c5e8f2b1a77",
+  "lease_expires_at": "2026-11-24 07:18:02.117604+00:00",
+  "lease_id": "0195a3c4-0b7d-7e21-8c6f-5d2a9e4b3c10",
+  "mode": "human",
+  "type": "desktop_control_status"
+ },
+ "restoreMachine": {
+  "completed_at": "2026-11-23 14:00:41.208913+00:00",
+  "created_at": "2026-11-23 14:00:05.731044+00:00",
+  "digest": "sha256:9f2c4e1a7b3d5f60812a4c6e8b0d2f41635a7c9e0b1d3f5a7c9e1b3d5f7a9c0e",
+  "error": "",
+  "exclude": [
+   "/home/user/.cache",
+   "node_modules",
+   ".venv",
+   "/home/user/.ICEauthority",
+   "/home/user/.config/bma/desktop-session-env"
+  ],
+  "id": "mbk_agq5g6mpr3tzw2nqkx4dhvcjya",
+  "machine_id": "mch_agq5d4mpz6wxr2kqtnh7vbfcya",
+  "paths": [
+   "/home/user"
+  ],
+  "reason": "periodic",
+  "size_bytes": 48213504,
+  "state": "ready"
+ },
+ "resumeMachine": {
+  "connection_state": "online",
+  "machine_id": "mch_agq5d4mpz6wxr2kqtnh7vbfcya",
+  "power_state": "running",
+  "type": "machine_power_status"
+ },
+ "revokeDesktopViewer": {
+  "connections_closed": 1,
+  "revoked_at": "2026-11-24 07:19:44.361780+00:00",
+  "viewer": "user-42.tab-1"
+ },
+ "revokeExecutorToken": {
+  "created_at": "2026-11-22 10:05:12.441903+00:00",
+  "id": "mdt_agq5e7rky6pz3nqwm2tkdvhcja",
+  "machine_id": "mch_agq5e7rkw3nzp4xqmd2tjhvcsa",
+  "name": "daemon",
+  "revoked_at": "2026-11-23 14:10:02.193554+00:00",
+  "type": "executor_token"
+ },
+ "revokePersonalAccessToken": {
+  "created_at": "2026-11-23 18:04:51.370000+00:00",
+  "expires_at": "2027-02-21 00:00:00+00:00",
+  "id": "pat_agray2nefbysrgs62blemfc67q",
+  "name": "laptop-cli",
+  "partial_key_hint": "bma_pat_v1_XXX...XXXX",
+  "status": "archived",
+  "type": "personal_access_token"
+ },
+ "revokeSessionExecutor": {
+  "revoked": true,
+  "session_id": "ses_agray4o575ytrcguudsrm73sbq"
+ },
+ "revokeSessionToolGrant": {
+  "granted_at": "2026-11-24 07:12:03.418211+00:00",
+  "granted_by": "0193f0b2-6c1d-7a4e-9b2f-5d8e3a1c7f40",
+  "id": "tgr_3f9a1c7e5b2d4086a1e9c3b7",
+  "input_pattern": "npm:*",
+  "revoked_at": "2026-11-24 08:05:51.660482+00:00",
+  "revoked_by": "0193f0b2-6c1d-7a4e-9b2f-5d8e3a1c7f40",
+  "session_id": "ses_agray3h7xf3w5ihioo7wojxbd4",
+  "tool_name": "bash",
+  "tool_use_id": "sevt_agray3h7xf3xvh3ikvm2dxwz6u",
+  "type": "tool_grant"
+ },
+ "sendDesktopActions": {
+  "seq": 42,
+  "type": "desktop_action_result"
+ },
+ "sessions.archive": {
+  "agent": {
+   "description": "Drafts quarterly reports from uploaded data.",
+   "execution_identity": {
+    "type": "service_account"
+   },
+   "id": "aprf_agray4o575yzni6unfhge6obhm",
+   "mcp_servers": [],
+   "model": {
+    "effort": {
+     "type": "medium"
+    },
+    "id": "claude-sonnet-4-5"
+   },
+   "multiagent": null,
+   "name": "Report writer",
+   "skills": [
+    {
+     "id": "skl_agray4o575y4tdjvgdeqmbgziq",
+     "skill_id": "skl_agray4o575y4tdjvgdeqmbgziq",
+     "type": "custom",
+     "version": "skr_agray4o575y4vasjf3qab2luki"
+    }
+   ],
+   "system": "You write concise business reports. Cite the data files you used.",
+   "tools": [
+    {
+     "configs": [],
+     "default_config": {
+      "enabled": true,
+      "permission_policy": {
+       "type": "always_allow"
+      }
+     },
+     "type": "agent_toolset_20260401"
+    }
+   ],
+   "type": "agent",
+   "version": 3
+  },
+  "archived_at": "2026-11-24 09:40:51.002713+00:00",
+  "budget": null,
+  "created_at": "2026-11-24 07:12:03.418211+00:00",
+  "deployment_id": null,
+  "environment_id": "env_agray4o575yzvcl662kzmeilr4",
+  "id": "ses_agray4o575ytrcguudsrm73sbq",
+  "metadata": {
+   "ticket": "OPS-1423"
+  },
+  "outcome_evaluations": [],
+  "resources": [
+   {
+    "created_at": "2026-11-24 07:12:03.418211+00:00",
+    "file_id": "file_agray4o575y2dgcykoagz7tdfy",
+    "id": "sesrsc_agray4o575y2tf6tmq6q5dsobq",
+    "mount_path": "/mnt/session/ses_agray4o575ytrcguudsrm73sbq/uploads/data/q3.csv",
+    "type": "file",
+    "updated_at": "2026-11-24 07:12:03.418211+00:00"
+   }
+  ],
+  "stats": {
+   "active_seconds": 0,
+   "duration_seconds": 12.5
+  },
+  "status": "terminated",
+  "title": "Q3 revenue report",
+  "type": "session",
+  "updated_at": "2026-11-24 09:40:51.002713+00:00",
+  "usage": {
+   "active_seconds": 0,
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_read_input_tokens": 0,
+   "input_tokens": 0,
+   "list_cost": {
+    "amount": "0",
+    "currency": "USD"
+   },
+   "output_tokens": 0,
+   "server_tool_use": {
+    "web_fetch_requests": 0,
+    "web_search_requests": 0
+   }
+  },
+  "vault_ids": [
+   "vlt_agray4o575yz5pfpymedzfznb4"
+  ]
+ },
+ "sessions.create": {
+  "agent": {
+   "description": "Drafts quarterly reports from uploaded data.",
+   "execution_identity": {
+    "type": "service_account"
+   },
+   "id": "aprf_agray4o575yzni6unfhge6obhm",
+   "mcp_servers": [],
+   "model": {
+    "effort": {
+     "type": "medium"
+    },
+    "id": "claude-sonnet-4-5"
+   },
+   "multiagent": null,
+   "name": "Report writer",
+   "skills": [
+    {
+     "id": "skl_agray4o575y4tdjvgdeqmbgziq",
+     "skill_id": "skl_agray4o575y4tdjvgdeqmbgziq",
+     "type": "custom",
+     "version": "skr_agray4o575y4vasjf3qab2luki"
+    }
+   ],
+   "system": "You write concise business reports. Cite the data files you used.",
+   "tools": [
+    {
+     "configs": [],
+     "default_config": {
+      "enabled": true,
+      "permission_policy": {
+       "type": "always_allow"
+      }
+     },
+     "type": "agent_toolset_20260401"
+    }
+   ],
+   "type": "agent",
+   "version": 3
+  },
+  "archived_at": null,
+  "budget": null,
+  "created_at": "2026-11-24 07:12:03.418211+00:00",
+  "deployment_id": null,
+  "environment_id": "env_agray4o575yzvcl662kzmeilr4",
+  "id": "ses_agray4o575ytrcguudsrm73sbq",
+  "metadata": {
+   "ticket": "OPS-1423"
+  },
+  "outcome_evaluations": [],
+  "resources": [
+   {
+    "created_at": "2026-11-24 07:12:03.418211+00:00",
+    "file_id": "file_agray4o575y2dgcykoagz7tdfy",
+    "id": "sesrsc_agray4o575y2tf6tmq6q5dsobq",
+    "mount_path": "/mnt/session/ses_agray4o575ytrcguudsrm73sbq/uploads/data/q3.csv",
+    "type": "file",
+    "updated_at": "2026-11-24 07:12:03.418211+00:00"
+   }
+  ],
+  "stats": {
+   "active_seconds": 0,
+   "duration_seconds": 12.5
+  },
+  "status": "idle",
+  "title": "Q3 revenue report",
+  "type": "session",
+  "updated_at": "2026-11-24 07:12:03.418211+00:00",
+  "usage": {
+   "active_seconds": 0,
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_read_input_tokens": 0,
+   "input_tokens": 0,
+   "list_cost": {
+    "amount": "0",
+    "currency": "USD"
+   },
+   "output_tokens": 0,
+   "server_tool_use": {
+    "web_fetch_requests": 0,
+    "web_search_requests": 0
+   }
+  },
+  "vault_ids": [
+   "vlt_agray4o575yz5pfpymedzfznb4"
+  ]
+ },
+ "sessions.delete": {
+  "id": "ses_agray4o575ytrcguudsrm73sbq",
+  "type": "session_deleted"
+ },
+ "sessions.events.list": {
+  "data": [
+   {
+    "content": [
+     {
+      "text": "Draft the Q3 revenue summary from data/q3.csv.",
+      "type": "text"
+     }
+    ],
+    "id": "sevt_agray4o575y3liuohu6axeow6y",
+    "input_id": "ain_agray4o575y4la2ja6nv6pfacu",
+    "processed_at": "2026-11-24 07:13:10.204551+00:00",
+    "sequence": 1,
+    "type": "user.message"
+   },
+   {
+    "id": "sevt_agray4o575y33ovnpxhv275qa4",
+    "processed_at": "2026-11-24 07:13:10.204551+00:00",
+    "sequence": 2,
+    "type": "session.status_running"
+   },
+   {
+    "content": [
+     {
+      "text": "Q3 revenue grew 12% quarter over quarter, led by the EMEA region.",
+      "type": "text"
+     }
+    ],
+    "id": "sevt_agray4o575y4dmtchnooay7dnm",
+    "processed_at": "2026-11-24 07:13:42.981305+00:00",
+    "sequence": 3,
+    "type": "agent.message"
+   }
+  ],
+  "next_page": "3"
+ },
+ "sessions.events.send": {
+  "data": [
+   {
+    "content": [
+     {
+      "text": "Draft the Q3 revenue summary from data/q3.csv.",
+      "type": "text"
+     }
+    ],
+    "id": "sevt_agray4o575y3liuohu6axeow6y",
+    "input_id": "ain_agray4o575y4la2ja6nv6pfacu",
+    "sequence": 1,
+    "type": "user.message"
+   }
+  ]
+ },
+ "sessions.list": {
+  "data": [
+   {
+    "agent": {
+     "description": "Drafts quarterly reports from uploaded data.",
+     "execution_identity": {
+      "type": "service_account"
+     },
+     "id": "aprf_agray4o575yzni6unfhge6obhm",
+     "mcp_servers": [],
+     "model": {
+      "effort": {
+       "type": "medium"
+      },
+      "id": "claude-sonnet-4-5"
+     },
+     "multiagent": null,
+     "name": "Report writer",
+     "skills": [
+      {
+       "id": "skl_agray4o575y4tdjvgdeqmbgziq",
+       "skill_id": "skl_agray4o575y4tdjvgdeqmbgziq",
+       "type": "custom",
+       "version": "skr_agray4o575y4vasjf3qab2luki"
+      }
+     ],
+     "system": "You write concise business reports. Cite the data files you used.",
+     "tools": [
+      {
+       "configs": [],
+       "default_config": {
+        "enabled": true,
+        "permission_policy": {
+         "type": "always_allow"
+        }
+       },
+       "type": "agent_toolset_20260401"
+      }
+     ],
+     "type": "agent",
+     "version": 3
+    },
+    "archived_at": null,
+    "budget": null,
+    "created_at": "2026-11-24 07:12:03.418211+00:00",
+    "deployment_id": null,
+    "environment_id": "env_agray4o575yzvcl662kzmeilr4",
+    "id": "ses_agray4o575ytrcguudsrm73sbq",
+    "metadata": {
+     "ticket": "OPS-1423"
+    },
+    "outcome_evaluations": [],
+    "resources": [
+     {
+      "created_at": "2026-11-24 07:12:03.418211+00:00",
+      "file_id": "file_agray4o575y2dgcykoagz7tdfy",
+      "id": "sesrsc_agray4o575y2tf6tmq6q5dsobq",
+      "mount_path": "/mnt/session/ses_agray4o575ytrcguudsrm73sbq/uploads/data/q3.csv",
+      "type": "file",
+      "updated_at": "2026-11-24 07:12:03.418211+00:00"
+     }
+    ],
+    "stats": {
+     "active_seconds": 0,
+     "duration_seconds": 12.5
+    },
+    "status": "idle",
+    "title": "Q3 revenue report",
+    "type": "session",
+    "updated_at": "2026-11-24 07:12:03.418211+00:00",
+    "usage": {
+     "active_seconds": 0,
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_read_input_tokens": 0,
+     "input_tokens": 0,
+     "list_cost": {
+      "amount": "0",
+      "currency": "USD"
+     },
+     "output_tokens": 0,
+     "server_tool_use": {
+      "web_fetch_requests": 0,
+      "web_search_requests": 0
+     }
+    },
+    "vault_ids": [
+     "vlt_agray4o575yz5pfpymedzfznb4"
+    ]
+   }
+  ],
+  "next_page": "ZGVzYzpuZXh0OnNlc19hZ3JheTRvNTc1eXk1ZzR5MnpqbXVhbzQ1aQ",
+  "prev_page": null
+ },
+ "sessions.resources.add": {
+  "created_at": "2026-11-24 08:02:17.551094+00:00",
+  "file_id": "file_agray4o575y2lbvsxagpfttmqi",
+  "id": "sesrsc_agray4o575y23fldtfrskmoc4e",
+  "mount_path": "/mnt/session/ses_agray4o575ytrcguudsrm73sbq/uploads/data/q2.csv",
+  "type": "file",
+  "updated_at": "2026-11-24 08:02:17.551094+00:00"
+ },
+ "sessions.resources.delete": {
+  "id": "sesrsc_agray4o575y2tf6tmq6q5dsobq",
+  "type": "session_resource_deleted"
+ },
+ "sessions.resources.list": {
+  "data": [
+   {
+    "created_at": "2026-11-24 07:12:03.418211+00:00",
+    "file_id": "file_agray4o575y2dgcykoagz7tdfy",
+    "id": "sesrsc_agray4o575y2tf6tmq6q5dsobq",
+    "mount_path": "/mnt/session/ses_agray4o575ytrcguudsrm73sbq/uploads/data/q3.csv",
+    "type": "file",
+    "updated_at": "2026-11-24 07:12:03.418211+00:00"
+   },
+   {
+    "access": "read_only",
+    "description": "Definitions of the finance team's metrics.",
+    "instructions": "Look up metric definitions here before you use them.",
+    "memory_store_id": "memstore_agray4o575y4zckecjdn4hdbsy",
+    "mount_path": "/mnt/memory/finance-glossary",
+    "name": "Finance glossary",
+    "type": "memory_store"
+   }
+  ],
+  "next_page": null
+ },
+ "sessions.resources.retrieve": {
+  "created_at": "2026-11-24 07:12:03.418211+00:00",
+  "file_id": "file_agray4o575y2dgcykoagz7tdfy",
+  "id": "sesrsc_agray4o575y2tf6tmq6q5dsobq",
+  "mount_path": "/mnt/session/ses_agray4o575ytrcguudsrm73sbq/uploads/data/q3.csv",
+  "type": "file",
+  "updated_at": "2026-11-24 07:12:03.418211+00:00"
+ },
+ "sessions.resources.update": {
+  "created_at": "2026-11-24 07:12:03.418211+00:00",
+  "file_id": "file_agray4o575y2dgcykoagz7tdfy",
+  "id": "sesrsc_agray4o575y2tf6tmq6q5dsobq",
+  "mount_path": "/mnt/session/ses_agray4o575ytrcguudsrm73sbq/uploads/data/q3.csv",
+  "type": "file",
+  "updated_at": "2026-11-24 07:12:03.418211+00:00"
+ },
+ "sessions.retrieve": {
+  "agent": {
+   "description": "Drafts quarterly reports from uploaded data.",
+   "execution_identity": {
+    "type": "service_account"
+   },
+   "id": "aprf_agray4o575yzni6unfhge6obhm",
+   "mcp_servers": [],
+   "model": {
+    "effort": {
+     "type": "medium"
+    },
+    "id": "claude-sonnet-4-5"
+   },
+   "multiagent": null,
+   "name": "Report writer",
+   "skills": [
+    {
+     "id": "skl_agray4o575y4tdjvgdeqmbgziq",
+     "skill_id": "skl_agray4o575y4tdjvgdeqmbgziq",
+     "type": "custom",
+     "version": "skr_agray4o575y4vasjf3qab2luki"
+    }
+   ],
+   "system": "You write concise business reports. Cite the data files you used.",
+   "tools": [
+    {
+     "configs": [],
+     "default_config": {
+      "enabled": true,
+      "permission_policy": {
+       "type": "always_allow"
+      }
+     },
+     "type": "agent_toolset_20260401"
+    }
+   ],
+   "type": "agent",
+   "version": 3
+  },
+  "archived_at": null,
+  "budget": null,
+  "created_at": "2026-11-24 07:12:03.418211+00:00",
+  "deployment_id": null,
+  "environment_id": "env_agray4o575yzvcl662kzmeilr4",
+  "id": "ses_agray4o575ytrcguudsrm73sbq",
+  "metadata": {
+   "ticket": "OPS-1423"
+  },
+  "outcome_evaluations": [],
+  "resources": [
+   {
+    "created_at": "2026-11-24 07:12:03.418211+00:00",
+    "file_id": "file_agray4o575y2dgcykoagz7tdfy",
+    "id": "sesrsc_agray4o575y2tf6tmq6q5dsobq",
+    "mount_path": "/mnt/session/ses_agray4o575ytrcguudsrm73sbq/uploads/data/q3.csv",
+    "type": "file",
+    "updated_at": "2026-11-24 07:12:03.418211+00:00"
+   }
+  ],
+  "stats": {
+   "active_seconds": 0,
+   "duration_seconds": 12.5
+  },
+  "status": "idle",
+  "title": "Q3 revenue report",
+  "type": "session",
+  "updated_at": "2026-11-24 07:12:03.418211+00:00",
+  "usage": {
+   "active_seconds": 0,
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_read_input_tokens": 0,
+   "input_tokens": 0,
+   "list_cost": {
+    "amount": "0",
+    "currency": "USD"
+   },
+   "output_tokens": 0,
+   "server_tool_use": {
+    "web_fetch_requests": 0,
+    "web_search_requests": 0
+   }
+  },
+  "vault_ids": [
+   "vlt_agray4o575yz5pfpymedzfznb4"
+  ]
+ },
+ "sessions.update": {
+  "agent": {
+   "description": "Drafts quarterly reports from uploaded data.",
+   "execution_identity": {
+    "type": "service_account"
+   },
+   "id": "aprf_agray4o575yzni6unfhge6obhm",
+   "mcp_servers": [],
+   "model": {
+    "effort": {
+     "type": "medium"
+    },
+    "id": "claude-sonnet-4-5"
+   },
+   "multiagent": null,
+   "name": "Report writer",
+   "skills": [
+    {
+     "id": "skl_agray4o575y4tdjvgdeqmbgziq",
+     "skill_id": "skl_agray4o575y4tdjvgdeqmbgziq",
+     "type": "custom",
+     "version": "skr_agray4o575y4vasjf3qab2luki"
+    }
+   ],
+   "system": "You write concise business reports. Cite the data files you used.",
+   "tools": [
+    {
+     "configs": [],
+     "default_config": {
+      "enabled": true,
+      "permission_policy": {
+       "type": "always_allow"
+      }
+     },
+     "type": "agent_toolset_20260401"
+    }
+   ],
+   "type": "agent",
+   "version": 3
+  },
+  "archived_at": null,
+  "budget": null,
+  "created_at": "2026-11-24 07:12:03.418211+00:00",
+  "deployment_id": null,
+  "environment_id": "env_agray4o575yzvcl662kzmeilr4",
+  "id": "ses_agray4o575ytrcguudsrm73sbq",
+  "metadata": {
+   "ticket": "OPS-1423"
+  },
+  "outcome_evaluations": [],
+  "resources": [
+   {
+    "created_at": "2026-11-24 07:12:03.418211+00:00",
+    "file_id": "file_agray4o575y2dgcykoagz7tdfy",
+    "id": "sesrsc_agray4o575y2tf6tmq6q5dsobq",
+    "mount_path": "/mnt/session/ses_agray4o575ytrcguudsrm73sbq/uploads/data/q3.csv",
+    "type": "file",
+    "updated_at": "2026-11-24 07:12:03.418211+00:00"
+   }
+  ],
+  "stats": {
+   "active_seconds": 0,
+   "duration_seconds": 12.5
+  },
+  "status": "idle",
+  "title": "Q3 revenue report",
+  "type": "session",
+  "updated_at": "2026-11-24 07:12:03.418211+00:00",
+  "usage": {
+   "active_seconds": 0,
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_read_input_tokens": 0,
+   "input_tokens": 0,
+   "list_cost": {
+    "amount": "0",
+    "currency": "USD"
+   },
+   "output_tokens": 0,
+   "server_tool_use": {
+    "web_fetch_requests": 0,
+    "web_search_requests": 0
+   }
+  },
+  "vault_ids": [
+   "vlt_agray4o575yz5pfpymedzfznb4"
+  ]
+ },
+ "updateMachine": {
+  "agent_ids": [
+   "aprf_agq5b3kwm7zq2xtnp4rdhvcjfa",
+   "aprf_agq5b3kxn2pz6wqmt4rdhjcvea"
+  ],
+  "capabilities": null,
+  "connection_state": "online",
+  "created_at": "2026-11-21 08:01:47.215093+00:00",
+  "cwd": "/home/user",
+  "delete_attempts": 0,
+  "deleted_at": null,
+  "description": "",
+  "display_name": "Design workstation",
+  "env": {
+   "TZ": "UTC"
+  },
+  "id": "mch_agq5d4mpz6wxr2kqtnh7vbfcya",
+  "last_observed_at": "2026-11-21 08:02:11.904512+00:00",
+  "lifecycle_reason_code": "",
+  "lifecycle_reason_message": "",
+  "lifecycle_state": "active",
+  "machine_pool_id": "mpo_agq5c3xk7m2pqrwv4nd6hbjyte",
+  "metadata": {
+   "owner": "design"
+  },
+  "next_reconcile_after": null,
+  "org_id": "org_agq5b2nw4xk7rjm3pdq6tfyvhe",
+  "power_state": "running",
+  "provider": "e2b",
+  "provision_attempts": 1,
+  "secret_env": {},
+  "source_kind": "pool",
+  "type": "machine",
+  "updated_at": "2026-11-23 11:30:02.774815+00:00"
+ },
+ "updateMachinePool": {
+  "archive_after_paused_days": 30,
+  "created_at": "2026-11-20 09:14:03.512408+00:00",
+  "default_cwd": "/home/user",
+  "default_machine_cpu": 2,
+  "default_machine_env": {
+   "TZ": "UTC"
+  },
+  "default_machine_memory_mb": 4096,
+  "default_machine_provider_options": {
+   "template": "base-v3"
+  },
+  "default_machine_secret_env": {},
+  "delete_after_idle_minutes": null,
+  "delete_after_paused_days": null,
+  "description": "E2B sandboxes for the platform team, archived after a month paused",
+  "id": "mpo_agq5c3xk7m2pqrwv4nd6hbjyte",
+  "management_kind": "tenant",
+  "max_machine_cpu": 8,
+  "max_machine_memory_mb": 16384,
+  "max_total_cpu": 64,
+  "max_total_machines": 20,
+  "max_total_memory_mb": 131072,
+  "metadata": {
+   "team": "platform"
+  },
+  "min_machine_cpu": 1,
+  "min_machine_memory_mb": 1024,
+  "name": "Linux sandboxes",
+  "org_id": "org_agq5b2nw4xk7rjm3pdq6tfyvhe",
+  "pause_after_idle_minutes": 60,
+  "provider": "e2b",
+  "provider_config": {
+   "allowed_templates": [
+    "base-v3"
+   ],
+   "api_base_url": "https://api.e2b.dev"
+  },
+  "runtime_protection_enabled": false,
+  "type": "machine_pool",
+  "updated_at": "2026-11-22 16:40:51.007322+00:00",
+  "usage": {
+   "cpu": 0,
+   "machines": 3,
+   "memory_mb": 0
+  }
+ },
+ "updateModelProvider": {
+  "api_format": "openai-chat-completions",
+  "api_key_fingerprint": "0000000000000002",
+  "api_key_hint": "R7kP",
+  "base_url": "https://llm.acme.example/v1",
+  "created_at": "2026-11-20 08:15:30.123456+00:00",
+  "endpoint_path": "/chat/completions",
+  "id": "acme-gateway",
+  "type": "model_provider",
+  "updated_at": "2026-11-21 10:02:44.500000+00:00"
+ },
+ "updateModelProviderModel": {
+  "context_window_tokens": 200000,
+  "created_at": "2026-11-20 08:20:11.402000+00:00",
+  "id": "acme-large",
+  "max_output_tokens": null,
+  "provider_id": "acme-gateway",
+  "type": "model_provider_model",
+  "updated_at": "2026-11-22 14:03:57.218000+00:00",
+  "upstream_model": "acme/large-2026-10"
+ },
+ "updateUserProfile": {
+  "access_type": "passthrough",
+  "created_at": "2026-11-18 09:12:44.150000+00:00",
+  "external_user_details": {
+   "account_status": "active",
+   "country": "DE",
+   "email_hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+   "entity_type": "business",
+   "name_hash": null,
+   "onboarded_at": "2026-09-14 10:00:00+00:00",
+   "reference_id": "cust_48213"
+  },
+  "id": "uprof_agray2nefbytbbjt7cslohtp2q",
+  "metadata": {
+   "region": "eu-central"
+  },
+  "name": "Northwind Traders",
+  "trust_grants": {},
+  "type": "user_profile",
+  "updated_at": "2026-11-24 07:40:02.918000+00:00"
+ },
+ "updateVault": {
+  "archived_at": null,
+  "created_at": "2026-11-20 08:14:03.512947+00:00",
+  "display_name": "Production MCP servers (EU)",
+  "id": "vlt_zppdgwodanyrnl7ee7tsokkpta",
+  "metadata": {
+   "region": "eu-west-1"
+  },
+  "type": "vault",
+  "updated_at": "2026-11-21 10:02:47.118305+00:00"
+ },
+ "updateVaultCredential": {
+  "archived_at": null,
+  "auth": {
+   "expires_at": "2026-11-21 10:15:00+00:00",
+   "mcp_server_url": "https://mcp.linear.app/mcp",
+   "refresh": {
+    "client_id": "bma-linear-client",
+    "scope": "read write",
+    "token_endpoint": "https://linear.app/oauth/token",
+    "token_endpoint_auth": {
+     "type": "none"
+    }
+   },
+   "type": "mcp_oauth"
+  },
+  "created_at": "2026-11-20 08:20:41.993021+00:00",
+  "display_name": "Linear",
+  "id": "vcrd_5gcylxgccz62vh57oz32pprj44",
+  "metadata": {
+   "owner": "alice"
+  },
+  "type": "vault_credential",
+  "updated_at": "2026-11-21 09:15:02.441276+00:00",
+  "vault_id": "vlt_zppdgwodanyrnl7ee7tsokkpta"
+ },
+ "updateWebhookEndpoint": {
+  "created_at": "2026-11-21 16:40:27+00:00",
+  "description": "Pages the trust and safety on-call rotation.",
+  "disabled_reason": "",
+  "enabled_events": [
+   "user_profile.enforcement_action_opened",
+   "user_profile.enforcement_action_resolved"
+  ],
+  "id": "wep_agq756yipb2ybgzwshwepix5la",
+  "name": "Enforcement alerts",
+  "state": "enabled",
+  "updated_at": "2026-11-23 09:30:12+00:00",
+  "url": "https://hooks.example.com/bma/enforcement-v2"
+ },
+ "validateVaultCredentialMCPOAuth": {
+  "credential_id": "vcrd_5gcylxgccz62vh57oz32pprj44",
+  "has_refresh_token": true,
+  "mcp_probe": {
+   "http_response": {
+    "body": "{\"error\":\"invalid_token\"}",
+    "body_truncated": false,
+    "content_type": "application/json",
+    "status_code": 401
+   },
+   "method": "initialize"
+  },
+  "refresh": {
+   "http_response": {
+    "body": "{\"error\":\"invalid_grant\",\"error_description\":\"Refresh token revoked\"}",
+    "body_truncated": false,
+    "content_type": "application/json",
+    "status_code": 400
+   },
+   "status": "failed"
+  },
+  "status": "invalid",
+  "type": "vault_credential_validation",
+  "validated_at": "2026-11-21 09:44:18.205731+00:00",
+  "vault_id": "vlt_zppdgwodanyrnl7ee7tsokkpta"
+ }
+}

@@ -114,3 +114,41 @@ jobs:
           test -z "$(gofmt -l .)"
           go vet ./...
           go test -race ./...
+
+  rust:
+    name: "Rust (${{ matrix.toolchain }})"
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # rust-version of rust/Cargo.toml, then the newest stable.
+        toolchain: ["1.85", stable]
+    defaults:
+      run:
+        working-directory: rust
+    env:
+      CARGO_TERM_COLOR: always
+      RUSTDOCFLAGS: -D warnings
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Rust ${{ matrix.toolchain }}
+        run: |
+          rustup toolchain install "${{ matrix.toolchain }}" --profile minimal --component rustfmt,clippy
+          rustup default "${{ matrix.toolchain }}"
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Tests (unit, mock server, contract examples, doc examples)
+        run: cargo test --locked
+
+      - name: Docs
+        run: cargo doc --locked --no-deps
+
+      - name: Package
+        run: cargo package --locked --no-verify
