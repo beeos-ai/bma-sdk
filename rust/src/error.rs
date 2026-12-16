@@ -15,7 +15,7 @@ pub enum Error {
     /// The API answered with an error (after any retries), or an event stream
     /// sent an `error` event. [`Error::code`] is BMA's reason.
     #[error(transparent)]
-    Api(ApiError),
+    Api(Box<ApiError>),
     /// An attempt timed out (after any retries).
     #[error("request timed out")]
     Timeout(#[source] reqwest::Error),

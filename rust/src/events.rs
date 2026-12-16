@@ -167,7 +167,9 @@ enum Frame {
 impl State {
     fn frame(&mut self, event: eventsource_stream::Event) -> Frame {
         if event.event == "error" {
-            return Frame::Fail(Error::Api(ApiError::from_body(event.data.as_bytes())));
+            return Frame::Fail(Error::Api(Box::new(ApiError::from_body(
+                event.data.as_bytes(),
+            ))));
         }
         if event.data.trim().is_empty() || event.event == "ping" {
             return Frame::Skip;

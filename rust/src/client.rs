@@ -178,7 +178,9 @@ impl Client {
                         continue;
                     }
                     let body = response.bytes().await.unwrap_or_default();
-                    return Err(Error::Api(ApiError::from_response(status, &headers, &body)));
+                    return Err(Error::Api(Box::new(ApiError::from_response(
+                        status, &headers, &body,
+                    ))));
                 }
                 Err(err) if err.is_builder() => return Err(Error::InvalidRequest(err.to_string())),
                 Err(err) => {

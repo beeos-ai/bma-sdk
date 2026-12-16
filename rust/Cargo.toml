@@ -6,7 +6,6 @@ rust-version = "1.85"
 description = "Rust client for the BMA (BeeOS Managed Agents) API"
 license = "Apache-2.0"
 repository = "https://github.com/beeos-ai/bma-sdk"
-homepage = "https://github.com/beeos-ai/bma-sdk"
 documentation = "https://docs.rs/bma-sdk"
 readme = "README.md"
 keywords = ["bma", "agents", "api", "sdk"]
