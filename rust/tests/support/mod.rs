@@ -29,7 +29,10 @@ pub fn check<T: DeserializeOwned + Serialize>(operation: &str) {
 fn compare(operation: &str, example: &Value, written: &Value) {
     let mut lost = Vec::new();
     missing(example, written, String::new(), &mut lost);
-    assert!(lost.is_empty(), "{operation}: the typed value lost {lost:?}");
+    assert!(
+        lost.is_empty(),
+        "{operation}: the typed value lost {lost:?}"
+    );
 }
 
 /// Every path of `example` that `written` does not keep.
